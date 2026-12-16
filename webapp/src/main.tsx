@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App";
 import { startLabelPrinter } from "@/lib/labelPrinter";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/noto-sans-devanagari";
 import "./index.css";
 

@@ -7,10 +7,16 @@ export const lndryBrand = {
   accent: '#664CF0',
   officialMark: '/ui/app/brand/lndry-logo-source.png',
   mark: '/ui/app/brand/lndry-mark.png',
+  markTight: '/ui/app/brand/lndry-mark-tight.png',
+  horizontal: '/ui/app/brand/lndry-logo-horizontal.png',
 } as const
 
 export const garmentVisuals = {
   foldedShirt: '/ui/app/garments/optimized/lndry-folded-shirt-v3.webp',
+  foldedTshirt: '/ui/app/garments/optimized/lndry-folded-tshirt-v1.webp',
+  trackPants: '/ui/app/garments/optimized/lndry-folded-track-pants-v1.webp',
+  foldedJacket: '/ui/app/garments/optimized/lndry-folded-jacket-v1.webp',
+  foldedSweater: '/ui/app/garments/optimized/lndry-folded-sweater-v1.webp',
   foldedTrouser: '/ui/app/garments/optimized/lndry-folded-trouser-v1.webp',
   foldedSaree: '/ui/app/garments/optimized/lndry-folded-saree-v1.webp',
   foldedKurti: '/ui/app/garments/optimized/lndry-folded-kurti-v1.webp',
@@ -29,7 +35,7 @@ export const garmentVisuals = {
   lehenga: '/ui/app/garments/optimized/lndry-lehenga-v1.webp',
   tieScarf: '/ui/app/garments/optimized/lndry-tie-scarf-v1.webp',
   pillowCover: '/ui/app/garments/optimized/lndry-pillow-cover-v1.webp',
-  quiltDuvet: '/ui/app/garments/optimized/lndry-quilt-duvet-v1.webp',
+  quiltDuvet: '/ui/app/garments/optimized/lndry-quilt-duvet-v2.webp',
   handbag: '/ui/app/garments/optimized/lndry-handbag-v1.webp',
   towel: '/ui/app/garments/optimized/lndry-towel-v1.webp',
   curtain: '/ui/app/garments/optimized/lndry-curtain-v1.webp',

@@ -27,7 +27,7 @@ export function KpiCard({
       style={isPrimary ? { background: "linear-gradient(135deg,#664CF0 0%,#5138CF 58%,#35216F 100%)" } : undefined}
     >
       <div className="flex items-center justify-between">
-        <span className={cn("text-xs font-medium uppercase tracking-wider", isPrimary ? "text-white/80" : "text-muted-foreground")}>
+        <span className={cn("text-xs font-medium tracking-wider", isPrimary ? "text-white/80" : "text-muted-foreground")}>
           {label}
         </span>
         <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", isPrimary ? "bg-white/15" : "bg-brand-50 text-brand-600")}>

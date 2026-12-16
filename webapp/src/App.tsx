@@ -56,6 +56,7 @@ const LaundryReturns = lazy(() => import("@/pages/laundry/LaundryReturns"));
 const LaundryFinanceSetup = lazy(() => import("@/pages/laundry/LaundryFinanceSetup"));
 const LaundryStatutoryFinance = lazy(() => import("@/pages/laundry/LaundryStatutoryFinance"));
 // The website reads Finance / Statutory from the real backend report (channel + period filters); the desktop keeps its own pages.
+const LaundryOverview = lazy(() => import("@/pages/laundry/LaundryOverview"));
 const LaundryWebFinance = lazy(() => import("@/pages/laundry/LaundryWebFinance"));
 const LaundryWebStatutory = lazy(() => import("@/pages/laundry/LaundryWebStatutory"));
 
@@ -99,7 +100,7 @@ export function App() {
         <Route path="expenses" element={<PermissionGate permission="expenses.create"><LaundryExpenses /></PermissionGate>} />
         <Route path="reports" element={<PermissionGate permission="reports.read"><LaundryReports /></PermissionGate>} />
         <Route path="reports/:kind" element={<PermissionGate permission="reports.read"><LaundryReportDetail /></PermissionGate>} />
-        <Route path="statistics" element={<PermissionGate permission="orders.read"><LaundryStatistics /></PermissionGate>} />
+        <Route path="statistics" element={<PermissionGate permission="orders.read">{isWebOnly ? <LaundryOverview /> : <LaundryStatistics />}</PermissionGate>} />
         <Route path="import-prices" element={<PermissionGate permission="settings.manage"><LaundryImport mode="prices" /></PermissionGate>} />
         <Route path="import-customers" element={<PermissionGate permission="settings.manage"><LaundryImport mode="customers" /></PermissionGate>} />
         <Route path="message-templates" element={<PermissionGate permission="settings.manage"><LaundryMessageTemplates /></PermissionGate>} />

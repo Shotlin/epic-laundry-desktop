@@ -11,7 +11,7 @@ export function SubSidebar({ pathname }: { pathname: string }) {
         <ws.icon className="h-[18px] w-[18px] text-primary" />
         <div className="leading-tight">
           <div className="font-semibold text-[15px]">{ws.label}</div>
-          <div className="text-[11px] text-muted-foreground">{ws.tagline}</div>
+          <div className="text-xs text-muted-foreground">{ws.tagline}</div>
         </div>
       </div>
       <nav className="flex-1 overflow-y-auto p-3">
@@ -34,7 +34,7 @@ export function SubSidebar({ pathname }: { pathname: string }) {
           </NavLink>
         ))}
       </nav>
-      <div className="border-t p-3 text-[11px] text-muted-foreground">
+      <div className="border-t p-3 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-success" /> Offline-ready · Data on this device
         </span>

@@ -60,6 +60,11 @@
     --lndry-attention: #a96916;
     --lndry-attention-wash: #fff3d7;
 
+    /* Counter screens (billing, order page): white, ink and the LNDRY website violet. */
+    --pos-ink: #17151f; --pos-copy: #5a5668; --pos-line: #e5e3ee; --pos-field: #cfcbdd;
+    --pos-paper: #ffffff; --pos-soft: #f3f2f7; --pos-wash: #f1eefe; --pos-brand: #6246ea; --pos-link: #4f35d2;
+    --pos-danger: #b3261e; --pos-good: #146b4f; --pos-goodwash: #e6f5ee; --pos-warn: #7a4b00; --pos-warnwash: #fff4d9;
+
     --sidebar-width: 250px;
     --rail-width: 60px;
     --header-height: 60px;
@@ -98,6 +103,9 @@
     --rail-foreground: 213 30% 88%;
     --rail-muted: 217 20% 50%;
     --rail-hover: 217 33% 16%;
+    --pos-ink: #f1edf9; --pos-copy: #b9b2c8; --pos-line: #35313f; --pos-field: #4a4458;
+    --pos-paper: #17151f; --pos-soft: #24212d; --pos-wash: #2c2545; --pos-brand: #6f55f2; --pos-link: #bdb0ff;
+    --pos-danger: #ff9d94; --pos-good: #a9dfc8; --pos-goodwash: #21382f; --pos-warn: #ffd48a; --pos-warnwash: #3d301c;
     --lndry-dark-canvas: #14121c;
     --lndry-dark-paper: #201e2a;
     --lndry-dark-raised: #292634;
@@ -124,6 +132,18 @@
 }
 
 @layer components {
+  .pos-btn { @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-pos-line bg-pos-paper px-3 text-[13px] font-semibold text-pos-ink transition-colors hover:bg-pos-wash focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-50; }
+  .pos-fill { @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-pos-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-50; }
+  /* The one main action on a counter screen: the website's outlined button. */
+  .pos-main { @apply inline-flex h-[54px] items-center justify-center gap-2 rounded-[10px] border-2 border-[#17151f] bg-pos-brand px-4 text-base font-bold text-white transition-transform focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-300 active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:border-pos-line disabled:bg-pos-soft disabled:text-pos-copy; box-shadow: 3px 4px 0 #17151f; }
+  .dark .pos-main { border-color: #bdb0ff; box-shadow: 3px 4px 0 #bdb0ff; }
+  .pos-main:active, .pos-main:disabled { box-shadow: none !important; }
+  .pos-field { @apply h-11 w-full min-w-0 rounded-lg border border-pos-field bg-pos-paper px-3 text-[15px] text-pos-ink outline-none placeholder:text-pos-copy focus:border-pos-brand focus:ring-2 focus:ring-brand-200; }
+  .pos-label { @apply flex min-w-0 flex-col gap-1 text-[13px] font-semibold text-pos-ink; }
+  .pos-scroll { scrollbar-width: thin; scrollbar-color: var(--pos-field) transparent; overscroll-behavior: contain; }
+  .dark .font-pos input[class~="bg-transparent"] { background-color: transparent !important; }
+  .pos-bare { scrollbar-width: none; }
+  .pos-bare::-webkit-scrollbar { display: none; }
   .grad-blue { background: linear-gradient(135deg, #664cf0 0%, #5138cf 55%, #37238d 100%); }
   .grad-mesh {
     background:

@@ -101,6 +101,8 @@ export type LaundryOrder = {
   breakdown?: PriceBreakdown;
   paymentMode: string;
   paymentStatus: string;
+  /** Rupees received so far, when the backend sends it with the list. */
+  amountPaid?: number;
   source: string;
   reportedBy?: string;
   pickupRider?: { id: string; name: string; phone: string };
@@ -174,6 +176,13 @@ export type LaundryOrder = {
 
 export type LaundryDashboard = {
   asOf: string;
+  /** The shop's day in exact figures from the LNDRY backend. Missing on the desktop's local server. */
+  home?: {
+    sales: number; collected: number; due: number; unassignedPickups: number; unassignedDeliveries: number; express: number;
+    cashRegister: string | null; qualityProblems: number; returns: number; heldBills: number;
+    stages: Record<"Booked" | "In Process" | "Ready" | "Out for Delivery", number>;
+    dueOrders: LaundryOrder[]; dueCount: number; week: Array<{ date: string; sales: number; collected: number }> | null;
+  };
   kpis: {
     collection: number;
     orderRequests: number;

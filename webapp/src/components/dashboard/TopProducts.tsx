@@ -23,7 +23,7 @@ export function TopProducts({ items = [] }: { items?: TopItem[]; loading?: boole
           <div key={it.item} className="space-y-1">
             <div className="flex items-center justify-between text-sm">
               <span className="flex items-center gap-2 truncate">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-semibold text-brand-600">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-600">
                   {i + 1}
                 </span>
                 <span className="truncate font-medium">{it.name}</span>

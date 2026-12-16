@@ -18,6 +18,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import CustomersDesk from "@/pages/laundry/CustomersDesk";
 import { apiGet, apiPatch, apiPost, apiPostOffline } from "@/lib/api";
 import { formatINR, formatMoney } from "@/lib/utils";
 import VisualEmptyState from "@/components/laundry/VisualEmptyState";
@@ -234,8 +235,7 @@ export default function LaundryCustomers() {
   const [searchParams] = useSearchParams();
   if (!id && searchParams.get("new") === "1") return <CustomerDirectory startNew />;
   if (id) return <CustomerWorkCard id={id} />;
-  const query = new URLSearchParams({ view: "customers" });
-  return <Navigate to={`/laundry/orders?${query.toString()}`} replace />;
+  return <CustomersDesk />;
 }
 
 function CustomerDirectory({ startNew = false }: { startNew?: boolean }) {
@@ -277,26 +277,23 @@ function CustomerDirectory({ startNew = false }: { startNew?: boolean }) {
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#4d8982]">
-            Customer 360
-          </p>
-          <h1 className="mt-1 font-serif text-3xl text-[#17353c]">
+          <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">
             Customer directory
           </h1>
-          <p className="mt-1 text-sm text-[#718087]">
+          <p className="mt-1 text-sm text-pos-copy">
             Search by name, mobile, or an invoice associated with an order.
           </p>
         </div>
         <button
           onClick={() => setShowNew((open) => !open)}
-          className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#123039] px-4 py-2.5 text-sm font-semibold text-white"
+          className="inline-flex w-fit items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white"
         >
           <Plus className="h-4 w-4" />
           New customer
         </button>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-        <span className="font-semibold text-[#617178]">Customers and orders stay separate so each team has one clear workspace.</span>
+        <span className="font-semibold text-pos-copy">Customers and orders stay separate so each team has one clear workspace.</span>
         <Link to="/laundry/orders" className="inline-flex items-center gap-1 font-bold text-brand-700 hover:text-brand-900">
           Open Store Orders <ArrowLeft className="h-3.5 w-3.5 rotate-180" aria-hidden="true" />
         </Link>
@@ -314,13 +311,13 @@ function CustomerDirectory({ startNew = false }: { startNew?: boolean }) {
         />
       ) : null}
       <div className="relative mt-6 max-w-2xl">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#718087]" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pos-copy" />
         <input
           autoFocus
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search name, mobile or invoice number"
-          className="h-12 w-full rounded-xl border border-[#17363e]/15 bg-white pl-10 pr-4 text-sm outline-none ring-[#3a7d78] focus:ring-2"
+          className="h-12 w-full rounded-xl border border-pos-line bg-pos-paper pl-10 pr-4 text-sm outline-none ring-pos-brand focus:ring-2"
         />
       </div>
       <CustomerInsightsPanel
@@ -330,7 +327,7 @@ function CustomerDirectory({ startNew = false }: { startNew?: boolean }) {
       />
       <section className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {customers.isLoading ? (
-          <p className="col-span-full py-16 text-center text-sm text-[#718087]">
+          <p className="col-span-full py-16 text-center text-sm text-pos-copy">
             Searching local customer records…
           </p>
         ) : (
@@ -338,35 +335,35 @@ function CustomerDirectory({ startNew = false }: { startNew?: boolean }) {
             <button
               key={customer.id}
               onClick={() => navigate(`/laundry/customers/${customer.id}`)}
-              className="group rounded-[20px] border border-[#263f44]/10 bg-white p-5 text-left shadow-[0_8px_28px_rgba(37,48,43,.04)] transition hover:-translate-y-0.5 hover:border-[#6aa398]"
+              className="group rounded-xl border border-pos-line bg-pos-paper p-5 text-left transition hover:border-pos-brand"
             >
               <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-wash text-pos-link">
                   <UserRound className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-serif text-xl text-[#17353c]">
+                  <p className="truncate text-xl text-pos-ink font-figure font-bold">
                     {customer.name}
                   </p>
-                  <p className="mt-0.5 text-sm text-[#617178]">
+                  <p className="mt-0.5 text-sm text-pos-copy">
                     {customer.phone}
                   </p>
                   {customer.matchedBy === "invoice" ? (
-                    <span className="mt-2 inline-block rounded-full bg-[#f7f1e2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8d611d]">
+                    <span className="mt-2 inline-block rounded-full bg-pos-warnwash px-2 py-0.5 text-xs font-bold tracking-wider text-pos-warn">
                       Invoice match
                     </span>
                   ) : null}
                 </div>
               </div>
-              <p className="mt-4 truncate text-xs text-[#718087]">
+              <p className="mt-4 truncate text-xs text-pos-copy">
                 {customer.address || "No address on file"}
               </p>
             </button>
           ))
         )}
         {customers.data?.length === 0 ? (
-          <div className="col-span-full rounded-2xl border border-dashed border-[#b9c9c3] bg-[#fffdf8]">
-            <VisualEmptyState kind="customers" title="No matching customers" detail="Try another name, phone, or invoice—or add the first customer for this branch." action={<button type="button" onClick={() => setShowNew(true)} className="rounded-xl bg-[#123039] px-3 py-2 text-xs font-bold text-white">Add customer</button>} />
+          <div className="col-span-full rounded-xl border border-dashed border-pos-line bg-pos-paper">
+            <VisualEmptyState kind="customers" title="No matching customers" detail="Try another name, phone, or invoice—or add the first customer for this branch." action={<button type="button" onClick={() => setShowNew(true)} className="rounded-xl bg-pos-brand px-3 py-2 text-xs font-bold text-white">Add customer</button>} />
           </div>
         ) : null}
       </section>
@@ -524,13 +521,13 @@ function CustomerWorkCard({ id }: { id: string }) {
   });
   if (profile.isLoading)
     return (
-      <div className="grid h-80 place-items-center text-sm text-[#718087]">
+      <div className="grid h-80 place-items-center text-sm text-pos-copy">
         Opening customer work card…
       </div>
     );
   if (profile.isError || !profile.data)
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
         <p className="font-semibold">
           {(profile.error as Error & { status?: number })?.status === 403
             ? "Your role cannot open this customer profile."
@@ -543,7 +540,7 @@ function CustomerWorkCard({ id }: { id: string }) {
           <button
             type="button"
             onClick={() => profile.refetch()}
-            className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-rose-800 ring-1 ring-rose-300"
+            className="mt-3 rounded-lg bg-pos-paper px-3 py-2 text-sm font-semibold text-rose-800 ring-1 ring-rose-300"
           >
             Retry
           </button>
@@ -584,14 +581,14 @@ function CustomerWorkCard({ id }: { id: string }) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
       {isWebOnly ? (
-        <p className="rounded-xl border border-[#d8c08a] bg-[#fffaf0] px-4 py-3 text-sm leading-5 text-[#6f6248]">
+        <p className="rounded-xl border border-pos-field bg-pos-paper px-4 py-3 text-sm leading-5 text-pos-copy">
           Name, e-mail, notes and addresses you save here are kept by your store only — the customer's own LNDRY account is never changed.
           LNDRY wallet, rewards and privacy tools are not part of the website.
         </p>
       ) : null}
       <button
         onClick={() => navigate("/laundry/customers")}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#39786f]"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-pos-link"
       >
         <ArrowLeft className="h-4 w-4" />
         Customer directory
@@ -628,26 +625,23 @@ function CustomerWorkCard({ id }: { id: string }) {
           cancel={() => setEditing(null)}
         />
       ) : null}
-      <header className="mt-4 rounded-[24px] bg-[#123039] p-6 text-[#eef4ef] shadow-[0_14px_35px_rgba(18,48,57,.16)]">
+      <header className="mt-4 rounded-xl bg-[#17151f] p-6 text-[#eef4ef]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#a8c4bc]">
-              Customer work card
-            </p>
-            <h1 className="mt-1 font-serif text-3xl">{data.customer.name}</h1>
+            <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">{data.customer.name}</h1>
             <p className="mt-2 text-sm text-[#c6d6d0]">
               {data.customer.phone}
               {data.customer.email ? ` · ${data.customer.email}` : ""}
             </p>
             {data.customer.address ? (
-              <p className="mt-1 flex items-center gap-1 text-xs text-[#a8c4bc]">
+              <p className="mt-1 flex items-center gap-1 text-xs text-pos-copy">
                 <MapPin className="h-3.5 w-3.5" />
                 {data.customer.address}
               </p>
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#e9c36e]">
+            <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-pos-warn">
               {data.metrics.lastVisit
                 ? `Last visit ${data.metrics.lastVisit}`
                 : "No orders yet"}
@@ -669,40 +663,40 @@ function CustomerWorkCard({ id }: { id: string }) {
         <Metric
           label="Revenue"
           value={formatMoney(data.metrics.revenue)}
-          accent="text-[#39786f]"
+          accent="text-pos-link"
         />
         <Metric
           label="Order balance"
           value={formatMoney(data.metrics.orderBalance)}
           accent={
-            data.metrics.orderBalance > 0 ? "text-[#b15e3c]" : "text-[#39786f]"
+            data.metrics.orderBalance > 0 ? "text-pos-danger" : "text-pos-link"
           }
         />
         <Metric
           label="Wallet balance"
           value={data.metrics.walletBalance === undefined ? "Not synced" : formatMoney(data.metrics.walletBalance)}
-          accent="text-[#3a7894]"
+          accent="text-pos-copy"
         />
         <Metric
           label="Reward points"
           value={data.metrics.rewardPoints === undefined ? "Not synced" : String(data.metrics.rewardPoints)}
-          accent="text-[#a97420]"
+          accent="text-pos-warn"
         />
         <Metric
           label="Active care"
           value={data.metrics.currentPackage === undefined ? "Not synced" : data.metrics.currentPackage || "None"}
-          accent="text-[#7555a3]"
+          accent="text-pos-copy"
         />
       </section>
       {data.metrics.orderStatus ? <CustomerOrderJourney statuses={data.metrics.orderStatus} /> : null}
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
-        <section className="rounded-[22px] border border-[#263f44]/10 bg-white shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-          <div className="flex flex-wrap gap-2 border-b border-[#263f44]/10 p-4">
+        <section className="rounded-xl border border-pos-line bg-pos-paper">
+          <div className="flex flex-wrap gap-2 border-b border-pos-line p-4">
             {(isWebOnly ? (["activity"] as const) : (["activity", "ledger", "wallet"] as const)).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setMode(tab)}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold ${mode === tab ? "bg-[#123039] text-white" : "text-[#617178] hover:bg-[#f1f3ef]"}`}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold ${mode === tab ? "bg-pos-brand text-white" : "text-pos-copy hover:bg-pos-soft"}`}
               >
                 {tab === "activity"
                   ? "Timeline"
@@ -712,21 +706,21 @@ function CustomerWorkCard({ id }: { id: string }) {
               </button>
             ))}
           </div>
-          <div className="divide-y divide-[#263f44]/8">
+          <div className="divide-y divide-pos-line">
             {entries.map((entry) => (
               <div
                 key={entry.id}
                 className="flex items-start justify-between gap-4 p-4"
               >
                 <div>
-                  <p className="font-semibold text-[#31484d]">{entry.label}</p>
-                  <p className="mt-1 text-xs text-[#718087]">
+                  <p className="font-semibold text-pos-ink">{entry.label}</p>
+                  <p className="mt-1 text-xs text-pos-copy">
                     {entry.at}
                     {entry.reason ? ` · ${entry.reason}` : ""}
                   </p>
                 </div>
                 <span
-                  className={`font-semibold tabular-nums ${entry.amount < 0 ? "text-[#a95440]" : "text-[#39786f]"}`}
+                  className={`font-semibold tabular-nums ${entry.amount < 0 ? "text-pos-danger" : "text-pos-link"}`}
                 >
                   {entry.amount < 0 ? "−" : "+"}
                   {formatMoney(Math.abs(entry.amount))}
@@ -742,16 +736,16 @@ function CustomerWorkCard({ id }: { id: string }) {
               />
             ) : null}
           </div>
-          <p className="border-t border-[#263f44]/10 p-4 text-xs text-[#718087]">
+          <p className="border-t border-pos-line p-4 text-xs text-pos-copy">
             {data.reconciliation.note}
           </p>
         </section>
         <aside className="space-y-5">
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-[#fffdf8] p-5">
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <History className="h-5 w-5 text-[#39786f]" />
-                <h2 className="font-serif text-xl text-[#17353c]">
+                <History className="h-5 w-5 text-pos-link" />
+                <h2 className="text-xl text-pos-ink font-figure font-bold">
                   Order history
                 </h2>
               </div>
@@ -769,7 +763,7 @@ function CustomerWorkCard({ id }: { id: string }) {
                     isDefault: data.addresses.length === 0,
                   })
                 }
-                className="rounded-lg bg-[#eaf3ef] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[.1em] text-[#2e6a60]"
+                className="rounded-lg bg-pos-wash px-2.5 py-1.5 text-xs font-bold text-pos-ink"
               >
                 Add address
               </button> : null}
@@ -779,7 +773,7 @@ function CustomerWorkCard({ id }: { id: string }) {
                 <Link
                   key={order.id}
                   to={`/laundry/orders/${encodeURIComponent(order.id)}`}
-                  className="block rounded-xl border border-[#263f44]/10 bg-white p-3 transition hover:border-brand-300 hover:bg-brand-50/40"
+                  className="block rounded-xl border border-pos-line bg-pos-paper p-3 transition hover:border-brand-300 hover:bg-brand-50/40"
                 >
                   <div className="flex justify-between gap-2">
                     <span className="font-semibold text-brand-700">
@@ -789,7 +783,7 @@ function CustomerWorkCard({ id }: { id: string }) {
                       {formatMoney(order.grandTotal)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#718087]">
+                  <p className="mt-1 text-xs text-pos-copy">
                     {order.orderDate} · {order.state} · {order.paymentStatus}
                   </p>
                 </Link>
@@ -804,17 +798,14 @@ function CustomerWorkCard({ id }: { id: string }) {
               ) : null}
             </div>
           </section>
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-white p-5">
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4d8982]">
-                  Customer 360
-                </p>
-                <h2 className="font-serif text-xl text-[#17353c]">
+                <h2 className="text-xl text-pos-ink font-figure font-bold">
                   Saved addresses
                 </h2>
               </div>
-              <span className="rounded-full bg-[#eaf3ef] px-2 py-1 text-[10px] font-bold text-[#39786f]">
+              <span className="rounded-full bg-pos-wash px-2 py-1 text-xs font-bold text-pos-link">
                 {data.addresses.filter((address) => address.active).length}
               </span>
             </div>
@@ -824,19 +815,19 @@ function CustomerWorkCard({ id }: { id: string }) {
                 .map((address) => (
                   <div
                     key={address.id}
-                    className="rounded-xl border border-[#263f44]/10 bg-[#fffdf8] p-3"
+                    className="rounded-xl border border-pos-line bg-pos-paper p-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold text-[#27454c]">
+                        <p className="text-sm font-bold text-pos-ink">
                           {address.label}{" "}
                           {address.isDefault ? (
-                            <span className="ml-1 rounded-full bg-[#fff2ce] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#855815]">
+                            <span className="ml-1 rounded-full bg-pos-warnwash px-1.5 py-0.5 text-xs font-bold tracking-wider text-pos-warn">
                               Default
                             </span>
                           ) : null}
                         </p>
-                        <p className="mt-1 text-xs leading-5 text-[#617178]">
+                        <p className="mt-1 text-xs leading-5 text-pos-copy">
                           {[
                             address.line1,
                             address.line2,
@@ -853,7 +844,7 @@ function CustomerWorkCard({ id }: { id: string }) {
                         <button
                           type="button"
                           onClick={() => setAddressEditor(address)}
-                          className="rounded-lg px-2 py-1 text-[10px] font-bold text-[#39786f] hover:bg-[#eaf3ef]"
+                          className="rounded-lg px-2 py-1 text-xs font-bold text-pos-link hover:bg-pos-wash"
                         >
                           Edit
                         </button>
@@ -865,7 +856,7 @@ function CustomerWorkCard({ id }: { id: string }) {
                             }
                           }}
                           disabled={archiveAddress.isPending}
-                          className="rounded-lg px-2 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-50"
+                          className="rounded-lg px-2 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50"
                         >
                           Archive
                         </button>
@@ -875,7 +866,7 @@ function CustomerWorkCard({ id }: { id: string }) {
                   </div>
                 ))}
               {!data.addresses.some((address) => address.active) ? (
-                <div className="rounded-xl bg-[#f8faf7]">
+                <div className="rounded-xl bg-pos-paper">
                   <VisualEmptyState
                     kind="customers"
                     compact
@@ -915,35 +906,32 @@ function CustomerWorkCard({ id }: { id: string }) {
             }}
             onRevoke={(linkId) => revokeMarketplaceCustomer.mutate(linkId)}
           /> : null}
-          {!isWebOnly ? <section className="rounded-[22px] border border-[#263f44]/10 bg-[#f5faf7] p-5">
+          {!isWebOnly ? <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
             <div className="flex items-center gap-2">
-              <UserRound className="h-5 w-5 text-[#39786f]" />
+              <UserRound className="h-5 w-5 text-pos-link" />
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4d8982]">
-                  Preferences & consent
-                </p>
-                <h2 className="font-serif text-xl text-[#17353c]">
+                <h2 className="text-xl text-pos-ink font-figure font-bold">
                   Service profile
                 </h2>
               </div>
             </div>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#718087]">Preferred contact</dt>
-                <dd className="font-semibold text-[#27454c]">
+                <dt className="text-pos-copy">Preferred contact</dt>
+                <dd className="font-semibold text-pos-ink">
                   {data.customer.preferredContact || "Phone"}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#718087]">Service preferences</dt>
-                <dd className="max-w-[170px] text-right font-semibold text-[#27454c]">
+                <dt className="text-pos-copy">Service preferences</dt>
+                <dd className="max-w-[170px] text-right font-semibold text-pos-ink">
                   {data.customer.servicePreferences || "None recorded"}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[#718087]">Marketing consent</dt>
+                <dt className="text-pos-copy">Marketing consent</dt>
                 <dd
-                  className={`font-semibold ${data.customer.marketingConsent ? "text-[#2e6a60]" : "text-[#718087]"}`}
+                  className={`font-semibold ${data.customer.marketingConsent ? "text-pos-ink" : "text-pos-copy"}`}
                 >
                   {data.customer.marketingConsent ? "Granted" : "Not granted"}
                 </dd>
@@ -964,41 +952,41 @@ function CustomerWorkCard({ id }: { id: string }) {
             </>
           ) : null}
           {canManageWallet || canManageRewards ? (
-            <section className="rounded-[22px] bg-[#eaf3ef] p-5">
+            <section className="rounded-xl bg-pos-wash p-5">
               <div className="flex items-center gap-2">
-                <WalletCards className="h-5 w-5 text-[#39786f]" />
-                <h2 className="font-serif text-xl text-[#17353c]">
+                <WalletCards className="h-5 w-5 text-pos-link" />
+                <h2 className="text-xl text-pos-ink font-figure font-bold">
                   Account adjustments
                 </h2>
               </div>
-              <p className="mt-1 text-xs leading-5 text-[#617178]">
+              <p className="mt-1 text-xs leading-5 text-pos-copy">
                 Each change is recorded with the reason you enter. Check the amount or points before saving.
               </p>
-              {canManageWallet ? <div className="mt-4 rounded-xl border border-[#39786f]/15 bg-white p-3">
-                <h3 className="text-sm font-bold text-[#27454c]">Wallet adjustment</h3>
-                <label className="mt-3 block text-xs font-semibold text-[#617178]">Amount (₹)
-                  <input aria-label="Wallet amount in rupees" value={walletAmount} onChange={(event) => setWalletAmount(event.target.value)} type="number" min="0.01" step="0.01" className="mt-1 h-10 w-full rounded-lg border border-[#17363e]/15 px-3 text-sm font-normal text-[#31484d] outline-none focus:ring-2 focus:ring-[#3a7d78]" />
+              {canManageWallet ? <div className="mt-4 rounded-xl border border-pos-line bg-pos-paper p-3">
+                <h3 className="text-sm font-bold text-pos-ink">Wallet adjustment</h3>
+                <label className="mt-3 block text-xs font-semibold text-pos-copy">Amount (₹)
+                  <input aria-label="Wallet amount in rupees" value={walletAmount} onChange={(event) => setWalletAmount(event.target.value)} type="number" min="0.01" step="0.01" className="mt-1 h-10 w-full rounded-lg border border-pos-line px-3 text-sm font-normal text-pos-ink outline-none focus:ring-2 focus:ring-pos-brand" />
                 </label>
-                <label className="mt-2 block text-xs font-semibold text-[#617178]">Reason
-                  <input aria-label="Wallet adjustment reason" value={walletReason} onChange={(event) => setWalletReason(event.target.value)} maxLength={500} className="mt-1 h-10 w-full rounded-lg border border-[#17363e]/15 px-3 text-sm font-normal text-[#31484d] outline-none focus:ring-2 focus:ring-[#3a7d78]" />
+                <label className="mt-2 block text-xs font-semibold text-pos-copy">Reason
+                  <input aria-label="Wallet adjustment reason" value={walletReason} onChange={(event) => setWalletReason(event.target.value)} maxLength={500} className="mt-1 h-10 w-full rounded-lg border border-pos-line px-3 text-sm font-normal text-pos-ink outline-none focus:ring-2 focus:ring-pos-brand" />
                 </label>
                 {wallet.isError ? <ErrorText error={wallet.error} /> : null}
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" disabled={!Number.isFinite(Number(walletAmount)) || Number(walletAmount) <= 0 || !walletReason.trim() || wallet.isPending} onClick={() => wallet.mutate("Credit")} className="rounded-lg bg-[#39786f] px-2 py-2 text-xs font-bold text-white disabled:opacity-50">Credit wallet</button>
-                  <button type="button" disabled={!Number.isFinite(Number(walletAmount)) || Number(walletAmount) <= 0 || !walletReason.trim() || Number(walletAmount) > (data.metrics.walletBalance || 0) || wallet.isPending} onClick={() => wallet.mutate("Debit")} className="rounded-lg border border-[#39786f]/30 px-2 py-2 text-xs font-bold text-[#39786f] disabled:opacity-50">Debit wallet</button>
+                  <button type="button" disabled={!Number.isFinite(Number(walletAmount)) || Number(walletAmount) <= 0 || !walletReason.trim() || wallet.isPending} onClick={() => wallet.mutate("Credit")} className="rounded-lg bg-pos-brand px-2 py-2 text-xs font-bold text-white disabled:opacity-50">Credit wallet</button>
+                  <button type="button" disabled={!Number.isFinite(Number(walletAmount)) || Number(walletAmount) <= 0 || !walletReason.trim() || Number(walletAmount) > (data.metrics.walletBalance || 0) || wallet.isPending} onClick={() => wallet.mutate("Debit")} className="rounded-lg border border-pos-line px-2 py-2 text-xs font-bold text-pos-link disabled:opacity-50">Debit wallet</button>
                 </div>
                 {Number(walletAmount) > (data.metrics.walletBalance || 0) ? <p className="mt-2 text-xs text-amber-800">The debit amount is higher than the available wallet balance.</p> : null}
               </div> : null}
-              {canManageRewards ? <div className="mt-3 rounded-xl border border-[#39786f]/15 bg-white p-3">
-                <h3 className="text-sm font-bold text-[#27454c]">Reward points adjustment</h3>
-                <label className="mt-3 block text-xs font-semibold text-[#617178]">Points (use a negative number to remove points)
-                  <input aria-label="Reward points adjustment" value={rewardPoints} onChange={(event) => setRewardPoints(event.target.value)} type="number" step="1" className="mt-1 h-10 w-full rounded-lg border border-[#17363e]/15 px-3 text-sm font-normal text-[#31484d] outline-none focus:ring-2 focus:ring-[#3a7d78]" />
+              {canManageRewards ? <div className="mt-3 rounded-xl border border-pos-line bg-pos-paper p-3">
+                <h3 className="text-sm font-bold text-pos-ink">Reward points adjustment</h3>
+                <label className="mt-3 block text-xs font-semibold text-pos-copy">Points (use a negative number to remove points)
+                  <input aria-label="Reward points adjustment" value={rewardPoints} onChange={(event) => setRewardPoints(event.target.value)} type="number" step="1" className="mt-1 h-10 w-full rounded-lg border border-pos-line px-3 text-sm font-normal text-pos-ink outline-none focus:ring-2 focus:ring-pos-brand" />
                 </label>
-                <label className="mt-2 block text-xs font-semibold text-[#617178]">Reason
-                  <input aria-label="Reward adjustment reason" value={rewardReason} onChange={(event) => setRewardReason(event.target.value)} maxLength={500} className="mt-1 h-10 w-full rounded-lg border border-[#17363e]/15 px-3 text-sm font-normal text-[#31484d] outline-none focus:ring-2 focus:ring-[#3a7d78]" />
+                <label className="mt-2 block text-xs font-semibold text-pos-copy">Reason
+                  <input aria-label="Reward adjustment reason" value={rewardReason} onChange={(event) => setRewardReason(event.target.value)} maxLength={500} className="mt-1 h-10 w-full rounded-lg border border-pos-line px-3 text-sm font-normal text-pos-ink outline-none focus:ring-2 focus:ring-pos-brand" />
                 </label>
                 {reward.isError ? <ErrorText error={reward.error} /> : null}
-                <button type="button" disabled={!Number.isInteger(Number(rewardPoints)) || Number(rewardPoints) === 0 || !rewardReason.trim() || reward.isPending} onClick={() => reward.mutate()} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#d9a549] px-2 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+                <button type="button" disabled={!Number.isInteger(Number(rewardPoints)) || Number(rewardPoints) === 0 || !rewardReason.trim() || reward.isPending} onClick={() => reward.mutate()} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-pos-brand px-2 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                   <Gift className="h-3.5 w-3.5" /> Save reward adjustment
                 </button>
               </div> : null}
@@ -1045,22 +1033,19 @@ function MarketplaceIdentityPanel({
   onRevoke: (linkId: string) => void;
 }) {
   return (
-    <section className="rounded-[22px] border border-[#263f44]/10 bg-white p-5">
+    <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4d8982]">
-            Marketplace identity
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Explicit account links
           </h2>
-          <p className="mt-1 text-xs leading-5 text-[#718087]">
+          <p className="mt-1 text-xs leading-5 text-pos-copy">
             Only deliberate, branch-scoped links connect a marketplace customer
             to this local Customer 360 record. Names and phone numbers are never
             used to merge accounts.
           </p>
         </div>
-        <span className="rounded-full bg-[#eaf3ef] px-2 py-1 text-[10px] font-bold text-[#39786f]">
+        <span className="rounded-full bg-pos-wash px-2 py-1 text-xs font-bold text-pos-link">
           {data.links.filter((link) => link.status === "Active").length} active
         </span>
       </div>
@@ -1068,20 +1053,20 @@ function MarketplaceIdentityPanel({
         {data.links.map((link) => (
           <div
             key={link.id}
-            className="rounded-xl border border-[#263f44]/10 bg-[#fffdf8] p-3"
+            className="rounded-xl border border-pos-line bg-pos-paper p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-sm font-bold text-[#27454c]">
+                <p className="text-sm font-bold text-pos-ink">
                   {link.channel}
                 </p>
-                <p className="mt-1 break-all text-xs text-[#617178]">
+                <p className="mt-1 break-all text-xs text-pos-copy">
                   {link.externalCustomerId}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded-full px-2 py-1 text-[10px] font-bold ${link.status === "Active" ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#f1f3ef] text-[#718087]"}`}
+                  className={`rounded-full px-2 py-1 text-xs font-bold ${link.status === "Active" ? "bg-pos-wash text-pos-ink" : "bg-pos-soft text-pos-copy"}`}
                 >
                   {link.status}
                 </span>
@@ -1090,7 +1075,7 @@ function MarketplaceIdentityPanel({
                     type="button"
                     onClick={() => onRevoke(link.id)}
                     disabled={revoke.isPending}
-                    className="rounded-lg px-2 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                    className="rounded-lg px-2 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                   >
                     Revoke
                   </button>
@@ -1100,7 +1085,7 @@ function MarketplaceIdentityPanel({
           </div>
         ))}
         {data.links.length === 0 ? (
-          <div className="rounded-xl bg-[#f8faf7]">
+          <div className="rounded-xl bg-pos-paper">
             <VisualEmptyState
               kind="customers"
               compact
@@ -1111,20 +1096,20 @@ function MarketplaceIdentityPanel({
         ) : null}
       </div>
       {data.orders.length ? (
-        <div className="mt-4 border-t border-[#263f44]/10 pt-4">
-          <p className="text-xs font-bold uppercase tracking-[.12em] text-[#4d8982]">
+        <div className="mt-4 border-t border-pos-line pt-4">
+          <p className="text-xs font-bold text-pos-link">
             Linked marketplace orders
           </p>
           <div className="mt-2 space-y-2">
             {data.orders.map((order) => (
               <div
                 key={order.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f8faf7] px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pos-paper px-3 py-2 text-xs"
               >
-                <span className="font-semibold text-[#27454c]">
+                <span className="font-semibold text-pos-ink">
                   {order.orderNumber} · {order.channel}
                 </span>
-                <span className="text-[#617178]">
+                <span className="text-pos-copy">
                   {order.state} · {order.paymentState}
                 </span>
               </div>
@@ -1133,8 +1118,8 @@ function MarketplaceIdentityPanel({
         </div>
       ) : null}
       {owner ? (
-        <div className="mt-4 border-t border-[#263f44]/10 pt-4">
-          <p className="text-xs font-bold text-[#27454c]">
+        <div className="mt-4 border-t border-pos-line pt-4">
+          <p className="text-xs font-bold text-pos-ink">
             Link an external customer account
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-[150px_minmax(0,1fr)_auto]">
@@ -1144,7 +1129,7 @@ function MarketplaceIdentityPanel({
               onChange={(event) =>
                 setExternalChannel(event.target.value as MarketplaceChannel)
               }
-              className="h-10 rounded-lg border border-[#17363e]/15 bg-white px-2 text-xs outline-none focus:ring-2 focus:ring-[#39786f]"
+              className="h-10 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs outline-none focus:ring-2 focus:ring-pos-brand"
             >
               <option value="CUSTOMER_APP">Customer app</option>
               <option value="WEBSITE">Website</option>
@@ -1156,13 +1141,13 @@ function MarketplaceIdentityPanel({
               value={externalCustomerId}
               onChange={(event) => setExternalCustomerId(event.target.value)}
               placeholder="External customer ID"
-              className="h-10 rounded-lg border border-[#17363e]/15 bg-white px-3 text-xs outline-none focus:ring-2 focus:ring-[#39786f]"
+              className="h-10 rounded-lg border border-pos-line bg-pos-paper px-3 text-xs outline-none focus:ring-2 focus:ring-pos-brand"
             />
             <button
               type="button"
               onClick={onLink}
               disabled={!externalCustomerId.trim() || link.isPending}
-              className="h-10 rounded-lg bg-[#39786f] px-3 text-xs font-bold text-white disabled:opacity-50"
+              className="h-10 rounded-lg bg-pos-brand px-3 text-xs font-bold text-white disabled:opacity-50"
             >
               {link.isPending ? "Linking…" : "Link account"}
             </button>
@@ -1215,28 +1200,25 @@ function PrivacyControls({
       openRequest.mutate({ type: "Correction", details });
   };
   return (
-    <section className="rounded-[22px] border border-[#d8c08a]/70 bg-[#fffaf0] p-5">
+    <section className="rounded-xl border border-pos-field bg-pos-paper p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#9b6d1d]">
-            Owner-only privacy operations
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Data rights & retention
           </h2>
-          <p className="mt-1 text-xs leading-5 text-[#6f6248]">
+          <p className="mt-1 text-xs leading-5 text-pos-copy">
             Local branch-scoped controls. Accounting references remain; personal
             fields are redacted only after safeguards pass.
           </p>
         </div>
-        <ShieldCheck className="h-5 w-5 shrink-0 text-[#9b6d1d]" />
+        <ShieldCheck className="h-5 w-5 shrink-0 text-pos-warn" />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => exportState.mutate()}
           disabled={exportState.isPending}
-          className="rounded-lg bg-[#39786f] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+          className="rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
         >
           {exportState.isPending ? "Preparing…" : "Export customer data"}
         </button>
@@ -1254,40 +1236,40 @@ function PrivacyControls({
             open.some((request) => request.type === "Erasure") ||
             openRequest.isPending
           }
-          className="rounded-lg border border-rose-300 bg-white px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50"
+          className="rounded-lg border border-rose-300 bg-pos-paper px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50"
         >
           Open erasure request
         </button>
       </div>
       {exportState.data ? (
-        <p className="mt-3 rounded-lg bg-white p-3 text-[11px] leading-5 text-[#52676b]">
+        <p className="mt-3 rounded-lg bg-pos-paper p-3 text-xs leading-5 text-pos-copy">
           Export {exportState.data.exportId} · checksum{" "}
           <code className="break-all">{exportState.data.checksum}</code>
         </p>
       ) : null}
-      <div className="mt-4 rounded-xl border border-[#eadfca] bg-white p-3">
-        <p className="text-xs font-bold text-[#51472f]">Correction request</p>
+      <div className="mt-4 rounded-xl border border-pos-line bg-pos-paper p-3">
+        <p className="text-xs font-bold text-pos-ink">Correction request</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           <input
             aria-label="Corrected customer name"
             placeholder="Corrected name"
             value={correction.name}
             onChange={(event) => update("name", event.target.value)}
-            className="h-9 rounded-lg border border-[#d9d0bd] px-2 text-xs outline-none focus:ring-2 focus:ring-[#39786f]"
+            className="h-9 rounded-lg border border-pos-line px-2 text-xs outline-none focus:ring-2 focus:ring-pos-brand"
           />
           <input
             aria-label="Corrected customer phone"
             placeholder="Corrected phone"
             value={correction.phone}
             onChange={(event) => update("phone", event.target.value)}
-            className="h-9 rounded-lg border border-[#d9d0bd] px-2 text-xs outline-none focus:ring-2 focus:ring-[#39786f]"
+            className="h-9 rounded-lg border border-pos-line px-2 text-xs outline-none focus:ring-2 focus:ring-pos-brand"
           />
           <input
             aria-label="Corrected customer email"
             placeholder="Corrected email"
             value={correction.email}
             onChange={(event) => update("email", event.target.value)}
-            className="h-9 rounded-lg border border-[#d9d0bd] px-2 text-xs outline-none focus:ring-2 focus:ring-[#39786f]"
+            className="h-9 rounded-lg border border-pos-line px-2 text-xs outline-none focus:ring-2 focus:ring-pos-brand"
           />
         </div>
         <button
@@ -1297,7 +1279,7 @@ function PrivacyControls({
             !Object.values(correction).some((value) => value.trim()) ||
             openRequest.isPending
           }
-          className="mt-2 rounded-lg border border-[#39786f]/30 px-3 py-2 text-xs font-bold text-[#39786f] disabled:opacity-50"
+          className="mt-2 rounded-lg border border-pos-line px-3 py-2 text-xs font-bold text-pos-link disabled:opacity-50"
         >
           Open correction request
         </button>
@@ -1307,7 +1289,7 @@ function PrivacyControls({
           {open.map((request) => (
             <div
               key={request.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#eadfca] bg-white p-3 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-pos-line bg-pos-paper p-3 text-xs"
             >
               <span>
                 <strong>{request.type}</strong> request ·{" "}
@@ -1317,7 +1299,7 @@ function PrivacyControls({
                 type="button"
                 onClick={() => completeRequest.mutate(request.id)}
                 disabled={completeRequest.isPending}
-                className="rounded-md bg-[#123039] px-2.5 py-1.5 text-[10px] font-bold text-white disabled:opacity-50"
+                className="rounded-md bg-pos-brand px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
               >
                 Complete request
               </button>
@@ -1366,9 +1348,9 @@ function AddressEditor({
         event.preventDefault();
         onSave(draft);
       }}
-      className="mt-4 rounded-xl border border-[#d8c08a] bg-[#fffdf7] p-3"
+      className="mt-4 rounded-xl border border-pos-field bg-pos-paper p-3"
     >
-      <p className="text-xs font-bold uppercase tracking-[.12em] text-[#648077]">
+      <p className="text-xs font-bold text-pos-copy">
         {draft.id ? "Edit address" : "New address"}
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -1405,12 +1387,12 @@ function AddressEditor({
           onChange={(value) => set("postalCode", value)}
         />
       </div>
-      <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#31484d]">
+      <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-pos-ink">
         <input
           type="checkbox"
           checked={draft.isDefault}
           onChange={(event) => set("isDefault", event.target.checked)}
-          className="accent-[#39786f]"
+          className="accent-pos-brand"
         />
         Use as default pickup/delivery address
       </label>
@@ -1418,14 +1400,14 @@ function AddressEditor({
       <div className="mt-3 flex gap-2">
         <button
           disabled={pending}
-          className="rounded-lg bg-[#39786f] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+          className="rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
         >
           {pending ? "Saving…" : "Save address"}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-[#17363e]/15 px-3 py-2 text-xs font-semibold text-[#31484d]"
+          className="rounded-lg border border-pos-line px-3 py-2 text-xs font-semibold text-pos-ink"
         >
           Cancel
         </button>
@@ -1456,7 +1438,7 @@ function CustomerForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-6 rounded-[22px] border border-[#d8c08a] bg-[#fffdf7] p-5 shadow-[0_8px_28px_rgba(37,48,43,.05)]"
+      className="mt-6 rounded-xl border border-pos-field bg-pos-paper p-5"
     >
       <div className="grid gap-4 md:grid-cols-2">
         <Input
@@ -1488,7 +1470,7 @@ function CustomerForm({
             }
           />
         ) : null}
-        <label className="text-sm font-semibold text-[#31484d]">
+        <label className="text-sm font-semibold text-pos-ink">
           Preferred contact
           <select
             value={draft.preferredContact}
@@ -1499,7 +1481,7 @@ function CustomerForm({
                   .value as NewCustomer["preferredContact"],
               })
             }
-            className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 font-normal outline-none ring-[#3a7d78] focus:ring-2"
+            className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 font-normal outline-none ring-pos-brand focus:ring-2"
           >
             <option>Phone</option>
             <option>WhatsApp</option>
@@ -1507,7 +1489,7 @@ function CustomerForm({
             <option>None</option>
           </select>
         </label>
-        <label className="text-sm font-semibold text-[#31484d]">
+        <label className="text-sm font-semibold text-pos-ink">
           Service preferences
           <textarea
             value={draft.servicePreferences}
@@ -1515,37 +1497,37 @@ function CustomerForm({
               setDraft({ ...draft, servicePreferences: event.target.value })
             }
             placeholder="e.g. fragrance-free, fold separately"
-            className="mt-1.5 min-h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 py-2 font-normal outline-none ring-[#3a7d78] focus:ring-2"
+            className="mt-1.5 min-h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 py-2 font-normal outline-none ring-pos-brand focus:ring-2"
           />
         </label>
-        <label className="md:col-span-2 text-sm font-semibold text-[#31484d]">
+        <label className="md:col-span-2 text-sm font-semibold text-pos-ink">
           Full address
           <textarea
             value={draft.address}
             onChange={(event) =>
               setDraft({ ...draft, address: event.target.value })
             }
-            className="mt-1.5 min-h-20 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 py-2.5 font-normal outline-none ring-[#3a7d78] focus:ring-2"
+            className="mt-1.5 min-h-20 w-full rounded-xl border border-pos-line bg-pos-paper px-3 py-2.5 font-normal outline-none ring-pos-brand focus:ring-2"
           />
         </label>
-        <label className="md:col-span-2 text-sm font-semibold text-[#31484d]">
+        <label className="md:col-span-2 text-sm font-semibold text-pos-ink">
           Notes
           <textarea
             value={draft.notes}
             onChange={(event) =>
               setDraft({ ...draft, notes: event.target.value })
             }
-            className="mt-1.5 min-h-16 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 py-2.5 font-normal outline-none ring-[#3a7d78] focus:ring-2"
+            className="mt-1.5 min-h-16 w-full rounded-xl border border-pos-line bg-pos-paper px-3 py-2.5 font-normal outline-none ring-pos-brand focus:ring-2"
           />
         </label>
-        <label className="md:col-span-2 flex items-center gap-2 text-sm font-semibold text-[#31484d]">
+        <label className="md:col-span-2 flex items-center gap-2 text-sm font-semibold text-pos-ink">
           <input
             type="checkbox"
             checked={draft.marketingConsent}
             onChange={(event) =>
               setDraft({ ...draft, marketingConsent: event.target.checked })
             }
-            className="accent-[#39786f]"
+            className="accent-pos-brand"
           />
           Customer has opted in to marketing communications
         </label>
@@ -1554,7 +1536,7 @@ function CustomerForm({
       <div className="mt-5 flex gap-2">
         <button
           disabled={pending}
-          className="rounded-xl bg-[#39786f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {pending ? "Saving…" : submitText}
         </button>
@@ -1562,7 +1544,7 @@ function CustomerForm({
           <button
             type="button"
             onClick={cancel}
-            className="rounded-xl border border-[#17363e]/15 px-4 py-2.5 text-sm font-semibold text-[#31484d]"
+            className="rounded-xl border border-pos-line px-4 py-2.5 text-sm font-semibold text-pos-ink"
           >
             Cancel
           </button>
@@ -1587,17 +1569,17 @@ function Input({
   hint?: string;
 }) {
   return (
-    <label className="text-sm font-semibold text-[#31484d]">
+    <label className="text-sm font-semibold text-pos-ink">
       {label}
       <input
         type={type}
         required={required}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 font-normal outline-none ring-[#3a7d78] focus:ring-2"
+        className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 font-normal outline-none ring-pos-brand focus:ring-2"
       />
       {hint ? (
-        <span className="mt-1 block text-[11px] font-normal text-[#718087]">
+        <span className="mt-1 block text-xs font-normal text-pos-copy">
           {hint}
         </span>
       ) : null}
@@ -1614,11 +1596,11 @@ function Metric({
   accent: string;
 }) {
   return (
-    <div className="rounded-[18px] border border-[#263f44]/10 bg-white p-4 shadow-[0_6px_20px_rgba(37,48,43,.035)]">
-      <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#718087]">
+    <div className="rounded-xl border border-pos-line bg-pos-paper p-4">
+      <p className="text-xs font-bold text-pos-copy">
         {label}
       </p>
-      <p className={`mt-2 truncate font-serif text-2xl ${accent}`}>{value}</p>
+      <p className={`mt-2 truncate text-lg font-figure font-bold ${accent}`}>{value}</p>
     </div>
   );
 }
@@ -1643,25 +1625,24 @@ function CustomerOrderJourney({ statuses }: { statuses: Record<string, number> }
   const visible = [...rows, ...additional];
   const total = visible.reduce((sum, row) => sum + row.count, 0);
   const barTone: Record<string, string> = {
-    Booked: "bg-[#e6bc65]",
-    "Picked Up": "bg-[#8fc1b5]",
-    "In Process": "bg-[#4d8982]",
-    Ready: "bg-[#39786f]",
-    "Out for Delivery": "bg-[#3a7894]",
-    Delivered: "bg-[#2e6a60]",
-    Cancelled: "bg-[#d86b4d]",
+    Booked: "bg-pos-brand",
+    "Picked Up": "bg-pos-brand",
+    "In Process": "bg-pos-brand",
+    Ready: "bg-pos-brand",
+    "Out for Delivery": "bg-pos-brand",
+    Delivered: "bg-[#17151f]",
+    Cancelled: "bg-pos-brand",
   };
   return (
-    <section className="mt-4 rounded-[22px] border border-[#263f44]/10 bg-[#fffdf8] p-5 shadow-[0_8px_28px_rgba(37,48,43,.035)]">
+    <section className="mt-4 rounded-xl border border-pos-line bg-pos-paper p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-[#39786f]" />
+          <BarChart3 className="h-5 w-5 text-pos-link" />
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4d8982]">Customer journey</p>
-            <h2 className="font-serif text-xl text-[#17353c]">Order status mix</h2>
+            <h2 className="text-xl text-pos-ink font-figure font-bold">Order status mix</h2>
           </div>
         </div>
-        <span className="rounded-full bg-[#eaf3ef] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.1em] text-[#39786f]">
+        <span className="rounded-full bg-pos-wash px-2.5 py-1 text-xs font-bold text-pos-link">
           {total} recorded order{total === 1 ? "" : "s"}
         </span>
       </div>
@@ -1670,11 +1651,11 @@ function CustomerOrderJourney({ statuses }: { statuses: Record<string, number> }
           {visible.map((row) => (
             <div key={row.status}>
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="truncate font-semibold text-[#4c6268]">{row.status}</span>
-                <strong className="tabular-nums text-[#17353c]">{row.count}</strong>
+                <span className="truncate font-semibold text-pos-copy">{row.status}</span>
+                <strong className="tabular-nums text-pos-ink">{row.count}</strong>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#e6eee9]" aria-hidden="true">
-                <div className={`h-full rounded-full ${barTone[row.status] || "bg-[#8797a0]"}`} style={{ width: `${Math.max(6, Math.round((row.count / total) * 100))}%` }} />
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-pos-soft" aria-hidden="true">
+                <div className={`h-full rounded-full ${barTone[row.status] || "bg-pos-soft"}`} style={{ width: `${Math.max(6, Math.round((row.count / total) * 100))}%` }} />
               </div>
             </div>
           ))}
@@ -1707,45 +1688,45 @@ function CustomerInsightsPanel({
 }) {
   if (loading)
     return (
-      <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-[#f8faf7] p-5 text-sm text-[#718087]">
+      <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5 text-sm text-pos-copy">
         Calculating branch customer segments…
       </section>
     );
   if (error || !data)
     return (
-      <section className="mt-5 rounded-[22px] border border-dashed border-[#d8b5a9] bg-[#fff8f4] p-5 text-sm text-[#8f4f3d]">
+      <section className="mt-5 rounded-xl border border-dashed border-pos-line bg-pos-paper p-5 text-sm text-pos-danger">
         Customer retention insights are unavailable. No segment or outreach
         recommendation is being assumed.
       </section>
     );
   return (
-    <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-[#39786f]" />
-            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#4d8982]">
+            <BarChart3 className="h-5 w-5 text-pos-link" />
+            <p className="text-xs font-bold text-pos-link">
             Customer activity
             </p>
           </div>
-          <h2 className="mt-1 font-serif text-2xl text-[#17353c]">
+          <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
             Customer signals
           </h2>
-          <p className="mt-1 text-xs leading-5 text-[#718087]">
+          <p className="mt-1 text-xs leading-5 text-pos-copy">
             A simple view of recent activity. Cancelled orders are excluded.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#eef3ef] px-2.5 py-1 text-[10px] font-bold text-[#39786f]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-pos-soft px-2.5 py-1 text-xs font-bold text-pos-link">
           <UserRound className="h-3.5 w-3.5" />
           {data.summary.totalCustomers} customers
         </span>
       </div>
       <div className="mt-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[.13em] text-brand-600">Order relationship</p>
-          <p className="text-[11px] text-[#718087]">New → repeat → needs attention</p>
+          <p className="text-xs font-bold text-brand-600">Order relationship</p>
+          <p className="text-xs text-pos-copy">New → repeat → needs attention</p>
         </div>
-        <div className="grid gap-px overflow-hidden rounded-2xl bg-[#e9e5f8] sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-px overflow-hidden rounded-xl bg-pos-wash sm:grid-cols-2 lg:grid-cols-4">
           <LifecycleMetric
             label="New"
             value={data.summary.newCustomers}
@@ -1776,10 +1757,10 @@ function CustomerInsightsPanel({
           />
         </div>
         <div className="mb-2 mt-5 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[.13em] text-brand-600">Profile readiness</p>
-          <p className="text-[11px] text-[#718087]">These are record facts, not tasks or warnings.</p>
+          <p className="text-xs font-bold text-brand-600">Profile readiness</p>
+          <p className="text-xs text-pos-copy">These are record facts, not tasks or warnings.</p>
         </div>
-        <div className="grid gap-px overflow-hidden rounded-2xl bg-[#e9e5f8] sm:grid-cols-3">
+        <div className="grid gap-px overflow-hidden rounded-xl bg-pos-wash sm:grid-cols-3">
           <LifecycleMetric
             label="No orders"
             value={data.bySegment.no_orders || 0}
@@ -1839,15 +1820,15 @@ function LifecycleMetric({
     consented: ShieldCheck,
   }[icon];
   return (
-    <div className="bg-white p-3.5">
+    <div className="bg-pos-paper p-3.5">
       <div className="flex items-start gap-2.5">
         <Icon className={`mt-0.5 h-4 w-4 shrink-0 stroke-[2.25] ${styles}`} aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[.11em] text-[#718087]">{label}</p>
-          <p className="mt-1 text-2xl font-semibold leading-none tabular-nums text-[#17353c]">{value}</p>
+          <p className="text-xs font-bold text-pos-copy">{label}</p>
+          <p className="mt-1 text-2xl font-semibold leading-none tabular-nums text-pos-ink">{value}</p>
         </div>
       </div>
-      <p className="mt-3 text-[11px] leading-4 text-[#5e586c]">{detail}</p>
+      <p className="mt-3 text-xs leading-4 text-pos-copy">{detail}</p>
     </div>
   );
 }

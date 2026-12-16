@@ -118,7 +118,7 @@ function MoneyStat({
       <CardContent className="flex items-center gap-3 p-4">
         <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${toneRing}`}>{icon}</div>
         <div className="min-w-0">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
+          <div className="text-xs tracking-wide text-muted-foreground">{label}</div>
           {loading ? (
             <Skeleton className="mt-1 h-5 w-20" />
           ) : (

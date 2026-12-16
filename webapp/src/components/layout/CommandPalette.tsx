@@ -57,7 +57,7 @@ export function CommandPalette({ destinations = ALL_DESTINATIONS, recordSearchPa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-[15vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-[15vh]"
       onClick={() => setOpen(false)}
     >
       <div
@@ -79,8 +79,8 @@ export function CommandPalette({ destinations = ALL_DESTINATIONS, recordSearchPa
         />
         <div className="max-h-80 overflow-y-auto p-2">
           {recordSearchPath && q.trim().length >= 2 ? <>
-            <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[.14em] text-muted-foreground">Workspace records</p>
-            {recordSearchError ? <p className="px-3 py-3 text-xs text-destructive">{recordSearchError}</p> : records.map((record) => <button key={`${record.kind}-${record.id}`} onClick={() => go(record.path)} className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"><span className="mt-0.5 rounded bg-muted px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground">{record.kind}</span><span className="min-w-0"><span className="block truncate font-medium">{record.label}</span><span className="block truncate text-xs text-muted-foreground">{record.detail}</span></span></button>)}
+            <p className="px-3 pb-1 pt-2 text-xs font-bold text-muted-foreground">Workspace records</p>
+            {recordSearchError ? <p className="px-3 py-3 text-xs text-destructive">{recordSearchError}</p> : records.map((record) => <button key={`${record.kind}-${record.id}`} onClick={() => go(record.path)} className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"><span className="mt-0.5 rounded bg-muted px-1.5 py-0.5 text-xs font-bold tracking-wide text-muted-foreground">{record.kind}</span><span className="min-w-0"><span className="block truncate font-medium">{record.label}</span><span className="block truncate text-xs text-muted-foreground">{record.detail}</span></span></button>)}
             {!recordSearchError && !records.length ? <p className="px-3 py-3 text-xs text-muted-foreground">No matching records.</p> : null}
             <div className="my-2 border-t" />
           </> : null}
@@ -99,11 +99,11 @@ export function CommandPalette({ destinations = ALL_DESTINATIONS, recordSearchPa
             >
               <r.icon className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
               <span className="font-medium">{r.label}</span>
-              <span className="ml-auto text-[11px] uppercase tracking-wide text-muted-foreground">{r.ws}</span>
+              <span className="ml-auto text-xs tracking-wide text-muted-foreground">{r.ws}</span>
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-3 border-t px-4 py-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-3 border-t px-4 py-2 text-xs text-muted-foreground">
           <span><kbd className="rounded border bg-muted px-1.5 py-0.5">↑↓</kbd> navigate</span>
           <span><kbd className="rounded border bg-muted px-1.5 py-0.5">↵</kbd> open</span>
           <span><kbd className="rounded border bg-muted px-1.5 py-0.5">esc</kbd> close</span>

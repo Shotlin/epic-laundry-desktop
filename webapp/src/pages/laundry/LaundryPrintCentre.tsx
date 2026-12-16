@@ -234,7 +234,7 @@ export default function LaundryPrintCentre() {
       {worksetOpen ? (
         <PrintWorksetDrawer onClose={() => setWorksetOpen(false)}>
           {!selected ? <EmptyState /> : detail.isLoading || !order ? (
-            <div className="grid min-h-[560px] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-[#3a7d78]" /></div>
+            <div className="grid min-h-[560px] place-items-center"><Loader2 className="h-6 w-6 animate-spin text-pos-link" /></div>
           ) : <DocumentWorkspace
             order={order}
             tags={tags}
@@ -268,18 +268,10 @@ function PageHeading() {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#4d8982]">
-          Operations · documents
-        </p>
-        <h1 className="mt-1 font-serif text-3xl text-[#17353c]">
-          Print centre
-        </h1>
-        <p className="mt-1 text-sm text-[#718087]">
-          Prepare, inspect, and evidence every customer document and physical
-          tag batch.
-        </p>
+        <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">Print bills and tags</h1>
+        <p className="mt-1 text-sm text-pos-copy">Find an order, then print its tags or bill.</p>
       </div>
-      <div className="rounded-2xl border border-[#39786f]/20 bg-[#eaf3ef] px-4 py-3 text-xs font-semibold text-[#2e6a60]">
+      <div className="rounded-xl border border-pos-line bg-pos-wash px-4 py-3 text-xs font-semibold text-pos-ink">
         <Tag className="mr-2 inline h-4 w-4" />
         Code 128 barcodes · mini-printer ready
       </div>
@@ -317,33 +309,32 @@ function OrderList({
   onSelect: (id: string) => void;
 }) {
   return (
-    <section className="flex min-h-[calc(100vh-220px)] flex-col overflow-hidden rounded-[22px] border border-[#263f44]/10 bg-white shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-      <header className="border-b border-[#263f44]/10 bg-[#fffdfb] px-5 py-5 md:px-6">
+    <section className="flex min-h-[calc(100vh-220px)] flex-col overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
+      <header className="border-b border-pos-line bg-pos-paper px-5 py-5 md:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[.17em] text-[#4d8982]">Document worksets</p>
-            <h2 className="mt-1 font-serif text-2xl text-[#17353c]">Choose an order to open its live worksheet</h2>
-            <p className="mt-1 text-sm text-[#718087]">The queue stays visible here. Invoices, physical tags, documents, and print history open from the right.</p>
+            <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">Choose an order to open its live worksheet</h2>
+            <p className="mt-1 text-sm text-pos-copy">The queue stays visible here. Invoices, physical tags, documents, and print history open from the right.</p>
           </div>
-          <span className="rounded-full bg-[#f1effb] px-3 py-1.5 text-xs font-bold text-[#5d46d2]">{orders.length} workset{orders.length === 1 ? "" : "s"}</span>
+          <span className="rounded-full bg-pos-wash px-3 py-1.5 text-xs font-bold text-pos-link">{orders.length} workset{orders.length === 1 ? "" : "s"}</span>
         </div>
         <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7e8d90]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pos-copy" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search order, invoice, customer, phone or active tag"
-              className="h-11 w-full rounded-xl border border-[#263f44]/15 bg-[#fbfbf9] pl-9 pr-3 text-sm outline-none focus:border-[#438b82] focus:ring-2 focus:ring-[#b9ded6]"
+              className="h-11 w-full rounded-xl border border-pos-line bg-pos-paper pl-9 pr-3 text-sm outline-none focus:border-pos-brand focus:ring-2 focus:ring-pos-brand"
             />
           </div>
-          <div className="flex flex-wrap gap-1 text-[10px] font-bold uppercase tracking-[.12em] text-[#718087]">
+          <div className="flex flex-wrap gap-1 text-xs font-bold text-pos-copy">
             {(["today", "ready", "unprinted", "partial", "reprints", "completed", "all"] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setFilter(value)}
-                className={`rounded-full px-2.5 py-1.5 ${filter === value ? "bg-[#eaf3ef] text-[#2e6a60]" : "hover:bg-[#f2f5f1]"}`}
+                className={`rounded-full px-2.5 py-1.5 ${filter === value ? "bg-pos-wash text-pos-ink" : "hover:bg-pos-soft"}`}
               >
                 {value === "today" ? "Today" : value === "ready" ? "Ready" : value === "unprinted" ? "Unprinted" : value === "partial" ? "Partial" : value === "reprints" ? "Reprints" : value === "completed" ? "Completed" : "All"}
               </button>
@@ -351,9 +342,9 @@ function OrderList({
           </div>
         </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[#fbfcfa] p-3 md:p-5">
+      <div className="min-h-0 flex-1 overflow-y-auto bg-pos-paper p-3 md:p-5">
         {loading ? (
-          <Loader2 className="mx-auto my-16 h-5 w-5 animate-spin text-[#3a7d78]" />
+          <Loader2 className="mx-auto my-16 h-5 w-5 animate-spin text-pos-link" />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
           {orders.map((row) => (
@@ -361,17 +352,17 @@ function OrderList({
               key={row.id}
               type="button"
               onClick={() => onSelect(row.id)}
-              className={`group w-full rounded-2xl border p-4 text-left shadow-[0_4px_16px_rgba(37,48,43,.035)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(37,48,43,.08)] ${selected === row.id ? "border-[#70aaa0] bg-[#edf8f4] ring-1 ring-inset ring-[#8dbeb3]" : "border-[#263f44]/10 bg-white hover:border-[#a9ccc4]"}`}
+              className={`group w-full rounded-xl border p-4 text-left transition ${selected === row.id ? "border-pos-brand bg-pos-wash ring-1 ring-inset ring-pos-brand" : "border-pos-line bg-pos-paper hover:border-pos-line"}`}
             >
               <span className="flex items-start justify-between gap-3">
-                <span className="min-w-0"><span className="block truncate text-sm font-bold text-[#205660]">
+                <span className="min-w-0"><span className="block truncate text-sm font-bold text-pos-ink">
                   {row.invoiceNumber || row.orderNumber}
-                </span><span className="mt-1 block truncate text-xs text-[#617178]">{row.orderNumber}</span></span>
-                <span className="shrink-0 text-sm font-bold tabular-nums text-[#17353c]">
+                </span><span className="mt-1 block truncate text-xs text-pos-copy">{row.orderNumber}</span></span>
+                <span className="shrink-0 text-sm font-bold tabular-nums text-pos-ink">
                   {formatINR(row.grandTotal)}
                 </span>
               </span>
-              <span className="mt-4 flex items-end justify-between gap-3 border-t border-[#263f44]/8 pt-3"><span className="min-w-0"><span className="block truncate font-semibold text-[#253f44]">{row.customer.name}</span><span className="mt-1 block text-[10px] font-bold uppercase tracking-[.1em] text-[#829092]">Due {row.expectedDeliveryDate}</span></span><span className="rounded-full bg-[#f1effb] px-2.5 py-1 text-[10px] font-bold text-[#5d46d2]">{row.state}</span></span>
+              <span className="mt-4 flex items-end justify-between gap-3 border-t border-pos-line pt-3"><span className="min-w-0"><span className="block truncate font-semibold text-pos-ink">{row.customer.name}</span><span className="mt-1 block text-xs font-bold text-pos-copy">Due {row.expectedDeliveryDate}</span></span><span className="rounded-full bg-pos-wash px-2.5 py-1 text-xs font-bold text-pos-link">{row.state}</span></span>
             </button>
           ))}</div>
         )}
@@ -432,8 +423,8 @@ function PrintWorksetDrawer({ children, onClose }: { children: ReactNode; onClos
     }
   };
   return <>
-    <button type="button" aria-label="Close live workset" onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-[#171024]/65 backdrop-blur-[2px]" />
-    <aside ref={drawerRef} onKeyDown={onTrapKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Live print workset" className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto border-l border-[#272043]/10 bg-[#fffdfb] px-4 py-5 shadow-[-22px_0_60px_rgba(32,23,60,.22)] animate-in slide-in-from-right duration-300 sm:w-[min(72vw,1040px)] sm:min-w-[680px] sm:px-6">
+    <button type="button" aria-label="Close live workset" onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-pos-brand" />
+    <aside ref={drawerRef} onKeyDown={onTrapKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Live print workset" className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-y-auto border-l border-pos-line bg-pos-paper px-4 py-5 animate-in slide-in-from-right duration-300 sm:w-[min(72vw,1040px)] sm:min-w-[680px] sm:px-6">
       {children}
     </aside>
   </>;
@@ -495,13 +486,13 @@ function DocumentWorkspace({
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
+          <p className="text-xs font-bold text-pos-link">
             Workset · {order.orderNumber}
           </p>
-          <h2 className="mt-1 font-serif text-2xl text-[#17353c]">
+          <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
             {order.customer.name}
           </h2>
-          <p className="mt-1 text-xs text-[#718087]">
+          <p className="mt-1 text-xs text-pos-copy">
             {order.invoiceNumber || "No invoice"} · {tags.length} garment tag
             {tags.length === 1 ? "" : "s"} · {containerTags.length} bag tag
             {containerTags.length === 1 ? "" : "s"} · due{" "}
@@ -512,7 +503,7 @@ function DocumentWorkspace({
           <button
             type="button"
             onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-[#263f44]/15 bg-white text-[#40565a] transition hover:bg-[#f1eff8]"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-pos-line bg-pos-paper text-pos-copy transition hover:bg-pos-wash"
             aria-label="Close live workset"
             title="Close workset"
           >
@@ -523,7 +514,7 @@ function DocumentWorkspace({
               type="button"
               disabled={!canPrint}
               onClick={() => onPrint("all")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
             >
               <Printer className="h-3.5 w-3.5" />
               Print invoice
@@ -534,7 +525,7 @@ function DocumentWorkspace({
                 type="button"
                 disabled={!canPrint}
                 onClick={() => onPrint("all")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
                 title="Prints every tag of this order, first to last, as one batch"
               >
                 <Printer className="h-3.5 w-3.5" />
@@ -544,7 +535,7 @@ function DocumentWorkspace({
                 type="button"
                 disabled={!canPrint || selectedRows.length === 0}
                 onClick={() => onPrint("selected")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#123039]/25 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-40"
                 title="Prints only the tags you ticked"
               >
                 <Printer className="h-3.5 w-3.5" />
@@ -556,7 +547,7 @@ function DocumentWorkspace({
             type="button"
             disabled={!canPrint}
             onClick={onPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#123039]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-40"
             title={receiptTab ? "Download this document" : selectedRows.length ? "Downloads the ticked tags as a barcode PDF" : "Downloads all tags as a barcode PDF"}
           >
             <Download className="h-3.5 w-3.5" />
@@ -564,13 +555,13 @@ function DocumentWorkspace({
           </button>
         </div>
       </header>
-      <nav aria-label="Document type" className="mt-6 flex min-h-[44px] shrink-0 gap-1 overflow-x-auto border-b border-[#263f44]/10">
+      <nav aria-label="Document type" className="mt-6 flex min-h-[44px] shrink-0 gap-1 overflow-x-auto border-b border-pos-line">
         {tabs.map(([value, label]) => (
           <button
             key={value}
             type="button"
             onClick={() => setTab(value)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-xs font-bold ${tab === value ? "border-[#3a7d78] text-[#2e6a60]" : "border-transparent text-[#718087] hover:text-[#17353c]"}`}
+            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-xs font-bold ${tab === value ? "border-pos-brand text-pos-ink" : "border-transparent text-pos-copy hover:text-pos-ink"}`}
           >
             {value === "history" ? (
               <History className="mr-1 inline h-3.5 w-3.5" />
@@ -580,7 +571,7 @@ function DocumentWorkspace({
         ))}
       </nav>
       {notice ? (
-        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-[#9ccabf] bg-[#eef8f3] px-3 py-2.5 text-xs font-semibold text-[#2e6a60]">
+        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-pos-brand bg-pos-wash px-3 py-2.5 text-xs font-semibold text-pos-ink">
           <span>
             <Check className="mr-1.5 inline h-4 w-4" />
             {notice}
@@ -641,10 +632,10 @@ function TagBatch({
     <>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-serif text-xl text-[#17353c]">
+          <p className="text-xl text-pos-ink font-figure font-bold">
             {container ? "Bag / container tag batch" : "Garment tag batch"}
           </p>
-          <p className="text-xs text-[#718087]">
+          <p className="text-xs text-pos-copy">
             {container
               ? "Explicit container identities keep bulk handling and handoffs accountable."
               : "Order-wide sequence makes missing pieces visible at assembly."}
@@ -662,11 +653,11 @@ function TagBatch({
                     ),
               )
             }
-            className="rounded-lg border border-[#263f44]/15 bg-white px-3 py-2"
+            className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2"
           >
             {allSelected ? "Clear" : "Select all"}
           </button>
-          <span className="rounded-lg bg-[#eaf3ef] px-3 py-2 text-[#2e6a60]">
+          <span className="rounded-lg bg-pos-wash px-3 py-2 text-pos-ink">
             {selectedRows.length} selected
           </span>
         </div>
@@ -709,7 +700,7 @@ function TagBatch({
         })}
       </div>
       {!tags.length ? (
-        <div className="mt-5 rounded-2xl border border-dashed border-[#9cb5ac] px-6 py-14 text-center text-sm text-[#718087]">
+        <div className="mt-5 rounded-xl border border-dashed border-pos-field px-6 py-14 text-center text-sm text-pos-copy">
           {container
             ? "No explicit bag/container tags were created for this order. Add a bag count when booking a weight or bulk line."
             : "This order has no physical garment tags. Weight-based items do not fabricate piece tags."}
@@ -727,16 +718,16 @@ function InvoicePreview({
 }) {
   return (
     <div
-      className={`mx-auto mt-6 rounded-xl border border-dashed border-[#9cb5ac] bg-white p-5 ${compact ? "max-w-sm" : "max-w-xl"}`}
+      className={`mx-auto mt-6 rounded-xl border border-dashed border-pos-field bg-pos-paper p-5 ${compact ? "max-w-sm" : "max-w-xl"}`}
     >
-      <div className="flex items-start justify-between border-b border-[#263f44]/10 pb-4">
+      <div className="flex items-start justify-between border-b border-pos-line pb-4">
         <div>
-          <p className="font-serif text-xl text-[#17353c]">Epic Laundry</p>
-          <p className="mt-1 text-xs text-[#718087]">
+          <p className="text-xl text-pos-ink font-figure font-bold">Epic Laundry</p>
+          <p className="mt-1 text-xs text-pos-copy">
             {order.fulfillmentMode} · Due {order.expectedDeliveryDate}
           </p>
         </div>
-        <span className="rounded-lg bg-[#eaf3ef] px-2 py-1 text-[10px] font-bold text-[#39786f]">
+        <span className="rounded-lg bg-pos-wash px-2 py-1 text-xs font-bold text-pos-link">
           {compact ? "MINI" : "RECEIPT"}
         </span>
       </div>
@@ -748,7 +739,7 @@ function InvoicePreview({
           >
             <span>
               {item.garmentName} × {item.qty}
-              <small className="ml-1 text-xs text-[#718087]">
+              <small className="ml-1 text-xs text-pos-copy">
                 {item.serviceName}
               </small>
             </span>
@@ -756,7 +747,7 @@ function InvoicePreview({
           </div>
         ))}
       </div>
-      <div className="mt-4 border-t border-[#263f44]/10 pt-3">
+      <div className="mt-4 border-t border-pos-line pt-3">
         {summaryRows({
           subtotal: order.receipt.subtotal,
           charges: order.receipt.charges,
@@ -773,7 +764,7 @@ function InvoicePreview({
             </span>
           </div>
         ))}
-        <div className="mt-2 flex justify-between border-t border-[#263f44]/10 pt-2 font-serif text-xl">
+        <div className="mt-2 flex justify-between border-t border-pos-line pt-2 text-xl font-figure font-bold">
           <span>Grand total</span>
           <span className="tabular-nums">{formatMoney(order.receipt.grandTotal)}</span>
         </div>
@@ -783,8 +774,8 @@ function InvoicePreview({
 }
 function PrintHistory({ jobs }: { jobs: PrintJob[] }) {
   return (
-    <div className="mt-5 overflow-hidden rounded-xl border border-[#263f44]/10 bg-white">
-      <div className="grid grid-cols-[1fr_110px_110px] gap-3 border-b border-[#263f44]/10 bg-[#fafaf7] px-4 py-3 text-[10px] font-bold uppercase tracking-[.12em] text-[#718087]">
+    <div className="mt-5 overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
+      <div className="grid grid-cols-[1fr_110px_110px] gap-3 border-b border-pos-line bg-pos-paper px-4 py-3 text-xs font-bold text-pos-copy">
         <span>Document</span>
         <span>Status</span>
         <span>When</span>
@@ -793,24 +784,24 @@ function PrintHistory({ jobs }: { jobs: PrintJob[] }) {
         jobs.map((job) => (
           <div
             key={job.id}
-            className="grid grid-cols-[1fr_110px_110px] gap-3 border-b border-[#263f44]/8 px-4 py-3 text-xs"
+            className="grid grid-cols-[1fr_110px_110px] gap-3 border-b border-pos-line px-4 py-3 text-xs"
           >
             <span>
-              <strong className="block text-[#17353c]">
+              <strong className="block text-pos-ink">
                 {job.documentType}
               </strong>
-              <span className="text-[#718087]">
+              <span className="text-pos-copy">
                 {job.requestedCopies} copies · {job.templateId}
               </span>
             </span>
-            <span className="font-bold text-[#39786f]">{job.status}</span>
-            <span className="text-[#718087]">
+            <span className="font-bold text-pos-link">{job.status}</span>
+            <span className="text-pos-copy">
               {new Date(job.createdAt).toLocaleString()}
             </span>
           </div>
         ))
       ) : (
-        <p className="px-4 py-12 text-center text-sm text-[#718087]">
+        <p className="px-4 py-12 text-center text-sm text-pos-copy">
           No print actions recorded for this order.
         </p>
       )}

@@ -12,6 +12,9 @@ const config: Config = {
         display: ["Manrope Variable", "Manrope", "Noto Sans Devanagari Variable", "Segoe UI", "sans-serif"],
         serif: ["Manrope Variable", "Manrope", "Noto Sans Devanagari Variable", "Segoe UI", "sans-serif"],
         mono: ["Fira Code", "monospace"],
+        // Counter screens (billing, order page): the faces of the LNDRY website.
+        pos: ["Inter Variable", "Inter", "Noto Sans Devanagari Variable", "Segoe UI", "sans-serif"],
+        figure: ["Bricolage Grotesque Variable", "Inter Variable", "Segoe UI", "sans-serif"],
       },
       colors: {
         background: "hsl(var(--background))",
@@ -33,6 +36,13 @@ const config: Config = {
         brand: {
           50: "#F0EDFF", 100: "#E3DDFF", 200: "#CFC4FF", 300: "#B6A8FF", 400: "#8D79FF",
           500: "#664CF0", 600: "#5138CF", 700: "#3E289F", 800: "#2C1C70", 900: "#1D124B",
+        },
+        // Counter screens. Values live in index.css so light and dark switch together.
+        pos: {
+          ink: "var(--pos-ink)", copy: "var(--pos-copy)", line: "var(--pos-line)", field: "var(--pos-field)",
+          paper: "var(--pos-paper)", soft: "var(--pos-soft)", wash: "var(--pos-wash)", brand: "var(--pos-brand)",
+          link: "var(--pos-link)", danger: "var(--pos-danger)", good: "var(--pos-good)", goodwash: "var(--pos-goodwash)",
+          warn: "var(--pos-warn)", warnwash: "var(--pos-warnwash)",
         },
         success: { DEFAULT: "#10B981", bg: "#ECFDF5" },
         warning: { DEFAULT: "#F59E0B", bg: "#FFFBEB" },
@@ -58,7 +68,11 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // A phone held sideways: wide but very low. Counter screens fold their bars into single rows here.
+    require("tailwindcss/plugin")(({ addVariant }: { addVariant: (name: string, rule: string) => void }) => addVariant("short", "@media (max-height: 500px) and (min-width: 640px)")),
+  ],
 };
 
 export default config;

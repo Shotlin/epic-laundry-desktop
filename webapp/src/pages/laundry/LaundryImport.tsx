@@ -107,16 +107,15 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
       <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#4d8982]">Controlled bulk update</p>
-          <h1 className="mt-1 font-serif text-3xl text-[#17353c]">{label}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#718087]">
+          <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">{label}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-pos-copy">
             Download the sample headings, choose a spreadsheet, then validate and review every row before importing.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void downloadTemplate(mode)}
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#2c655f]/25 bg-white px-4 py-2.5 text-sm font-bold text-[#215851]"
+          className="inline-flex w-fit items-center gap-2 rounded-xl border border-pos-line bg-pos-paper px-4 py-2.5 text-sm font-bold text-pos-ink"
         >
           <Download className="h-4 w-4" /> Download Sample
         </button>
@@ -126,7 +125,7 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
         {['1 · Download sample', '2 · Select file', '3 · Validate, review & import'].map((step, index) => {
           const complete = index === 0 || (index === 1 && Boolean(fileName) && !parseError) || (index === 2 && Boolean(preview))
           return (
-            <li key={step} className={'rounded-xl border px-3 py-2 text-xs font-bold ' + (complete ? 'border-[#4d8982]/20 bg-[#eaf3ef] text-[#315f5b]' : 'border-[#263f44]/10 bg-white text-[#718087]')}>
+            <li key={step} className={'rounded-xl border px-3 py-2 text-xs font-bold ' + (complete ? 'border-pos-line bg-pos-wash text-pos-ink' : 'border-pos-line bg-pos-paper text-pos-copy')}>
               {step}
             </li>
           )
@@ -134,18 +133,18 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
       </ol>
 
       <section className="mt-5 grid gap-5 xl:grid-cols-[1.1fr_.9fr]">
-        <div className="rounded-[24px] border border-dashed border-[#4d8982]/40 bg-[#f6faf7] p-6">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#dceee8] text-[#276e65]">
+        <div className="rounded-xl border border-dashed border-pos-line bg-pos-paper p-6">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-pos-wash text-pos-ink">
             <FileSpreadsheet className="h-5 w-5" />
           </span>
-          <h2 className="mt-4 font-serif text-2xl text-[#17353c]">Select Excel File</h2>
-          <p className="mt-1 text-sm text-[#718087]">
+          <h2 className="mt-4 text-lg text-pos-ink font-figure font-bold">Select Excel File</h2>
+          <p className="mt-1 text-sm text-pos-copy">
             Choose an .xls or .xlsx spreadsheet. CSV files are also supported. The sample contains headings only, so add your own data rows.
             {' '}{mode === 'prices'
               ? 'Prices can be assigned to existing garments; create a new garment in Garments first so it has an approved visual.'
               : 'A matching phone updates the existing customer; a new phone creates one.'}
           </p>
-          <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#123039] px-4 py-2.5 text-sm font-bold text-white">
+          <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-bold text-white">
             <Upload className="h-4 w-4" /> Choose file
             <input
               key={fileName}
@@ -161,19 +160,19 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
           </label>
           {fileName ? (
             <>
-              <p className="mt-4 text-sm font-semibold text-[#315f5b]">{fileName} · {rows.length} row{rows.length === 1 ? '' : 's'} ready</p>
+              <p className="mt-4 text-sm font-semibold text-pos-ink">{fileName} · {rows.length} row{rows.length === 1 ? '' : 's'} ready</p>
               {rows.length > 0 ? (
                 <button
                   type="button"
                   disabled={previewMutation.isPending}
                   onClick={validateFile}
-                  className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-[#241a45] px-4 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
+                  className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-pos-brand px-4 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
                 >
                   {previewMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   {previewMutation.isPending ? 'Checking rows…' : 'Validate and preview'}
                 </button>
               ) : null}
-              <button type="button" onClick={removeSelectedFile} className="mt-3 block text-xs font-bold text-[#39786f] underline">
+              <button type="button" onClick={removeSelectedFile} className="mt-3 block text-xs font-bold text-pos-link underline">
                 Remove selected file
               </button>
             </>
@@ -186,11 +185,11 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
       </section>
 
       {preview ? (
-        <section role="status" className="mt-5 rounded-2xl border border-[#263f44]/10 bg-white p-4">
-          <p className="font-semibold text-[#17353c]">
+        <section role="status" className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-4">
+          <p className="font-semibold text-pos-ink">
             {preview.readyRows} of {preview.totalRows} rows passed checks · {preview.errors.length} need correction
           </p>
-          <p className="mt-1 text-xs leading-5 text-[#718087]">
+          <p className="mt-1 text-xs leading-5 text-pos-copy">
             Rows marked for correction will not be submitted. The server checks each row again when you import.
           </p>
         </section>
@@ -206,17 +205,17 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
       ) : null}
 
       {preview && !result && readyRows.length > 0 ? (
-        <section className="mt-5 overflow-hidden rounded-[24px] border border-[#263f44]/10 bg-white shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-          <div className="flex flex-col gap-3 border-b border-[#263f44]/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="mt-5 overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
+          <div className="flex flex-col gap-3 border-b border-pos-line p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-serif text-xl text-[#17353c]">Review {readyRows.length} valid row{readyRows.length === 1 ? '' : 's'}</h2>
-              <p className="mt-1 text-xs text-[#718087]">Only these validated rows will be submitted.</p>
+              <h2 className="text-xl text-pos-ink font-figure font-bold">Review {readyRows.length} valid row{readyRows.length === 1 ? '' : 's'}</h2>
+              <p className="mt-1 text-xs text-pos-copy">Only these validated rows will be submitted.</p>
             </div>
             <button
               type="button"
               disabled={mutation.isPending}
               onClick={importReadyRows}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#3a7d78] px-4 text-sm font-bold text-white disabled:bg-[#a8b7b2]"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-pos-brand px-4 text-sm font-bold text-white disabled:bg-pos-soft"
             >
               {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               Import {readyRows.length} valid row{readyRows.length === 1 ? '' : 's'}
@@ -227,7 +226,7 @@ export default function LaundryImport({ mode }: { mode: ImportMode }) {
       ) : null}
 
       {preview && !result && readyRows.length === 0 ? (
-        <section role="status" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <section role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           No rows can be imported yet. Download the correction file, fix the listed rows, and select the corrected file.
         </section>
       ) : null}
@@ -244,16 +243,16 @@ function Instructions({ mode }: { mode: ImportMode }) {
     ? ['Customer Name*', 'Phone*', 'Email', 'Address']
     : ['Garment*', 'Category', 'Service*', 'Rate*', 'Unit', 'HSN', 'GST Rate', 'Customer Phone']
   return (
-    <aside className="rounded-[24px] bg-[#123039] p-6 text-[#edf3ec]">
-      <UsersRound className="h-5 w-5 text-[#f1ca75]" />
-      <p className="mt-4 font-serif text-xl">{heading}</p>
-      <ul className="mt-3 grid gap-2 text-sm text-[#c8dcd4]">
-        {columns.map((column) => <li key={column} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#f1ca75]" />{column}</li>)}
+    <aside className="rounded-xl bg-pos-paper p-6 text-pos-copy">
+      <UsersRound className="h-5 w-5 text-pos-warn" />
+      <p className="mt-4 text-xl font-figure font-bold">{heading}</p>
+      <ul className="mt-3 grid gap-2 text-sm text-pos-copy">
+        {columns.map((column) => <li key={column} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-pos-brand" />{column}</li>)}
       </ul>
       {mode === 'prices' ? (
-        <p className="mt-3 text-xs leading-5 text-[#c8dcd4]">Create new garments in Garments first so each one has an approved visual.</p>
+        <p className="mt-3 text-xs leading-5 text-pos-copy">Create new garments in Garments first so each one has an approved visual.</p>
       ) : null}
-      <p className="mt-5 border-t border-white/15 pt-4 text-xs leading-5 text-[#b8d3c8]">
+      <p className="mt-5 border-t border-pos-line pt-4 text-xs leading-5 text-pos-copy">
         Invalid rows are held out before import and returned with their worksheet row number. Correct them and upload the correction file again.
       </p>
     </aside>
@@ -265,26 +264,26 @@ function Preview({ rows }: { rows: ParsedImportRow[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[680px] text-left text-sm">
-        <thead className="bg-[#fafaf7] text-[10px] font-bold uppercase tracking-[.14em] text-[#718087]">
+        <thead className="bg-pos-paper text-xs font-bold text-pos-copy">
           <tr><th scope="col" className="px-4 py-3">Worksheet row</th>{headings.map((heading) => <th scope="col" key={heading} className="px-5 py-3">{heading}</th>)}</tr>
         </thead>
         <tbody>
           {rows.slice(0, 5).map((row) => (
-            <tr key={row.worksheetRow} className="border-t border-[#263f44]/8">
-              <td className="px-4 py-3.5 text-xs text-[#718087]">{row.worksheetRow}</td>
-              {headings.map((heading) => <td key={heading} className="px-5 py-3.5 text-[#43565a]">{String(row.values[heading] ?? '—')}</td>)}
+            <tr key={row.worksheetRow} className="border-t border-pos-line">
+              <td className="px-4 py-3.5 text-xs text-pos-copy">{row.worksheetRow}</td>
+              {headings.map((heading) => <td key={heading} className="px-5 py-3.5 text-pos-copy">{String(row.values[heading] ?? '—')}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
-      {rows.length > 5 ? <p className="border-t border-[#263f44]/8 px-5 py-3 text-xs text-[#718087]">Previewing the first 5 valid rows.</p> : null}
+      {rows.length > 5 ? <p className="border-t border-pos-line px-5 py-3 text-xs text-pos-copy">Previewing the first 5 valid rows.</p> : null}
     </div>
   )
 }
 
 function CorrectionList({ issues, mode, title, detail }: { issues: ImportIssue[]; mode: ImportMode; title: string; detail: string }) {
   return (
-    <section className="mt-5 rounded-2xl border border-amber-200 bg-[#fff7e9] p-4 text-sm text-[#815411]">
+    <section className="mt-5 rounded-xl border border-amber-200 bg-pos-warnwash p-4 text-sm text-pos-warn">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-bold">{title}</h2>
@@ -293,7 +292,7 @@ function CorrectionList({ issues, mode, title, detail }: { issues: ImportIssue[]
         <button
           type="button"
           onClick={() => downloadRejectedRows(issues, mode)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#b77928]/25 bg-white px-2.5 py-1.5 text-xs font-bold text-[#815411]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-2.5 py-1.5 text-xs font-bold text-pos-warn"
         >
           <Download className="h-3.5 w-3.5" /> Download rows to correct
         </button>
@@ -309,10 +308,10 @@ function CorrectionList({ issues, mode, title, detail }: { issues: ImportIssue[]
 function ImportOutcome({ result, mode }: { result: ImportResult; mode: ImportMode }) {
   const clean = result.errors.length === 0
   return (
-    <section className="mt-5 rounded-[24px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-      <div className="flex items-center gap-2 text-[#17353c]">
-        {clean ? <CheckCircle2 className="h-5 w-5 text-[#3a7d78]" /> : <AlertTriangle className="h-5 w-5 text-[#b77928]" />}
-        <h2 className="font-serif text-xl">Import result</h2>
+    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5">
+      <div className="flex items-center gap-2 text-pos-ink">
+        {clean ? <CheckCircle2 className="h-5 w-5 text-pos-link" /> : <AlertTriangle className="h-5 w-5 text-pos-warn" />}
+        <h2 className="text-xl font-figure font-bold">Import result</h2>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <Outcome label="Created" value={result.created} tone="green" />
@@ -327,7 +326,7 @@ function ImportOutcome({ result, mode }: { result: ImportResult; mode: ImportMod
           detail="These rows were not saved. The correction file includes their original values and worksheet row numbers."
         />
       ) : (
-        <p className="mt-4 text-sm text-[#42706a]">Every submitted row was saved. Rows held out during review were not submitted.</p>
+        <p className="mt-4 text-sm text-pos-copy">Every submitted row was saved. Rows held out during review were not submitted.</p>
       )}
     </section>
   )
@@ -335,20 +334,20 @@ function ImportOutcome({ result, mode }: { result: ImportResult; mode: ImportMod
 
 function ImportHistory({ jobs, loading }: { jobs: ImportJob[]; loading: boolean }) {
   return (
-    <section className="mt-5 overflow-hidden rounded-[24px] border border-[#263f44]/10 bg-white shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-      <div className="border-b border-[#263f44]/10 p-5">
-        <p className="font-serif text-xl text-[#17353c]">Recent import jobs</p>
-        <p className="mt-1 text-xs text-[#718087]">Local audit evidence of each completed spreadsheet write.</p>
+    <section className="mt-5 overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
+      <div className="border-b border-pos-line p-5">
+        <p className="text-xl text-pos-ink font-figure font-bold">Recent import jobs</p>
+        <p className="mt-1 text-xs text-pos-copy">Local audit evidence of each completed spreadsheet write.</p>
       </div>
-      {loading ? <div className="p-5 text-sm text-[#718087]">Loading import history…</div> : jobs.length ? (
-        <div className="divide-y divide-[#263f44]/8">
+      {loading ? <div className="p-5 text-sm text-pos-copy">Loading import history…</div> : jobs.length ? (
+        <div className="divide-y divide-pos-line">
           {jobs.slice(0, 6).map((job) => (
             <div key={job.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm">
-              <span className="min-w-44 font-semibold text-[#31484d]">{new Date(job.completedAt || Date.now()).toLocaleString()}</span>
-              <span className={job.errors.length ? 'rounded-full bg-[#fff4dc] px-2 py-1 text-xs font-bold text-[#8a5a14]' : 'rounded-full bg-[#e9f5ed] px-2 py-1 text-xs font-bold text-[#287061]'}>{job.status}</span>
-              <span className="text-[#617178]">{job.createdRows} created · {job.updatedRows} updated · {job.skippedRows} skipped</span>
+              <span className="min-w-44 font-semibold text-pos-ink">{new Date(job.completedAt || Date.now()).toLocaleString()}</span>
+              <span className={job.errors.length ? 'rounded-full bg-pos-warnwash px-2 py-1 text-xs font-bold text-pos-warn' : 'rounded-full bg-pos-wash px-2 py-1 text-xs font-bold text-pos-ink'}>{job.status}</span>
+              <span className="text-pos-copy">{job.createdRows} created · {job.updatedRows} updated · {job.skippedRows} skipped</span>
               {job.errors.length ? (
-                <button type="button" onClick={() => downloadErrorSummary(job.errors)} className="ml-auto text-xs font-bold text-[#39786f]">
+                <button type="button" onClick={() => downloadErrorSummary(job.errors)} className="ml-auto text-xs font-bold text-pos-link">
                   Download error summary
                 </button>
               ) : null}
@@ -361,8 +360,8 @@ function ImportHistory({ jobs, loading }: { jobs: ImportJob[]; loading: boolean 
 }
 
 function Outcome({ label, value, tone }: { label: string; value: number; tone: 'green' | 'blue' | 'amber' }) {
-  const color = tone === 'green' ? 'bg-[#e9f5ed] text-[#287061]' : tone === 'blue' ? 'bg-[#e9f2f8] text-[#276582]' : 'bg-[#fff4dc] text-[#8a5a14]'
-  return <div className={'rounded-xl p-4 ' + color}><p className="text-xs font-bold uppercase tracking-[.13em]">{label}</p><p className="mt-1 font-serif text-3xl">{value}</p></div>
+  const color = tone === 'green' ? 'bg-pos-wash text-pos-ink' : tone === 'blue' ? 'bg-pos-wash text-pos-copy' : 'bg-pos-warnwash text-pos-warn'
+  return <div className={'rounded-xl p-4 ' + color}><p className="text-xs font-bold">{label}</p><p className="mt-1 text-2xl font-figure font-bold tracking-tight">{value}</p></div>
 }
 
 function Message({ text }: { text: string }) {

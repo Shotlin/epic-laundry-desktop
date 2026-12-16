@@ -20,9 +20,9 @@ const isWindows = () => typeof navigator !== "undefined" && /windows/i.test(navi
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-[#263f44]/8 bg-[#fafbf8] px-3 py-2">
-      <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#819095]">{label}</p>
-      <p className="mt-0.5 break-words text-sm font-semibold text-[#17353c]">{children}</p>
+    <div className="rounded-xl border border-pos-line bg-pos-paper px-3 py-2">
+      <p className="text-xs font-bold text-pos-copy">{label}</p>
+      <p className="mt-0.5 break-words text-sm font-semibold text-pos-ink">{children}</p>
     </div>
   );
 }
@@ -66,30 +66,30 @@ export function LabelPrinterPanel({
 
   const pill = connected
     ? problems.length
-      ? { tone: "bg-[#fff6e1] text-[#855815]", text: "Connected · needs attention" }
-      : { tone: "bg-[#eaf3ef] text-[#2e6a60]", text: "Connected" }
+      ? { tone: "bg-pos-warnwash text-pos-warn", text: "Connected · needs attention" }
+      : { tone: "bg-pos-wash text-pos-ink", text: "Connected" }
     : printer.phase === "connecting"
-      ? { tone: "bg-[#eef3f6] text-[#315d57]", text: "Connecting…" }
+      ? { tone: "bg-pos-wash text-pos-ink", text: "Connecting…" }
       : printer.phase === "unsupported"
-        ? { tone: "bg-[#fdeceb] text-[#a04b32]", text: "Browser not supported" }
+        ? { tone: "bg-rose-50 text-pos-danger", text: "Browser not supported" }
         : printer.phase === "error"
-          ? { tone: "bg-[#fdeceb] text-[#a04b32]", text: "Not connected · action needed" }
-          : { tone: "bg-[#f3f5f1] text-[#617178]", text: printer.remembered ? "Not connected" : "No printer set up" };
+          ? { tone: "bg-rose-50 text-pos-danger", text: "Not connected · action needed" }
+          : { tone: "bg-pos-soft text-pos-copy", text: printer.remembered ? "Not connected" : "No printer set up" };
 
   const media = printer.media;
-  const field = "h-9 w-full rounded-lg border border-[#263f44]/15 bg-white px-2 text-xs font-semibold text-[#17353c] outline-none focus:ring-2 focus:ring-[#3a7d78]";
+  const field = "h-9 w-full rounded-lg border border-pos-line bg-pos-paper px-2 text-xs font-semibold text-pos-ink outline-none focus:ring-2 focus:ring-pos-brand";
 
   return (
-    <section className="rounded-[22px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]" aria-label="Label printer connection">
+    <section className="rounded-xl border border-pos-line bg-pos-paper p-5" aria-label="Label printer connection">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <button type="button" onClick={() => setOpen(!open)} className="flex items-start gap-3 text-left" aria-expanded={open}>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#123039] text-[#f2c66d]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pos-brand text-pos-warn">
             <Printer className="h-5 w-5" />
           </span>
           <span>
-            <span className="block text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">Label printer · this computer</span>
-            <span className="mt-0.5 block font-serif text-lg text-[#17353c]">{shown ? shown.model : "TSC TTP-244 Pro / TE244"}</span>
-            <span className="block text-xs text-[#718087]">
+            <span className="block text-xs font-bold text-pos-link">Label printer · this computer</span>
+            <span className="mt-0.5 block text-lg text-pos-ink font-figure font-bold">{shown ? shown.model : "TSC TTP-244 Pro / TE244"}</span>
+            <span className="block text-xs text-pos-copy">
               {connected ? "Tags print straight to the printer — no print dialog." : printer.message || "Connect it once and it reconnects by itself."}
             </span>
           </span>
@@ -103,7 +103,7 @@ export function LabelPrinterPanel({
       {open ? (
         <div className="mt-4 space-y-4">
           {printer.phase === "unsupported" ? (
-            <p className="rounded-xl bg-[#fdeceb] p-3 text-xs font-semibold leading-5 text-[#a04b32]" role="alert">
+            <p className="rounded-xl bg-rose-50 p-3 text-xs font-semibold leading-5 text-pos-danger" role="alert">
               {printer.message} Tags still print through the browser print dialog.
             </p>
           ) : null}
@@ -113,7 +113,7 @@ export function LabelPrinterPanel({
             <Row label="Serial number">{shown ? shown.serial || "Not reported by the printer" : "—"}</Row>
             <Row label="Connection">
               <span className="inline-flex items-center gap-1.5">
-                <Usb className="h-3.5 w-3.5 text-[#39786f]" />
+                <Usb className="h-3.5 w-3.5 text-pos-link" />
                 {connected ? (printer.live?.via === "agent" ? "Windows driver · print agent" : "USB · direct") : "Not connected"}
               </span>
             </Row>
@@ -127,7 +127,7 @@ export function LabelPrinterPanel({
           </div>
 
           {shown && !shown.recognised ? (
-            <p className="rounded-xl bg-[#fff6e1] p-3 text-xs leading-5 text-[#855815]">
+            <p className="rounded-xl bg-pos-warnwash p-3 text-xs leading-5 text-pos-warn">
               This does not look like a TSC printer, so label commands may not be understood. TSC TTP-244 Pro, TE244 and other TSPL printers are supported.
             </p>
           ) : null}
@@ -139,130 +139,130 @@ export function LabelPrinterPanel({
                   <button type="button" disabled={Boolean(busy)} onClick={() => void run("reconnect", async () => {
                     const ok = await resumePrinter();
                     return ok ? "Reconnected." : "Not found — check the cable and power, or use Connect printer.";
-                  })} className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
+                  })} className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
                     <RefreshCw className="h-3.5 w-3.5" /> Reconnect
                   </button>
                 ) : null}
-                <button type="button" disabled={Boolean(busy) || printer.phase === "unsupported"} onClick={() => void run("connect", async () => ((await connectPrinter()) ? "Printer connected. It will reconnect by itself next time — even after signing out and in." : undefined))} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${printer.remembered ? "border border-[#263f44]/15 bg-white text-[#17353c]" : "bg-[#123039] text-white"}`}>
+                <button type="button" disabled={Boolean(busy) || printer.phase === "unsupported"} onClick={() => void run("connect", async () => ((await connectPrinter()) ? "Printer connected. It will reconnect by itself next time — even after signing out and in." : undefined))} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${printer.remembered ? "border border-pos-line bg-pos-paper text-pos-ink" : "bg-pos-brand text-white"}`}>
                   <Plug className="h-3.5 w-3.5" /> {printer.remembered ? "Choose a printer" : "Connect printer"}
                 </button>
               </>
             ) : (
               <>
-                <button type="button" disabled={Boolean(busy) || !size.thermal} onClick={() => void run("test", () => printTestLabel(size.widthMm, size.heightMm, size.dpi))} className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy) || !size.thermal} onClick={() => void run("test", () => printTestLabel(size.widthMm, size.heightMm, size.dpi))} className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
                   <Printer className="h-3.5 w-3.5" /> Print test label
                 </button>
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run("status", async () => ((await refreshCondition()) ? "Status updated." : "The printer did not answer the status request (printing still works)."))} className="inline-flex items-center gap-1.5 rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run("status", async () => ((await refreshCondition()) ? "Status updated." : "The printer did not answer the status request (printing still works)."))} className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                   <RefreshCw className="h-3.5 w-3.5" /> Check status
                 </button>
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run("calibrate", () => calibrateSensor(size.widthMm, size.heightMm))} className="rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run("calibrate", () => calibrateSensor(size.widthMm, size.heightMm))} className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                   Calibrate label sensor
                 </button>
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run("feed", () => feedOneLabel(size.widthMm, size.heightMm))} className="rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run("feed", () => feedOneLabel(size.widthMm, size.heightMm))} className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                   Feed one label
                 </button>
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run("selftest", printSelfTest)} className="rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run("selftest", printSelfTest)} className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                   Printer self-test
                 </button>
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run("disconnect", async () => { await disconnectPrinter(); })} className="inline-flex items-center gap-1.5 rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#617178] disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run("disconnect", async () => { await disconnectPrinter(); })} className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-copy disabled:opacity-50">
                   <Unplug className="h-3.5 w-3.5" /> Disconnect
                 </button>
               </>
             )}
             {printer.remembered ? (
-              <button type="button" disabled={Boolean(busy)} onClick={() => void run("forget", async () => { await forgetPrinter(); return "Printer removed from this browser. Use Connect printer to set it up again."; })} className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">
+              <button type="button" disabled={Boolean(busy)} onClick={() => void run("forget", async () => { await forgetPrinter(); return "Printer removed from this browser. Use Connect printer to set it up again."; })} className="rounded-lg border border-rose-200 bg-pos-paper px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">
                 Forget printer
               </button>
             ) : null}
           </div>
-          {!size.thermal && connected ? <p className="text-[11px] text-[#855815]">An A4 sheet size is selected — pick a label size (for example 60 × 40 mm) to use the test, calibrate and feed buttons.</p> : null}
-          {busy ? <p className="flex items-center gap-1.5 text-xs text-[#617178]"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Working…</p> : null}
-          {note ? <p className="rounded-xl bg-[#eef3f6] p-3 text-xs leading-5 text-[#315d57]" role="status">{note}</p> : null}
-          {printer.phase === "error" && printer.message ? <p className="rounded-xl bg-[#fdeceb] p-3 text-xs leading-5 text-[#a04b32]" role="alert">{printer.message}</p> : null}
+          {!size.thermal && connected ? <p className="text-xs text-pos-warn">An A4 sheet size is selected — pick a label size (for example 60 × 40 mm) to use the test, calibrate and feed buttons.</p> : null}
+          {busy ? <p className="flex items-center gap-1.5 text-xs text-pos-copy"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Working…</p> : null}
+          {note ? <p className="rounded-xl bg-pos-wash p-3 text-xs leading-5 text-pos-ink" role="status">{note}</p> : null}
+          {printer.phase === "error" && printer.message ? <p className="rounded-xl bg-rose-50 p-3 text-xs leading-5 text-pos-danger" role="alert">{printer.message}</p> : null}
 
-          <fieldset className="rounded-xl border border-[#263f44]/10 p-3">
-            <legend className="px-1 text-[10px] font-bold uppercase tracking-[.12em] text-[#4d8982]">How tags are printed on this computer</legend>
+          <fieldset className="rounded-xl border border-pos-line p-3">
+            <legend className="px-1 text-xs font-bold text-pos-link">How tags are printed on this computer</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {([
                 ["direct", "Straight to the label printer", "No print dialog, no driver size to match. Falls back to the dialog if the printer is not connected."],
                 ["dialog", "Browser print dialog", "Always use the operating-system dialog (needs the label size set in the printer driver)."],
               ] as const).map(([value, title, detail]) => (
-                <label key={value} className={`flex cursor-pointer gap-2 rounded-xl border p-3 text-xs ${printer.mode === value ? "border-[#3a7d78] bg-[#f1f7f4]" : "border-[#263f44]/10"}`}>
-                  <input type="radio" name="label-print-mode" checked={printer.mode === value} onChange={() => updatePrinterPrefs({ mode: value })} className="mt-0.5 accent-[#3a7d78]" />
-                  <span><strong className="block text-[#17353c]">{title}</strong><span className="text-[#718087]">{detail}</span></span>
+                <label key={value} className={`flex cursor-pointer gap-2 rounded-xl border p-3 text-xs ${printer.mode === value ? "border-pos-brand bg-pos-wash" : "border-pos-line"}`}>
+                  <input type="radio" name="label-print-mode" checked={printer.mode === value} onChange={() => updatePrinterPrefs({ mode: value })} className="mt-0.5 accent-pos-brand" />
+                  <span><strong className="block text-pos-ink">{title}</strong><span className="text-pos-copy">{detail}</span></span>
                 </label>
               ))}
             </div>
           </fieldset>
 
-          <details className="rounded-xl border border-[#263f44]/10 p-3">
-            <summary className="cursor-pointer text-xs font-bold text-[#315d57]">Label &amp; print settings for this printer</summary>
+          <details className="rounded-xl border border-pos-line p-3">
+            <summary className="cursor-pointer text-xs font-bold text-pos-ink">Label &amp; print settings for this printer</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <label className="text-[11px] font-semibold text-[#526368]">Label stock
+              <label className="text-xs font-semibold text-pos-copy">Label stock
                 <select className={`${field} mt-1`} value={media.kind} onChange={(event) => updatePrinterPrefs({ media: { kind: event.target.value as MediaKind } })}>
                   <option value="gap">Die-cut labels (gap)</option>
                   <option value="blackmark">Black-mark labels</option>
                   <option value="continuous">Continuous roll</option>
                 </select>
               </label>
-              <label className="text-[11px] font-semibold text-[#526368]">Gap between labels (mm)
+              <label className="text-xs font-semibold text-pos-copy">Gap between labels (mm)
                 <input className={`${field} mt-1`} type="number" min="0" max="25" step="0.5" value={media.gapMm} disabled={media.kind === "continuous"} onChange={(event) => updatePrinterPrefs({ media: { gapMm: Math.max(0, Math.min(25, Number(event.target.value) || 0)) } })} />
               </label>
-              <label className="text-[11px] font-semibold text-[#526368]">Ribbon / print method
+              <label className="text-xs font-semibold text-pos-copy">Ribbon / print method
                 <select className={`${field} mt-1`} value={media.method} onChange={(event) => updatePrinterPrefs({ media: { method: event.target.value as PrintMethod } })}>
                   <option value="printer-default">Keep the printer's own setting</option>
                   <option value="thermal-transfer">Thermal transfer (ribbon)</option>
                   <option value="direct-thermal">Direct thermal (no ribbon)</option>
                 </select>
               </label>
-              <label className="text-[11px] font-semibold text-[#526368]">Darkness (0–15)
+              <label className="text-xs font-semibold text-pos-copy">Darkness (0–15)
                 <input className={`${field} mt-1`} type="number" min="0" max="15" value={media.density} onChange={(event) => updatePrinterPrefs({ media: { density: Math.max(0, Math.min(15, Number(event.target.value) || 0)) } })} />
               </label>
-              <label className="text-[11px] font-semibold text-[#526368]">Speed (inches / second)
+              <label className="text-xs font-semibold text-pos-copy">Speed (inches / second)
                 <select className={`${field} mt-1`} value={media.speed} onChange={(event) => updatePrinterPrefs({ media: { speed: Number(event.target.value) } })}>
                   {[2, 3, 4, 5].map((speed) => <option key={speed} value={speed}>{speed}{speed === 4 ? " (recommended)" : ""}</option>)}
                 </select>
               </label>
-              <label className="text-[11px] font-semibold text-[#526368]">Text boldness
+              <label className="text-xs font-semibold text-pos-copy">Text boldness
                 <select className={`${field} mt-1`} value={media.threshold} onChange={(event) => updatePrinterPrefs({ media: { threshold: Number(event.target.value) } })}>
                   <option value={140}>Lighter</option>
                   <option value={165}>Normal</option>
                   <option value={190}>Bolder</option>
                 </select>
               </label>
-              <label className="flex items-center gap-2 pt-5 text-[11px] font-semibold text-[#526368]">
-                <input type="checkbox" checked={media.rotate180} onChange={(event) => updatePrinterPrefs({ media: { rotate180: event.target.checked } })} className="accent-[#3a7d78]" />
+              <label className="flex items-center gap-2 pt-5 text-xs font-semibold text-pos-copy">
+                <input type="checkbox" checked={media.rotate180} onChange={(event) => updatePrinterPrefs({ media: { rotate180: event.target.checked } })} className="accent-pos-brand" />
                 Turn labels upside-down (180°)
               </label>
-              <label className="flex items-center gap-2 pt-5 text-[11px] font-semibold text-[#526368]">
-                <input type="checkbox" checked={media.invert} onChange={(event) => updatePrinterPrefs({ media: { invert: event.target.checked } })} className="accent-[#3a7d78]" />
+              <label className="flex items-center gap-2 pt-5 text-xs font-semibold text-pos-copy">
+                <input type="checkbox" checked={media.invert} onChange={(event) => updatePrinterPrefs({ media: { invert: event.target.checked } })} className="accent-pos-brand" />
                 Flip image polarity (only if the test label's 2nd square is white)
               </label>
             </div>
           </details>
 
-          <details className="rounded-xl border border-[#263f44]/10 p-3" open={!connected && (printer.phase === "error" || printer.phase === "unsupported" || windows)}>
-            <summary className="cursor-pointer text-xs font-bold text-[#315d57]">
+          <details className="rounded-xl border border-pos-line p-3" open={!connected && (printer.phase === "error" || printer.phase === "unsupported" || windows)}>
+            <summary className="cursor-pointer text-xs font-bold text-pos-ink">
               Print through the Windows driver (LNDRY Print Agent){windows ? " — recommended on this PC" : ""}
             </summary>
-            <div className="mt-3 space-y-3 text-xs leading-5 text-[#526368]">
+            <div className="mt-3 space-y-3 text-xs leading-5 text-pos-copy">
               <p>
                 If the TSC printer driver is installed on this PC (the normal case), the browser is not allowed to open the printer by itself. The print agent is a tiny helper that runs on this PC and hands labels to the printer <strong>through that same driver</strong> — nothing to remove or replace. Install it once; it starts by itself with Windows.
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${printer.agent.phase === "running" ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#f3f5f1] text-[#617178]"}`}>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${printer.agent.phase === "running" ? "bg-pos-wash text-pos-ink" : "bg-pos-soft text-pos-copy"}`}>
                   {printer.agent.phase === "running" ? `Agent running · v${printer.agent.version}` : printer.agent.phase === "missing" ? "Agent not detected" : "Agent not checked yet"}
                 </span>
-                <a href={`${import.meta.env.BASE_URL}print-agent/Install-LndryPrintAgent.cmd`} download className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white">
+                <a href={`${import.meta.env.BASE_URL}print-agent/Install-LndryPrintAgent.cmd`} download className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white">
                   <Download className="h-3.5 w-3.5" /> Download installer
                 </a>
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run("detect", async () => ((await detectAgent()) ? "Print agent found and connected." : undefined))} className="inline-flex items-center gap-1.5 rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run("detect", async () => ((await detectAgent()) ? "Print agent found and connected." : undefined))} className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                   <RefreshCw className="h-3.5 w-3.5" /> Detect agent
                 </button>
               </div>
-              {printer.agent.phase === "missing" && printer.agent.message ? <p className="rounded-lg bg-[#fff6e1] p-2.5 text-[#855815]">{printer.agent.message}</p> : null}
+              {printer.agent.phase === "missing" && printer.agent.message ? <p className="rounded-lg bg-pos-warnwash p-2.5 text-pos-warn">{printer.agent.message}</p> : null}
               {printer.agent.phase === "running" ? (
-                <label className="block text-[11px] font-semibold text-[#526368]">
+                <label className="block text-xs font-semibold text-pos-copy">
                   Windows printer to use for labels
                   <select
                     className={`${field} mt-1`}
@@ -282,24 +282,24 @@ export function LabelPrinterPanel({
                 <li>Come back here, press <strong>Detect agent</strong>, and click <strong>Allow</strong> when Chrome asks to let this site reach apps on this device.</li>
                 <li>Pick the TSC printer above (or it picks it by itself when it is the only one), then <strong>Print test label</strong>.</li>
               </ol>
-              <p className="text-[11px] text-[#718087]">Safe by design: it listens only on this PC, accepts requests only from this website, and cannot be used from other computers. To remove it, run the installer again from a command line with the word <code>uninstall</code>.</p>
+              <p className="text-xs text-pos-copy">Safe by design: it listens only on this PC, accepts requests only from this website, and cannot be used from other computers. To remove it, run the installer again from a command line with the word <code>uninstall</code>.</p>
             </div>
           </details>
 
-          <details className="rounded-xl border border-[#263f44]/10 p-3">
-            <summary className="cursor-pointer text-xs font-bold text-[#315d57]">Advanced — connect directly over USB (WinUSB driver)</summary>
-            <div className="mt-3 space-y-2 text-xs leading-5 text-[#526368]">
+          <details className="rounded-xl border border-pos-line p-3">
+            <summary className="cursor-pointer text-xs font-bold text-pos-ink">Advanced — connect directly over USB (WinUSB driver)</summary>
+            <div className="mt-3 space-y-2 text-xs leading-5 text-pos-copy">
               <p>Only if you do <strong>not</strong> need the TSC Windows driver for this printer. Windows gives a USB printer to one driver; with the TSC driver installed the browser cannot open it (you will see “Another program or the Windows printer driver is holding the printer”).</p>
               <p>On Windows, switch this printer to the <strong>WinUSB</strong> driver once with the free <em>Zadig</em> tool (zadig.akeo.ie → Options → List all devices → pick the TSC printer → WinUSB → Replace Driver). The TSC driver then no longer works for it. Mac, Linux and Chromebook need nothing.</p>
-              <button type="button" disabled={Boolean(busy) || printer.phase === "unsupported"} onClick={() => void run("usb", async () => ((await connectUsbDirect()) ? "Printer connected over USB." : undefined))} className="inline-flex items-center gap-1.5 rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#17353c] disabled:opacity-50">
+              <button type="button" disabled={Boolean(busy) || printer.phase === "unsupported"} onClick={() => void run("usb", async () => ((await connectUsbDirect()) ? "Printer connected over USB." : undefined))} className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-ink disabled:opacity-50">
                 <Usb className="h-3.5 w-3.5" /> Connect directly over USB
               </button>
             </div>
           </details>
 
-          <details className="rounded-xl border border-[#263f44]/10 p-3">
-            <summary className="cursor-pointer text-xs font-bold text-[#315d57]">Prefer the browser print dialog?</summary>
-            <p className="mt-3 text-xs leading-5 text-[#526368]">
+          <details className="rounded-xl border border-pos-line p-3">
+            <summary className="cursor-pointer text-xs font-bold text-pos-ink">Prefer the browser print dialog?</summary>
+            <p className="mt-3 text-xs leading-5 text-pos-copy">
               Choose <em>Browser print dialog</em> under “How tags are printed” above, create the label size in the TSC driver (Printing Preferences → Stocks → User defined: width, height, gap), pick “Actual size / 100 %” with no headers in the browser dialog, and calibrate the sensor. For no dialog at all, start Chrome with <code>--kiosk-printing</code> and set the TSC printer as the Windows default.
             </p>
           </details>
