@@ -45,13 +45,13 @@ export function Sidebar() {
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">E</div>
         <div className="leading-tight">
           <div className="font-semibold">Epic BOS</div>
-          <div className="text-[11px] text-muted-foreground">India Business OS</div>
+          <div className="text-xs text-muted-foreground">India Business OS</div>
         </div>
       </div>
       <nav className="flex-1 overflow-y-auto px-3 py-4">
         {NAV.map((group) => (
           <div key={group.section} className="mb-5">
-            <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="px-3 pb-1.5 text-xs font-semibold tracking-wider text-muted-foreground">
               {group.section}
             </div>
             {group.items.map((it) => (

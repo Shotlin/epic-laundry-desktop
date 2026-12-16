@@ -52,6 +52,7 @@ export function laundryOrder(order: RealOrder): LaundryOrder {
     breakdown: breakdownOf(order.priceBreakdown, order),
     paymentMode: order.paymentMode ? MODE_LABEL[order.paymentMode] || order.paymentMode : 'Pay Later',
     paymentStatus: PAYMENT_LABEL[order.paymentStatus] || 'Unpaid',
+    amountPaid: rupees(order.amountPaidPaise),
     source: 'Counter',
     pickupRider: order.pickupRider || undefined,
     deliveryRider: order.deliveryRider || undefined,
@@ -246,10 +247,29 @@ route('POST', '/laundry/orders/:id/transition', async ({ post, params, body }) =
 
 route('POST', '/laundry/orders/:id/cancel', async ({ post, params, body }) => laundryOrder((await post(`/vendor/counter/orders/${params.id}/cancel`, { reason: body.reason })).order))
 
+const wireItems = (items: any[]) => (items || []).map((item) => ({ garmentId: item.garment, serviceId: item.service, qty: Number(item.qty) }))
+
+/** "What would this order cost with these garments?" The backend re-applies the order's own charges, discounts and GST; nothing is saved. */
+route('POST', '/laundry/orders/:id/edit-preview', async ({ patch, params, body }) => {
+  const result = await patch(`/vendor/counter/orders/${params.id}`, { items: wireItems(body.items), preview: true })
+  // Fail closed: a backend without preview support would have saved instead of answering.
+  if (!result?.preview) throw new AdapterUnavailable('Changing the garments of a booked order')
+  const { preview, order } = result
+  const totals = { chargesPaise: preview.chargesPaise, discountsPaise: preview.discountsPaise, taxPaise: preview.taxPaise, taxRateBps: order.taxRateBps || 0 }
+  return {
+    items: preview.items.map((item: any) => ({ garment: item.garmentId, garmentName: item.name, service: item.serviceId, serviceName: item.serviceName, unit: unitLabel(item.unit), qty: item.qty, rate: rupees(item.ratePaise), amount: rupees(item.amountPaise) })),
+    subtotal: rupees(preview.subtotalPaise), charges: rupees(preview.chargesPaise), discounts: rupees(preview.discountsPaise),
+    taxable: rupees(preview.subtotalPaise + preview.chargesPaise - preview.discountsPaise), taxRate: (order.taxRateBps || 0) / 100, taxAmount: rupees(preview.taxPaise),
+    grandTotal: rupees(preview.totalPaise), breakdown: breakdownOf(null, totals),
+  }
+})
+
 route('PATCH', '/laundry/orders/:id', async ({ patch, params, body }) => {
   const result = await patch(`/vendor/counter/orders/${params.id}`, {
     notes: body.notes, expectedDeliveryDate: body.expectedDeliveryDate, deliveryAddress: body.deliveryAddress,
     serviceZone: body.serviceZone, fulfillmentMode: body.fulfillmentMode, version: body.expectedVersion,
+    // Garments are sent only when they were really changed: the backend refuses any garment list once work has started.
+    ...(body.itemsChanged && Array.isArray(body.items) ? { items: wireItems(body.items) } : {}),
   })
   return laundryOrder(result.order)
 })

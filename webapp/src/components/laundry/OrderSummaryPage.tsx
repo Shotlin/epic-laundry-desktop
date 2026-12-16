@@ -1,50 +1,31 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Ban, CalendarDays, CheckCircle2, CircleDollarSign, Clock3, FileText, Loader2, MapPin, PackageCheck, Phone, Shirt, Tag, Truck, User, WashingMachine, Wallet } from 'lucide-react'
-import { apiGet, apiPost } from '@/lib/api'
-import { garmentVisuals } from '@/assets/generated/manifest'
+import { ArrowLeft, ArrowRight, Check, FileText, Loader2, MessageCircle, Pencil, Phone, Plus, Printer, Shirt, Tag, User, X } from 'lucide-react'
+import { apiGet, apiPost, operatorErrorMessage } from '@/lib/api'
+import { garmentImage } from '@/lib/garmentVisual'
+import { detailsFor, parseOrderNotes } from '@/lib/orderNotes'
+import { STATUS, nextStep } from '@/components/laundry/pos/status'
+import { printAndReport, type PrintKind, type Receipt, type TagData } from '@/lib/bookingPrint'
 import { OrderStatusDialog, type StatusMove, type StatusOverride } from '@/components/laundry/OrderStatusDialog'
 import { summaryRows } from '@/lib/priceBreakdown'
-import { nextLaundryState, type LaundryCatalogue, type LaundryOrder, type LaundryPaymentSummary, type LaundryState } from '@/lib/laundry'
+import { type LaundryCatalogue, type LaundryOrder, type LaundryPaymentSummary } from '@/lib/laundry'
 import { cn, formatMoney } from '@/lib/utils'
 import { canUseUi } from '@/lib/permissions'
 import { isWebOnly, sessionFromStoredCloud } from '@/lib/cloudAuth'
 
-type Detail = LaundryOrder & { timeline?: Array<{ id: string; ts: string; action: string }>; notes?: string }
+type Detail = LaundryOrder & { timeline?: Array<{ id: string; ts: string; action: string }>; notes?: string; receipt?: Receipt; tags?: TagData[]; containerTags?: TagData[] }
 
-const PLAIN: Record<LaundryState, { words: string; hint: string; tone: string }> = {
-  Booked: { words: 'Booked', hint: 'Order taken. Waiting to start washing.', tone: 'bg-sky-100 text-sky-900 ring-sky-300' },
-  'Picked Up': { words: 'Picked up', hint: 'Clothes collected from the customer.', tone: 'bg-amber-100 text-amber-900 ring-amber-300' },
-  'In Process': { words: 'Being washed', hint: 'Work is going on now.', tone: 'bg-violet-100 text-violet-900 ring-violet-300' },
-  Ready: { words: 'Ready', hint: 'Clean and packed. Customer can take it.', tone: 'bg-emerald-100 text-emerald-900 ring-emerald-300' },
-  'Out for Delivery': { words: 'Out for delivery', hint: 'A rider is taking it to the customer.', tone: 'bg-orange-100 text-orange-900 ring-orange-300' },
-  Delivered: { words: 'Given to customer', hint: 'Order is complete.', tone: 'bg-green-100 text-green-900 ring-green-300' },
-  Cancelled: { words: 'Cancelled', hint: 'This order was cancelled.', tone: 'bg-rose-100 text-rose-900 ring-rose-300' },
-}
-const NEXT_WORDS: Partial<Record<LaundryState, string>> = { Booked: 'Start washing', 'Picked Up': 'Start washing', 'In Process': 'Mark as ready', Ready: 'Send for delivery', 'Out for Delivery': 'Mark as delivered' }
+const day = (value?: string) => { const date = new Date(`${String(value || '').slice(0, 10)}T00:00:00`); return Number.isNaN(date.getTime()) ? value || '' : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) }
+/** wa.me needs the country code; a bare 10-digit number is an Indian mobile. */
+const whatsapp = (phone: string) => { const digits = phone.replace(/\D/g, ''); return digits.length === 10 ? `91${digits}` : digits }
 
-/** What the vendor typed about each bag (kg line) is stored in the order notes: "Name 2.5 kg — bag "x"; inside: Shirt x2; stains A". */
-function parseBagNotes(notes: string | undefined) {
-  const map = new Map<string, { alias?: string; inside: Array<{ name: string; count: number }>; stains?: string; extra: string[] }>()
-  for (const line of String(notes || '').split('\n')) {
-    const match = /^(.+?) (?:[\d.]+ kg|x\d+) — (.*)$/.exec(line.trim())
-    if (!match) continue
-    const entry = { inside: [] as Array<{ name: string; count: number }>, extra: [] as string[] } as { alias?: string; inside: Array<{ name: string; count: number }>; stains?: string; extra: string[] }
-    for (const part of match[2].split('; ')) {
-      const bag = /^(?:bag|alias) "(.*)"$/.exec(part); const inside = /^inside: (.*)$/.exec(part); const stains = /^stains (.*)$/.exec(part)
-      if (bag) entry.alias = bag[1]
-      else if (inside) entry.inside = inside[1].split(', ').map((chunk) => { const m = /^(.*) x(\d+)$/.exec(chunk); return { name: m ? m[1] : chunk, count: m ? Number(m[2]) : 1 } })
-      else if (stains) entry.stains = stains[1]
-      else entry.extra.push(part)
-    }
-    map.set(match[1].trim().toLowerCase(), entry)
-  }
-  return map
-}
-
-export default function OrderSummaryPage({ id }: { id: string }) {
+/** One order, opened inside the Orders section. Right after booking it also says so and offers the prints. */
+export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { id: string; backTo?: string }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const justBooked = Boolean((location.state as { justBooked?: boolean } | null)?.justBooked)
+  const [printing, setPrinting] = useState<PrintKind | ''>('')
   const client = useQueryClient()
   const session = useQuery({ queryKey: ['auth-session'], queryFn: () => isWebOnly ? Promise.resolve(sessionFromStoredCloud()) : apiGet<{ user: { roles: string[] } | null }>('/auth/session') })
   const roles = session.data?.user?.roles
@@ -64,144 +45,132 @@ export default function OrderSummaryPage({ id }: { id: string }) {
   const [cancelling, setCancelling] = useState(false)
   const [reason, setReason] = useState('')
   const order = detail.data
-  const bags = useMemo(() => parseBagNotes(order?.notes), [order?.notes])
+  const notes = useMemo(() => parseOrderNotes(order?.notes), [order?.notes])
   const garmentById = useMemo(() => new Map((catalogue.data?.garments || []).map((item) => [item.id, item])), [catalogue.data])
 
   const refresh = () => { for (const key of ['laundry-orders', 'laundry-order', 'laundry-dashboard', 'laundry-dispatch', 'laundry-order-payments']) client.invalidateQueries({ queryKey: [key] }) }
   const transition = useMutation({
     mutationFn: ({ move: m, override }: { move: StatusMove; override?: StatusOverride }) => apiPost<LaundryOrder>(`/laundry/orders/${m.order.id}/transition`, { state: m.next, expectedVersion: m.order.version, ...override }),
-    onSuccess: (updated) => { setMove(null); setNotice(`Done. This order is now: ${PLAIN[updated.state]?.words || updated.state}.`); refresh() },
+    onSuccess: (updated) => { setMove(null); setNotice(`Done. This order is now: ${STATUS[updated.state]?.words || updated.state}.`); refresh() },
   })
   const collect = useMutation({
     mutationFn: () => apiPost(`/laundry/orders/${id}/payments`, { amount: Number(amount), mode, reference }),
     onSuccess: () => { setAmount(''); setReference(''); setPaying(false); setPayError(''); setNotice('Payment saved.'); refresh() },
-    onError: (cause) => setPayError(cause instanceof Error ? cause.message : 'The payment could not be saved.'),
+    onError: (cause) => setPayError(operatorErrorMessage(cause, 'The payment could not be saved.')),
   })
   const cancel = useMutation({
     mutationFn: () => apiPost(`/laundry/orders/${id}/cancel`, { reason: reason.trim(), expectedVersion: order?.version }),
     onSuccess: () => { setCancelling(false); setReason(''); setNotice('This order is cancelled.'); refresh() },
-    onError: (cause) => setNotice(cause instanceof Error ? cause.message : 'The order could not be cancelled.'),
+    onError: (cause) => setNotice(operatorErrorMessage(cause, 'The order could not be cancelled.')),
   })
 
-  if (detail.isLoading) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-[#2563c2]" /></div>
-  if (detail.isError || !order) return <section role="alert" className="mx-auto mt-10 max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center"><h1 className="text-xl font-extrabold text-[#17353c]">We could not open this order</h1><p className="mt-2 text-[#617178]">It may have been removed. Go back and search for the order number again.</p><button type="button" onClick={() => navigate('/laundry/orders')} className="mt-4 h-12 rounded-xl bg-[#2563c2] px-6 font-bold text-white">Back to orders</button></section>
+  const shell = 'flex h-full flex-col overflow-y-auto bg-pos-paper font-pos text-sm leading-[1.4] text-pos-ink lg:overflow-hidden'
+  if (detail.isLoading) return <div className={cn(shell, 'items-center justify-center')}><Loader2 className="h-7 w-7 animate-spin text-pos-brand" /></div>
+  if (detail.isError || !order) return <section role="alert" className={cn(shell, 'items-center justify-center gap-3 p-6 text-center')}><h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">We could not open this order</h1><p className="text-pos-copy">Check the internet and try again, or search for the order number.</p><div className="flex gap-2"><button type="button" onClick={() => void detail.refetch()} className="pos-btn">Try again</button><button type="button" onClick={() => navigate(backTo)} className="pos-fill">All orders</button></div></section>
 
-  const plain = PLAIN[order.state]
-  const nextState = nextLaundryState[order.state]
+  const plain = STATUS[order.state]
+  const step = nextStep(order)
   const closed = order.state === 'Delivered' || order.state === 'Cancelled'
-  const outstanding = payments.data?.outstanding ?? Math.max(0, order.grandTotal - (payments.data?.paid || 0))
+  // The backend changes garments only before washing starts.
+  const garmentsOpen = canEdit && (order.state === 'Booked' || order.state === 'Picked Up')
+  const outstanding = Math.max(0, payments.data?.outstanding ?? order.grandTotal)
   const paid = payments.data?.paid ?? 0
-  const rows = summaryRows({ subtotal: order.subtotal, charges: order.charges, discounts: order.discounts, taxAmount: order.taxAmount, taxRate: order.taxRate, breakdown: order.breakdown })
-  const pieces = order.items.reduce((sum, item) => ['Piece', 'Pair'].includes(item.unit) ? sum + item.qty : sum, 0)
-  const qtyWords = (item: LaundryOrder['items'][number]) => item.unit === 'Kilogram' ? `${Math.floor(item.qty)} kg ${Math.round((item.qty % 1) * 1000) ? `${Math.round((item.qty % 1) * 1000)} g` : ''}`.trim() : `${item.qty} ${item.unit === 'Pair' ? 'pair' : 'piece'}${item.qty === 1 ? '' : 's'}`
-  const Tile = ({ icon, label, onClick, to, tone = 'text-[#17353c]', disabled }: { icon: React.ReactNode; label: string; onClick?: () => void; to?: string; tone?: string; disabled?: boolean }) => {
-    const cls = cn('flex h-24 w-28 flex-col items-center justify-center gap-2 rounded-2xl border border-[#263f44]/10 bg-white px-2 text-center text-sm font-bold shadow-sm transition hover:bg-[#f4f8ff] disabled:opacity-40', tone)
-    return to ? <Link to={to} className={cls}>{icon}{label}</Link> : <button type="button" disabled={disabled} onClick={onClick} className={cls}>{icon}{label}</button>
+  const rows = summaryRows({ subtotal: order.subtotal, charges: order.charges, discounts: order.discounts, taxAmount: order.taxAmount, taxRate: order.taxRate, breakdown: order.breakdown }).filter((row) => row.kind !== 'subtotal')
+  const pieces = order.items.reduce((sum, item) => sum + (['Piece', 'Pair'].includes(item.unit) ? item.qty : detailsFor(notes.lines, item.garmentName, item.qty)?.pieceCount || 0), 0)
+  const quantity = (item: LaundryOrder['items'][number]) => item.unit === 'Kilogram' ? `${item.qty} kg` : item.unit === 'Piece' ? String(item.qty) : `${item.qty} ${item.unit.toLowerCase()}`
+  const editLink = `/laundry/new-order?edit=${encodeURIComponent(order.id)}&returnTo=${encodeURIComponent(`/laundry/orders/${order.id}`)}`
+  const printLink = `/laundry/print-centre?order=${encodeURIComponent(order.id)}`
+  const message = encodeURIComponent(`Hi ${order.customer.name}, your laundry order ${order.orderNumber} is ${plain.words.toLowerCase()}.${closed ? '' : ` Due ${day(order.expectedDeliveryDate)}.`}${order.state !== 'Cancelled' && outstanding > 0 ? ` Balance ${formatMoney(outstanding)}.` : ''}`)
+  const facts = [
+    ['Booked', day(order.orderDate)], ['Due', day(order.expectedDeliveryDate) || 'Not set'],
+    ['Delivery', (order.fulfillmentMode || 'Store').replace(' Order', '')], ['Address', [order.deliveryAddress, order.serviceZone].filter(Boolean).join(', ') || 'At the store'],
+    ['Payment', order.paymentMode || 'Pay later'], ['Order from', order.source === 'MARKETPLACE' ? 'LNDRY app' : 'Store'],
+    ...(order.pickupRider ? [['Pickup captain', order.pickupRider.name]] : []), ...(order.deliveryRider ? [['Delivery captain', order.deliveryRider.name]] : []),
+  ]
+  // Beside the buttons on a computer; inside the page, above the fixed buttons, on a phone.
+  const totals = <><Row label="Garments" value={formatMoney(order.subtotal)} />{rows.map((row) => <Row key={row.label} label={row.label} value={`${row.kind === 'discount' ? '−' : ''}${formatMoney(row.amount)}`} />)}<Row label="Bill total" value={formatMoney(order.grandTotal)} strong />{(payments.data?.payments || []).map((payment) => <Row key={payment.id} label={`Paid by ${payment.mode}, ${day(payment.postingDate)}${payment.reference ? ` (${payment.reference})` : ''}`} value={formatMoney(payment.amount)} />)}</>
+  async function print(kind: PrintKind) {
+    if (!order?.receipt) { navigate(printLink); return }
+    setPrinting(kind); setNotice('')
+    try { setNotice(await printAndReport({ order: { id: order.id, orderNumber: order.orderNumber }, receipt: order.receipt, tags: order.tags || [], containerTags: order.containerTags }, kind)) } finally { setPrinting('') }
   }
+  const tagCount = (order.tags?.length || 0) + (order.containerTags?.length || 0)
+  const printTags = () => void print(order.tags?.length ? 'tags' : 'bag-tags')
+  const startPaying = () => { setPaying(true); setPayError(''); setAmount(String(outstanding)) }
 
-  return <div className="mx-auto w-full max-w-[1280px] space-y-4 px-3 py-4 sm:px-5">
-    <button type="button" onClick={() => navigate('/laundry/orders')} className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#263f44]/15 bg-white px-4 font-bold text-[#2563c2]"><ArrowLeft className="h-5 w-5" />All orders</button>
-    {notice ? <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-base font-bold text-emerald-800">{notice}</p> : null}
-
-    <section className="rounded-3xl border border-[#263f44]/10 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-3"><h1 className="text-3xl font-extrabold text-[#17353c]">Order {order.orderNumber}</h1><span className={cn('rounded-full px-4 py-1.5 text-base font-extrabold ring-2 ring-inset', plain.tone)}>{plain.words}</span></div>
-          <p className="mt-1 text-base text-[#617178]">{plain.hint}</p>
-          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#2563c2]"><FileText className="h-4 w-4" />Bill no: {order.invoiceNumber || order.orderNumber}<span className="text-[#9aa7ab]">|</span><CalendarDays className="h-4 w-4 text-[#617178]" /><span className="text-[#617178]">{order.orderDate}</span></p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {canMove && !closed && nextState ? <Tile icon={<WashingMachine className="h-7 w-7 text-[#2563c2]" />} label={NEXT_WORDS[order.state] || `Mark ${nextState}`} onClick={() => setMove({ order, next: nextState })} /> : null}
-          {canMove && order.state === 'Ready' ? <Tile icon={<CheckCircle2 className="h-7 w-7 text-green-600" />} label="Customer took it" onClick={() => setMove({ order, next: 'Delivered' })} /> : null}
-          {canPay && !closed && outstanding > 0 ? <Tile icon={<Wallet className="h-7 w-7 text-emerald-600" />} label="Collect Payment" onClick={() => { setPaying(true); setAmount(String(outstanding)) }} /> : null}
-          {canEdit && !closed ? <Tile icon={<Ban className="h-7 w-7 text-rose-600" />} label="Cancel order" tone="text-rose-700" onClick={() => setCancelling(true)} /> : null}
-          <Tile icon={<FileText className="h-7 w-7 text-[#2563c2]" />} label="See bill" to={`/laundry/print-centre?order=${encodeURIComponent(order.id)}`} />
-          <Tile icon={<Tag className="h-7 w-7 text-[#2563c2]" />} label="See tags" to={`/laundry/print-centre?order=${encodeURIComponent(order.id)}`} />
-        </div>
+  return <div className={shell}>
+    <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-pos-line bg-pos-paper px-3 py-2.5 xl:px-4">
+      <button type="button" onClick={() => navigate(backTo)} aria-label="Back to all orders" title="All orders" className="pos-btn w-11 px-0"><ArrowLeft className="h-4 w-4" /></button>
+      <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">{order.orderNumber}</h1>
+      <span title={plain.hint} className={cn('shrink-0 rounded-lg px-3 py-1.5 font-bold', plain.tone)}>{plain.words}</span>
+      <div className="pos-bare flex w-full gap-2 overflow-x-auto md:ml-auto md:w-auto">
+        {garmentsOpen ? <Link to={editLink} className="pos-btn border-pos-brand text-pos-link"><Pencil className="h-4 w-4" />Edit order</Link> : canEdit && !closed ? <Link to={editLink} className="pos-btn"><Pencil className="h-4 w-4" />Edit date, address</Link> : null}
+        <button type="button" disabled={Boolean(printing)} onClick={() => void print('receipt')} className="pos-btn">{printing === 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Print bill</button>
+        <button type="button" disabled={Boolean(printing) || (Boolean(order.receipt) && !tagCount)} onClick={printTags} className="pos-btn">{printing && printing !== 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tag className="h-4 w-4" />}Print tags</button>
+        {canEdit && !closed ? <button type="button" onClick={() => setCancelling(true)} className="pos-btn text-pos-danger">Cancel order</button> : null}
       </div>
-      {cancelling ? <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4"><p className="font-bold text-rose-800">Why are you cancelling this order?</p><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Write the reason" className="mt-2 h-12 w-full rounded-xl border border-rose-300 bg-white px-4 text-base" /><div className="mt-3 flex gap-2"><button type="button" disabled={reason.trim().length < 3 || cancel.isPending} onClick={() => cancel.mutate()} className="h-11 rounded-xl bg-rose-600 px-5 font-bold text-white disabled:opacity-40">Yes, cancel it</button><button type="button" onClick={() => setCancelling(false)} className="h-11 rounded-xl border border-rose-300 bg-white px-5 font-bold text-rose-700">No, keep it</button></div></div> : null}
-    </section>
-    <section className="flex flex-wrap items-center gap-4 rounded-3xl border border-[#263f44]/10 bg-white p-4 shadow-sm">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-[#2563c2] text-xl font-extrabold text-white">{order.customer.name.slice(0, 1).toUpperCase()}</span>
-      <div className="min-w-0"><p className="text-xl font-extrabold text-[#17353c]">{order.customer.name} <span className="ml-2 text-base font-semibold text-[#617178]">{order.customer.phone}</span></p>{order.deliveryAddress ? <p className="flex items-center gap-2 text-sm text-[#617178]"><MapPin className="h-4 w-4" />{order.deliveryAddress}</p> : null}</div>
-      {order.customer.id ? <Link to={`/laundry/customers/${order.customer.id}`} className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#eef5ff] px-4 py-2.5 text-sm font-extrabold text-[#1e4fa0]"><User className="h-4 w-4" />Go to Profile</Link> : null}
-    </section>
-    <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr_1fr]">
-      <section className="rounded-3xl border border-[#263f44]/10 bg-white p-5 shadow-sm">
-        <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#17353c]"><Truck className="h-6 w-6 text-[#2563c2]" />Order Information</h2>
-        <div className="mt-3 flex flex-wrap gap-2">{['Home Delivery', 'Pickup Order'].map((label) => <span key={label} className={cn('rounded-full border px-4 py-2 text-sm font-bold', (label === 'Home Delivery' ? /home|express/i : /pickup/i).test(order.fulfillmentMode || '') ? 'border-[#2563c2] bg-[#eef5ff] text-[#1e4fa0]' : 'border-[#263f44]/10 text-[#9aa7ab]')}>{label}</span>)}</div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <Info icon={<CalendarDays className="h-5 w-5" />} label="Booking Date" value={order.orderDate} />
-          <Info icon={<Truck className="h-5 w-5" />} label="Delivery Date" value={order.expectedDeliveryDate || '—'} />
-          <Info icon={<MapPin className="h-5 w-5" />} label="Address" value={order.deliveryAddress || 'At the store'} />
-          <Info icon={<Clock3 className="h-5 w-5" />} label="Delivery Type" value={order.fulfillmentMode || 'Store'} />
-          <Info icon={<User className="h-5 w-5" />} label="Order Type" value={order.source === 'MARKETPLACE' ? 'Online app' : 'By-Store'} />
-          <Info icon={<CircleDollarSign className="h-5 w-5" />} label="Payment Method" value={order.paymentMode || 'Pending'} />
-          <Info icon={<Tag className="h-5 w-5" />} label="Order No" value={order.orderNumber} />
-        </div>
-      </section>
-      <section className="rounded-3xl border border-[#263f44]/10 bg-white p-5 shadow-sm">
-        <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#17353c]"><Clock3 className="h-6 w-6 text-[#2563c2]" />Order Timeline</h2>
-        <ol className="mt-3 space-y-2">{(order.timeline || []).slice().reverse().map((event, index) => <li key={event.id} className={cn('flex items-start gap-3 rounded-xl px-3 py-2', index === 0 ? 'bg-emerald-50' : '')}><CheckCircle2 className={cn('mt-0.5 h-5 w-5 shrink-0', index === 0 ? 'text-emerald-600' : 'text-[#9aa7ab]')} /><div className="flex-1"><p className="font-bold text-[#17353c]">{event.action}</p><p className="text-xs text-[#718087]">{new Date(event.ts).toLocaleString('en-IN')}</p></div>{index === 0 ? <span className="text-xs font-extrabold text-emerald-700">Current</span> : null}</li>)}</ol>
-      </section>
-      <section className="rounded-3xl border border-[#263f44]/10 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-xl font-extrabold text-[#17353c]"><Wallet className="h-6 w-6 text-[#2563c2]" />Payment Summary</h2>
-          <span className={cn('rounded-full px-4 py-1.5 text-base font-extrabold', order.state === 'Cancelled' ? 'bg-rose-100 text-rose-800' : outstanding <= 0 ? 'bg-emerald-100 text-emerald-800' : paid > 0 ? 'bg-amber-100 text-amber-800' : 'bg-orange-100 text-orange-800')}>{order.state === 'Cancelled' ? 'Cancelled' : outstanding <= 0 ? 'Paid' : paid > 0 ? 'Part Paid' : 'Pending Payment'}</span></div>
-        <dl className="mt-3 space-y-1.5 text-lg">
-          <div className="flex justify-between"><dt className="text-[#617178]">Item Total</dt><dd className="font-bold">{formatMoney(order.subtotal)}</dd></div>
-          {rows.filter((row) => row.kind !== 'subtotal' && row.kind !== 'tax').map((row) => <div key={row.label} className="flex justify-between"><dt className="text-[#617178]">{row.label}</dt><dd className="font-bold">{row.kind === 'discount' ? '−' : ''}{formatMoney(row.amount)}</dd></div>)}
-          <div className="flex justify-between"><dt className="text-[#617178]">Tax{order.taxRate ? ` (GST ${order.taxRate}%)` : ''}</dt><dd className="font-bold">{formatMoney(order.taxAmount || 0)}</dd></div>
-          <div className="flex justify-between border-t border-[#263f44]/10 pt-2 text-2xl font-extrabold text-[#2563c2]"><dt>Grand Total</dt><dd>{formatMoney(order.grandTotal)}</dd></div>
-          <div className="flex justify-between text-emerald-700"><dt>Paid Amount</dt><dd className="font-extrabold">{formatMoney(paid)}</dd></div>
-          <div className={cn('flex justify-between', outstanding > 0 ? 'text-rose-600' : 'text-emerald-700')}><dt>Balance Amount</dt><dd className="font-extrabold">{formatMoney(Math.max(0, outstanding))}</dd></div>
-        </dl>
-        {!paying ? <button type="button" disabled={!canPay || closed || outstanding <= 0} onClick={() => { setPaying(true); setAmount(String(outstanding)) }} className="mt-4 h-14 w-full rounded-2xl bg-[#2563c2] text-lg font-extrabold text-white disabled:bg-[#a9b8cf]">{outstanding <= 0 ? 'Fully paid' : 'Collect Payment'}</button> : null}
-        {paying ? <div className="mt-4 space-y-2 rounded-2xl bg-[#f4f8ff] p-3">
-          <label className="block text-sm font-bold text-[#344c54]">Amount (₹)<input type="number" min="0.01" max={outstanding} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} className="mt-1 h-12 w-full rounded-xl border border-[#263f44]/15 bg-white px-3 text-xl font-extrabold" /></label>
-          <div className="grid grid-cols-4 gap-2">{['Cash', 'UPI', 'Card', 'Bank'].map((item) => <button key={item} type="button" onClick={() => setMode(item)} className={cn('h-12 rounded-xl border-2 text-sm font-extrabold', mode === item ? 'border-[#2563c2] bg-white text-[#2563c2]' : 'border-transparent bg-white text-[#617178]')}>{item}</button>)}</div>
-          {mode !== 'Cash' ? <input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Payment reference (optional)" className="h-11 w-full rounded-xl border border-[#263f44]/15 bg-white px-3 text-sm" /> : null}
-          {payError ? <p role="alert" className="text-sm font-bold text-rose-700">{payError}</p> : null}
-          <div className="flex gap-2"><button type="button" disabled={!(Number(amount) > 0) || collect.isPending} onClick={() => collect.mutate()} className="h-12 flex-1 rounded-xl bg-emerald-600 font-extrabold text-white disabled:opacity-40">{collect.isPending ? 'Saving…' : 'Save payment'}</button><button type="button" onClick={() => setPaying(false)} className="h-12 rounded-xl border border-[#263f44]/15 bg-white px-4 font-bold">Close</button></div>
-        </div> : null}
-      </section>
-    </div>
+    </header>
+    {justBooked ? <section aria-label="Order booked" className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-pos-line bg-pos-goodwash px-4 py-3">
+      <p role="status" className="mr-auto flex items-center gap-2.5 text-base font-bold text-pos-good"><span className="grid h-7 w-7 place-items-center rounded-full bg-pos-good text-pos-paper"><Check className="h-4 w-4" strokeWidth={3.4} /></span>Order booked</p>
+      {tagCount ? <button type="button" autoFocus disabled={Boolean(printing)} onClick={printTags} className="pos-fill h-12 px-5 text-[15px]">{printing && printing !== 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}Print {tagCount} {tagCount === 1 ? 'tag' : 'tags'}</button> : null}
+      {order.tags?.length && order.containerTags?.length ? <button type="button" disabled={Boolean(printing)} onClick={() => void print('bag-tags')} className="pos-btn h-12">Bag tags</button> : null}
+      <Link to="/laundry/new-order" className="pos-btn h-12 px-4 text-[15px]">Next customer<ArrowRight className="h-4 w-4" /></Link>
+    </section> : null}
+    {notice ? <div role="status" className="flex min-h-10 shrink-0 items-center gap-3 border-b border-pos-line bg-pos-wash px-4 text-[13px] font-semibold"><span className="flex-1">{notice}</span><button type="button" aria-label="Dismiss" onClick={() => setNotice('')} className="grid h-9 w-9 place-items-center"><X className="h-4 w-4" /></button></div> : null}
+    {cancelling ? <form onSubmit={(event) => { event.preventDefault(); if (reason.trim().length >= 3) cancel.mutate() }} className="flex shrink-0 flex-wrap items-center gap-2 border-b border-pos-line bg-pos-warnwash px-4 py-2.5"><label className="flex min-w-[220px] flex-1 items-center gap-3 font-semibold text-pos-warn"><span className="hidden sm:inline">Why cancel?</span><input autoFocus aria-label="Reason for cancelling" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Write the reason" className="pos-field flex-1 font-normal" /></label><button type="submit" disabled={reason.trim().length < 3 || cancel.isPending} className="pos-fill bg-[#b3261e] hover:bg-[#8f1e17]">{cancel.isPending ? 'Cancelling…' : 'Cancel this order'}</button><button type="button" onClick={() => setCancelling(false)} className="pos-btn">Keep it</button></form> : null}
 
-    <section className="rounded-3xl border border-[#263f44]/10 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 text-xl font-extrabold text-[#17353c]"><Shirt className="h-6 w-6 text-[#2563c2]" />Garment Details</h2><span className="rounded-full bg-[#eef5ff] px-3 py-1 text-sm font-bold text-[#1e4fa0]">{order.items.length} Item(s){pieces ? ` · ${pieces} pieces` : ''}</span></div>
-      <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[760px] text-left">
-        <thead className="bg-[#f7faf9] text-xs font-extrabold uppercase tracking-wide text-[#617178]"><tr><th className="px-3 py-3">#</th><th className="px-3 py-3">Item Name</th><th className="px-3 py-3">Quantity</th><th className="px-3 py-3">Unit Price</th><th className="px-3 py-3">Total Price</th><th className="px-3 py-3">Packaging</th><th className="px-3 py-3">Remarks</th></tr></thead>
-        <tbody className="divide-y divide-[#263f44]/10">
-        {order.items.map((item, index) => {
-          const garment = item.garment ? garmentById.get(item.garment) : undefined
-          const image = garment?.photo || garmentVisuals[garment?.visual_key as keyof typeof garmentVisuals] || ''
-          const bag = bags.get(item.garmentName.trim().toLowerCase())
-          return <tr key={`${item.garment}:${item.service}:${index}`} className="align-top">
-            <td className="px-3 py-4 text-lg font-extrabold text-[#17353c]">{index + 1}</td>
-            <td className="px-3 py-4"><div className="flex gap-3">
-              <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#f1f4f3]">{image ? <img src={image} alt={item.garmentName} className="h-full w-full object-contain p-1.5" /> : <Shirt className="h-9 w-9 text-[#2563c2]" />}</span>
-              <div className="min-w-0">
-                <p className="text-lg font-extrabold uppercase text-[#17353c]">{item.garmentName} <span className="text-base font-bold normal-case text-[#617178]">({item.serviceName})</span></p>
-                {garment?.categoryName ? <p className="text-sm text-[#617178]">{garment.categoryName}</p> : null}
-                {bag?.alias ? <p className="mt-1 text-sm font-bold text-[#1e4fa0]">Name: {bag.alias}</p> : null}
-                {bag?.inside.length ? <div className="mt-2 flex flex-wrap gap-1.5">{bag.inside.map((piece) => <span key={piece.name} className="rounded-full bg-[#eef5ff] px-3 py-1 text-xs font-extrabold uppercase text-[#1e4fa0]">{piece.name} × {piece.count}</span>)}</div> : null}
-                {bag?.stains ? <p className="mt-1 text-xs font-bold text-amber-800">Stains: {bag.stains}</p> : null}
-                <span className={cn('mt-2 inline-block rounded-full px-3 py-1 text-xs font-extrabold', PLAIN[order.state].tone)}>{PLAIN[order.state].words}</span>
-              </div></div></td>
-            <td className="px-3 py-4 text-base font-bold">{qtyWords(item)}</td>
-            <td className="px-3 py-4 text-base">{formatMoney(item.rate)}</td>
-            <td className="px-3 py-4 text-lg font-extrabold text-[#17353c]">{formatMoney(item.amount)}</td>
-            <td className="px-3 py-4 text-sm text-[#617178]">{bag?.extra.find((part) => /^packaging /.test(part))?.replace(/^packaging /, '') || '—'}</td>
-            <td className="px-3 py-4 text-sm text-[#617178]">{bag?.extra.filter((part) => !/^packaging /.test(part)).join('; ') || '—'}</td>
-          </tr>
-        })}
-        </tbody></table></div>
-      {canEdit && !closed ? <div className="mt-4 text-center"><Link to={`/laundry/new-order?edit=${encodeURIComponent(order.id)}`} className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-6 text-base font-extrabold text-emerald-800">+ Add More Items</Link></div> : null}
-    </section>
+    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <main className="flex min-w-0 flex-1 flex-col lg:min-h-0">
+        <dl className="grid shrink-0 grid-cols-2 gap-x-4 gap-y-2.5 border-b border-pos-line px-4 py-3 sm:grid-cols-3 xl:flex xl:flex-wrap xl:gap-x-8">{facts.map(([label, value]) => <div key={label} className="min-w-0 xl:max-w-[280px]"><dt className="text-xs text-pos-copy">{label}</dt><dd title={value} className="truncate font-semibold">{value}</dd></div>)}</dl>
+        <div className="flex h-11 shrink-0 items-center gap-3 border-b border-pos-line px-4 text-[13px] font-semibold text-pos-copy"><span className="flex-1">{order.items.length} {order.items.length === 1 ? 'item' : 'items'}{pieces ? `, ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}` : ''}</span><span className="hidden w-20 text-right sm:block">Quantity</span><span className="hidden w-20 text-right sm:block">Price</span><span className="w-20 text-right">Total</span>{garmentsOpen ? <span className="w-11" /> : null}</div>
+        <div className="pos-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          {order.items.map((item, index) => {
+            const garment = item.garment ? garmentById.get(item.garment) : undefined
+            const picture = garmentImage(garment || { name: item.garmentName }); const line = detailsFor(notes.lines, item.garmentName, item.qty)
+            const extra = [line?.alias, line?.color, line?.brand, line?.packaging ? `Packing: ${line.packaging}` : '', line?.defects ? `Damage: ${line.defects}` : '', line?.remarks].filter(Boolean).join(', ')
+            return <div key={`${item.garment}:${item.service}:${index}`} className="flex items-center gap-3 border-b border-pos-line px-4 py-2.5 tabular-nums">
+              {picture ? <img src={picture} alt="" className="h-14 w-14 shrink-0 object-contain" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link"><Shirt className="h-6 w-6" /></span>}
+              <div className="min-w-0 flex-1"><p className="text-base font-semibold leading-tight">{item.garmentName}</p><p className="text-[13px] text-pos-copy">{item.serviceName}{line?.pieceCount ? `, ${line.pieceCount} pieces` : ''}<span className="sm:hidden">, {quantity(item)} × {formatMoney(item.rate)}</span></p>
+                {extra ? <p className="text-[13px]">{extra}</p> : null}
+                {line?.inside.length || line?.stains?.length ? <p className="mt-1 flex flex-wrap gap-1">{line.inside.map((piece) => <span key={piece.name} className="rounded-md bg-pos-soft px-2 py-0.5 text-xs font-semibold">{piece.name} × {piece.count}</span>)}{line.stains?.length ? <span className="rounded-md bg-pos-warnwash px-2 py-0.5 text-xs font-semibold text-pos-warn">Stain {line.stains.join(', ')}</span> : null}</p> : null}</div>
+              <span className="hidden w-20 text-right text-base font-semibold sm:block">{quantity(item)}</span><span className="hidden w-20 text-right sm:block">{formatMoney(item.rate)}</span><span className="w-20 text-right text-base font-bold">{formatMoney(item.amount)}</span>
+              {garmentsOpen ? <Link to={`${editLink}&line=${encodeURIComponent(`${item.garment}:${item.service}`)}`} aria-label={`Edit ${item.garmentName}`} title="Edit this garment" className="-mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-pos-link hover:bg-pos-wash"><Pencil className="h-4 w-4" /></Link> : null}
+            </div>
+          })}
+          {garmentsOpen ? <div className="p-4"><Link to={editLink} className="pos-btn w-full border-dashed border-pos-link text-pos-link sm:w-auto"><Plus className="h-4 w-4" />Add more garments</Link></div> : null}
+          {notes.remarks ? <div className="px-4 pb-4 pt-2"><p className="text-xs text-pos-copy">Order note</p><p className="whitespace-pre-line font-semibold">{notes.remarks}</p></div> : null}
+          {order.photoPaths ? <div className="px-4 pb-4"><img src={order.photoPaths} alt="Photo taken at booking" className="max-h-56 rounded-xl object-contain" /></div> : null}
+        </div>
+      </main>
+
+      <aside aria-label="Customer, progress and payment" className="flex shrink-0 flex-col border-pos-line pb-[176px] short:pb-[84px] lg:min-h-0 lg:pb-0 lg:w-[330px] lg:border-l 2xl:w-[384px]">
+        <div className="flex shrink-0 items-center gap-1.5 border-b border-t border-pos-line px-4 py-2.5 lg:border-t-0"><div className="min-w-0 flex-1"><p className="truncate text-[17px] font-bold leading-tight">{order.customer.name || 'Customer'}</p><p className="tabular-nums text-pos-copy">{order.customer.phone}</p></div>
+          {order.customer.phone ? <><a href={`tel:${order.customer.phone}`} aria-label="Call the customer" title="Call" className="pos-btn w-11 px-0"><Phone className="h-4 w-4" /></a><a href={`https://wa.me/${whatsapp(order.customer.phone)}?text=${message}`} target="_blank" rel="noreferrer" aria-label="Write to the customer on WhatsApp" title="WhatsApp" className="pos-btn w-11 px-0"><MessageCircle className="h-4 w-4" /></a></> : null}
+          {order.customer.id ? <Link to={`/laundry/customers/${order.customer.id}`} aria-label="Customer profile" title="Profile" className="pos-btn w-11 px-0"><User className="h-4 w-4" /></Link> : null}</div>
+        <dl className="flex flex-col gap-1 border-b border-pos-line px-4 py-3 tabular-nums lg:hidden">{totals}</dl>
+        <div className="pos-scroll px-4 py-3.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <ol>{(order.timeline || []).slice().reverse().map((event, index, all) => <li key={event.id} className="flex gap-3"><span className="flex flex-col items-center"><span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full', index ? 'border-2 border-pos-field text-transparent' : 'bg-pos-brand text-white')}><Check className="h-3 w-3" strokeWidth={4} /></span>{index < all.length - 1 ? <span className="w-0.5 flex-1 bg-pos-line" /> : null}</span><div className="min-w-0 pb-3.5"><p className={cn('leading-snug', index ? 'text-pos-copy' : 'font-semibold')}>{event.action}</p><p className="text-xs text-pos-copy">{new Date(event.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p></div></li>)}</ol>
+        </div>
+        <div className="fixed inset-x-0 bottom-[62px] z-20 flex md:bottom-0 md:left-[84px] shrink-0 flex-col gap-2 border-t border-pos-line bg-pos-paper px-4 pb-4 pt-3 tabular-nums short:flex-row short:items-center short:gap-4 short:pb-3 short:[&>*]:flex-1 lg:static">
+          <dl className="hidden flex-col gap-1 lg:flex">{totals}</dl>
+          <div className="flex items-end justify-between"><span className="font-semibold">{order.state === 'Cancelled' ? 'Cancelled' : outstanding <= 0 ? 'Paid in full' : paid > 0 ? 'Balance left' : 'To collect'}</span><span className={cn('font-figure text-[28px] font-extrabold leading-none tracking-tight', outstanding <= 0 && 'text-pos-good')}>{formatMoney(outstanding <= 0 ? paid : outstanding)}</span></div>
+          {paying ? <form onSubmit={(event) => { event.preventDefault(); if (Number(amount) > 0 && Number(amount) <= outstanding && !collect.isPending) collect.mutate() }} className="flex flex-col gap-2">
+            <div role="group" aria-label="Paid by" className="flex gap-0.5 rounded-[10px] bg-pos-soft p-[3px]">{['Cash', 'UPI', 'Card', 'Bank'].map((item) => <button key={item} type="button" aria-pressed={mode === item} onClick={() => setMode(item)} className={cn('h-10 flex-1 rounded-lg text-[13px] font-semibold', mode === item ? 'bg-pos-paper text-pos-link shadow-sm' : 'text-pos-copy')}>{item}</button>)}</div>
+            <div className="flex gap-2"><label className="flex h-12 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-pos-field px-3 text-lg font-bold focus-within:border-pos-brand">₹<input autoFocus aria-label="Amount received" inputMode="decimal" value={amount} onFocus={(event) => event.target.select()} onChange={(event) => setAmount(event.target.value.replace(/[^0-9.]/g, ''))} className="w-full min-w-0 bg-transparent outline-none" /></label>{mode !== 'Cash' ? <input aria-label="Payment reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Reference" className="pos-field h-12 flex-1" /> : null}</div>
+            {Number(amount) > outstanding ? <p role="alert" className="text-[13px] text-pos-danger">The balance is only {formatMoney(outstanding)}.</p> : null}{payError ? <p role="alert" className="text-[13px] text-pos-danger">{payError}</p> : null}
+            <div className="flex gap-2"><button type="button" onClick={() => setPaying(false)} className="pos-btn h-12 flex-1">Close</button><button type="submit" disabled={!(Number(amount) > 0) || Number(amount) > outstanding || collect.isPending} className="pos-fill h-12 flex-[2] text-[15px]">{collect.isPending ? 'Saving…' : 'Save payment'}</button></div>
+          </form> : !closed ? <div className="flex flex-col gap-2.5 short:!flex-[2] short:flex-row short:[&>*]:flex-1">
+            <div className="flex gap-2">{canPay && outstanding > 0 && payments.data ? <button type="button" onClick={startPaying} className="pos-btn h-12 flex-1 border-pos-brand text-[15px] text-pos-link">Collect payment</button> : null}{canMove && order.state === 'Ready' ? <button type="button" onClick={() => setMove({ order, next: 'Out for Delivery' })} className="pos-btn h-12 flex-1 text-[15px]">Send for delivery</button> : null}</div>
+            {canMove && step ? <button type="button" onClick={() => setMove({ order, next: step.state })} className="pos-main w-full">{step.words}</button> : null}
+          </div> : null}
+        </div>
+      </aside>
+    </div>
 
     <OrderStatusDialog move={move} pending={transition.isPending} error={transition.error} onConfirm={(override) => move && transition.mutate({ move, override })} onClose={() => { transition.reset(); setMove(null) }} onReload={() => { transition.reset(); setMove(null); refresh() }} />
   </div>
 }
 
-function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return <div className="flex items-center gap-3 rounded-xl bg-[#f7faf9] p-3"><span className="text-[#2563c2]">{icon}</span><div><p className="text-xs font-bold text-[#718087]">{label}</p><p className="font-extrabold text-[#17353c]">{value}</p></div></div>
+function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return <div className={cn('flex justify-between gap-3', strong ? 'font-bold' : 'text-pos-copy')}><dt className="truncate">{label}</dt><dd className="shrink-0">{value}</dd></div>
 }

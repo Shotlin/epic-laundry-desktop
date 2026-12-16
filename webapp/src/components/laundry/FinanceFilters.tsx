@@ -63,29 +63,28 @@ const CHANNELS: Array<{ value: FinanceChannel; label: string; hint: string; icon
 ]
 const PRESETS: Array<[FinancePreset, string]> = [['today', 'Today'], ['7d', '7 days'], ['30d', '30 days'], ['month', 'This month'], ['fy', 'Financial year'], ['custom', 'Custom']]
 
-export function FinanceFilterBar({ filters, marketplace, tone = 'dark' }: { filters: ReturnType<typeof useFinanceFilters>; marketplace: FinanceMarketplace; tone?: 'dark' | 'light' }) {
+export function FinanceFilterBar({ filters, marketplace}: { filters: ReturnType<typeof useFinanceFilters>; marketplace: FinanceMarketplace }) {
   const connected = marketplace ? marketplace.connected : true
-  const dark = tone === 'dark'
-  return <div className="relative mt-6 space-y-3 border-t border-white/10 pt-4">
+  return <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
     <div role="radiogroup" aria-label="Sales channel" className="flex flex-wrap gap-2">
       {CHANNELS.map((item) => {
         const disabled = item.value !== 'POS' && !connected
         const active = filters.channel === item.value
         return <button key={item.value} type="button" role="radio" aria-checked={active} disabled={disabled} title={disabled ? 'LNDRY Online is not connected for this business.' : item.hint}
           onClick={() => filters.setChannel(item.value)}
-          className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${active ? (dark ? 'bg-white text-[#2d1e65] shadow-sm' : 'bg-[#664cf0] text-white') : (dark ? 'bg-white/10 text-[#e5e0ff] hover:bg-white/20' : 'bg-[#f0edff] text-[#4b3aa8]')} ${disabled ? 'cursor-not-allowed opacity-40 hover:bg-white/10' : ''}`}>
+          className={`inline-flex items-center gap-2 h-10 rounded-[10px] px-3 text-[13px] font-semibold ${active ? 'bg-pos-ink text-pos-paper' : 'text-pos-copy hover:bg-pos-soft'} ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}>
           <item.icon className="h-3.5 w-3.5" aria-hidden="true" />{item.label}
         </button>
       })}
     </div>
     <div className="flex flex-wrap items-center gap-2" aria-label="Period">
-      {PRESETS.map(([value, label]) => <button key={value} type="button" onClick={() => filters.setPreset(value)} className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${filters.preset === value ? 'bg-white text-[#17353c]' : 'bg-white/10 text-[#d6e6e2] hover:bg-white/20'}`}>{label}</button>)}
+      {PRESETS.map(([value, label]) => <button key={value} type="button" onClick={() => filters.setPreset(value)} className={`h-10 rounded-[10px] px-3 text-[13px] font-semibold ${filters.preset === value ? 'bg-pos-wash text-pos-link' : 'text-pos-copy hover:bg-pos-soft'}`}>{label}</button>)}
       {filters.preset === 'custom' ? <span className="flex items-center gap-2">
-        <input aria-label="Period start" type="date" value={filters.from} max={filters.to} onChange={(event) => event.target.value && filters.setRange({ from: event.target.value })} className="h-8 rounded-lg border border-white/20 bg-white/10 px-2 text-xs text-white [color-scheme:dark]" />
-        <span className="text-xs text-[#e5e0ff]">to</span>
-        <input aria-label="Period end" type="date" value={filters.to} min={filters.from} onChange={(event) => event.target.value && filters.setRange({ to: event.target.value })} className="h-8 rounded-lg border border-white/20 bg-white/10 px-2 text-xs text-white [color-scheme:dark]" />
+        <input aria-label="Period start" type="date" value={filters.from} max={filters.to} onChange={(event) => event.target.value && filters.setRange({ from: event.target.value })} className="pos-field h-10 !w-auto px-2 text-[13px]" />
+        <span className="text-xs text-pos-copy">to</span>
+        <input aria-label="Period end" type="date" value={filters.to} min={filters.from} onChange={(event) => event.target.value && filters.setRange({ to: event.target.value })} className="pos-field h-10 !w-auto px-2 text-[13px]" />
       </span> : null}
     </div>
-    {filters.rangeError ? <p role="alert" className="text-xs font-bold text-[#ffd1d1]">{filters.rangeError}</p> : null}
+    {filters.rangeError ? <p role="alert" className="text-xs font-bold text-pos-danger">{filters.rangeError}</p> : null}
   </div>
 }

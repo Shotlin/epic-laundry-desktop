@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react'
-import { Minus, Plus, Search, Weight, X } from 'lucide-react'
-import { garmentVisuals } from '@/assets/generated/manifest'
+import { type FormEvent, useMemo, useState } from 'react'
+import { Minus, Plus, Weight } from 'lucide-react'
+import { StainPicker } from '@/components/laundry/PieceDetailsDialog'
+import { garmentImage } from '@/lib/garmentVisual'
+import { isWebOnly } from '@/lib/cloudAuth'
+import { cn, formatMoney } from '@/lib/utils'
 import { useDialogFocus } from '@/components/laundry/useDialogFocus'
 import AddGarmentDialog, { type NewGarment } from '@/components/laundry/AddGarmentDialog'
 
 export type WeightDetails = { qty: number; pieceCount?: number; rateOverride?: number; alias?: string; breakdown?: Record<string, number>; stains?: string[]; remarks?: string }
 type GarmentLite = { id: string; name: string; unit: string; photo?: string; visual_key?: string; categoryName?: string; active?: boolean }
-
-const STAINS = ['A', 'B', 'C', 'D', 'E']
 
 /** Opens when staff add a kilogram-billed service: set the weight, and optionally list the pieces inside the bag. */
 export default function WeightDialog({ title, subtitle, unitLabel, image, rate, initial, garments, categories, defaultCategory, onCreateGarment, onCancel, onSave }: {
@@ -37,54 +38,45 @@ export default function WeightDialog({ title, subtitle, unitLabel, image, rate, 
     if (value === 0) delete next[id]; else next[id] = value
     return next
   })
-  const visual = (item: GarmentLite) => item.photo || garmentVisuals[item.visual_key as keyof typeof garmentVisuals] || ''
-  return <div className="fixed inset-0 z-[60] grid place-items-center bg-[#102b33]/55 p-4 backdrop-blur-sm">
-    <section ref={focus.dialogRef} onKeyDown={focus.onKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Weight and garment details" className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-      <header className="flex items-center justify-between border-b border-[#263f44]/10 px-5 py-4">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#17353c]"><Weight className="h-5 w-5 text-[#2563c2]" />Garment Details</h2>
-        <button type="button" onClick={onCancel} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-[#f1f4f3]"><X className="h-4 w-4" /></button>
-      </header>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-        <div className="flex items-center gap-3 rounded-xl border border-[#263f44]/10 bg-[#f7faf9] p-3">
-          <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl bg-white">{image ? <img src={image} alt="" className="h-full w-full object-contain p-1" /> : <Weight className="h-6 w-6 text-[#2563c2]" />}</span>
-          <div><p className="text-base font-extrabold text-[#17353c]">{title}</p><p className="text-sm text-[#617178]">{subtitle}</p></div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs font-bold text-[#344c54]">Garment Alias (optional)
-            <input value={alias} maxLength={60} onChange={(event) => setAlias(event.target.value)} placeholder="e.g. Blue bag" className="mt-1 h-12 w-full rounded-xl border border-[#263f44]/15 bg-white px-4 text-base font-normal outline-none focus:border-[#2563c2]" /></label>
-          <label className="block text-xs font-bold text-[#344c54]">Price per {unitLabel} (₹)
-            <input inputMode="decimal" type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} className="mt-1 h-12 w-full rounded-xl border border-[#263f44]/15 bg-white px-4 text-base font-bold outline-none focus:border-[#2563c2]" /></label>
-          <label className="block text-xs font-bold text-[#344c54]">Total Garment (pieces)
-            <input inputMode="numeric" type="number" min="0" step="1" value={pieceText} onChange={(event) => setPieceText(event.target.value)} placeholder={String(counted || 1)} className="mt-1 h-12 w-full rounded-xl border border-[#263f44]/15 bg-white px-4 text-base font-bold outline-none focus:border-[#2563c2]" /></label>
-          <label className="block text-sm font-bold text-[#344c54]">Weight ({unitLabel}) <span className="text-rose-700">*</span>
-            <input ref={focus.initialFocusRef} autoFocus inputMode="decimal" type="number" min="0.1" step="0.1" value={weight} onChange={(event) => setWeight(event.target.value)} placeholder="e.g. 2.5" className="mt-1 h-12 w-full rounded-xl border-2 border-[#2563c2]/40 bg-white px-4 text-xl font-extrabold tabular-nums outline-none focus:border-[#2563c2]" />
-            <span className="mt-1 block text-xs font-medium text-[#718087]">Enter like 1.6 for 1 kg 600 g</span></label>
-        </div>
-        <div className="rounded-xl border border-[#263f44]/10 p-3">
-          <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-extrabold text-[#17353c]">Garment Breakdown <span className="font-medium text-[#718087]">(Optional)</span></p><p className="text-xs text-[#718087]">Tap + for each piece you see inside the bag.</p></div><button type="button" onClick={() => { setAddError(''); setAdding(true) }} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-[#2563c2] px-3 text-sm font-bold text-[#2563c2]"><Plus className="h-4 w-4" />Add Garment</button></div>
-          <label className="relative mt-2 block"><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#819095]" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search garments" className="h-10 w-full rounded-xl border border-[#263f44]/15 pl-9 pr-3 text-sm outline-none focus:border-[#2563c2]" /></label>
-          <div className="mt-3 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 md:grid-cols-4">
-            {pieces.map((item) => <div key={item.id} className={`rounded-xl border p-2 text-center ${breakdown[item.id] ? 'border-[#2563c2] bg-[#eef5ff]' : 'border-[#263f44]/10 bg-white'}`}>
-              <span className="mx-auto grid h-12 w-12 place-items-center overflow-hidden rounded-lg bg-[#f1f4f3]">{visual(item) ? <img src={visual(item)} alt="" loading="lazy" className="h-full w-full object-contain p-1" /> : <span className="font-bold text-[#2563c2]">{item.name.slice(0, 1)}</span>}</span>
-              <p className="mt-1 line-clamp-2 min-h-[2rem] text-[11px] font-bold uppercase leading-4 text-[#344c54]">{item.name}</p>
-              <div className="mt-1 flex items-center justify-center gap-1.5">
-                <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => change(item.id, -1)} className="grid h-8 w-8 place-items-center rounded-full border border-[#263f44]/15 bg-white"><Minus className="h-3.5 w-3.5" /></button>
-                <span className="w-6 text-center text-sm font-extrabold tabular-nums">{breakdown[item.id] || 0}</span>
-                <button type="button" aria-label={`Add one ${item.name}`} onClick={() => change(item.id, 1)} className="grid h-8 w-8 place-items-center rounded-full bg-[#2563c2] text-white"><Plus className="h-3.5 w-3.5" /></button>
+  const override = !isWebOnly && price !== '' && Number(price) > 0 && Number(price) !== rate ? Number(price) : undefined
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!valid) return
+    onSave({ qty: Math.round(parsed * 1000) / 1000, pieceCount: total > 0 ? Math.round(total) : undefined, rateOverride: override, alias: alias.trim() || undefined, breakdown: counted ? breakdown : undefined, stains: stains.length ? stains : undefined, remarks: remarks.trim() || undefined })
+  }
+  return <div className="fixed inset-0 z-[60] grid bg-[#17151f]/50 font-pos text-pos-ink sm:place-items-center sm:p-5">
+    <section ref={focus.dialogRef} onKeyDown={focus.onKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Weight and garment details" className="h-[100dvh] w-full overflow-hidden bg-pos-paper outline-none sm:h-full sm:max-h-[620px] sm:max-w-[980px] sm:rounded-2xl">
+      <form onSubmit={submit} className="flex h-full flex-col">
+        <div className="pos-scroll flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+          <div className="pos-scroll flex shrink-0 flex-col gap-3 p-4 md:w-[336px] md:overflow-y-auto md:border-r md:border-pos-line md:p-5">
+            <div className="flex items-center gap-3">{image ? <img src={image} alt="" className="h-14 w-14 object-contain" /> : <Weight className="h-8 w-8 text-pos-link" />}<div className="min-w-0"><h2 className="font-figure text-xl font-bold leading-tight">{title}</h2><p className="text-[13px] text-pos-copy">{subtitle}</p></div></div>
+            <label className="flex h-[72px] items-center gap-2 rounded-xl border-2 border-pos-brand px-4"><input ref={focus.initialFocusRef} aria-label={`Weight (${unitLabel})`} inputMode="decimal" value={weight} onFocus={(event) => event.target.select()} onChange={(event) => setWeight(event.target.value.replace(/[^0-9.]/g, '').slice(0, 7))} placeholder="0.0" className="w-full min-w-0 flex-1 bg-transparent font-figure text-[40px] font-extrabold outline-none placeholder:text-pos-field" /><span className="text-xl font-semibold text-pos-copy">{unitLabel}</span></label>
+            <div className="grid grid-cols-2 gap-2.5">
+              {!isWebOnly ? <label className="pos-label">Price per {unitLabel}<input inputMode="decimal" type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} className="pos-field font-semibold" /></label> : <div className="pos-label">Price per {unitLabel}<span className="flex h-11 items-center text-base font-bold">{formatMoney(rate || 0)}</span></div>}
+              <label className="pos-label">Bag name<input value={alias} maxLength={60} onChange={(event) => setAlias(event.target.value)} placeholder="Blue bag" className="pos-field font-normal" /></label>
+            </div>
+            <StainPicker value={stains} onChange={setStains} />
+            <label className="pos-label">Remarks<input value={remarks} maxLength={300} onChange={(event) => setRemarks(event.target.value)} placeholder="Anything to remember" className="pos-field font-normal" /></label>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex shrink-0 items-center gap-2.5 px-4 pb-2.5 pt-2 md:px-5 md:pt-5">
+              <label className="flex shrink-0 items-center gap-2 text-sm font-bold"><input aria-label="Total pieces" inputMode="numeric" value={pieceText !== '' ? pieceText : counted ? String(counted) : ''} onChange={(event) => setPieceText(event.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="0" className="pos-field !w-16 text-center font-bold" />pieces</label>
+              <input aria-label="Search garments" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Count what is in the bag" className="pos-field min-w-0 flex-1" />
+              <button type="button" aria-label="Add a garment to the list" title="Add a garment to the list" onClick={() => setAdding(true)} className="pos-btn w-11 px-0"><Plus className="h-4 w-4" strokeWidth={2.4} /></button>
+            </div>
+            <div className="pos-scroll px-4 pb-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-5">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-2">
+                {pieces.map((item) => { const n = breakdown[item.id] || 0; const picture = garmentImage(item); return <div key={item.id} className="relative">
+                  <button type="button" aria-label={`Add one ${item.name}`} onClick={() => change(item.id, 1)} className={cn('flex h-[104px] w-full flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] px-1.5 hover:border-pos-brand', n ? 'border-pos-brand bg-pos-wash' : 'border-pos-line')}>{picture ? <img src={picture} alt="" loading="lazy" className="h-14 w-14 object-contain" /> : <span className="grid h-14 w-14 place-items-center rounded-lg bg-pos-wash font-figure text-xl font-bold text-pos-link">{item.name.slice(0, 1)}</span>}<span className="line-clamp-2 text-center text-[13px] font-semibold leading-[1.15]">{item.name}</span></button>
+                  {n ? <><button type="button" aria-label={`Remove one ${item.name}`} onClick={() => change(item.id, -1)} className="absolute left-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-lg border border-pos-line bg-pos-paper text-pos-link"><Minus className="h-4 w-4" strokeWidth={2.6} /></button><span className="pointer-events-none absolute right-1.5 top-1.5 grid h-7 min-w-7 place-items-center rounded-lg bg-pos-brand px-1.5 text-sm font-bold text-white">{n}</span></> : null}
+                </div> })}
               </div>
-            </div>)}
-            {!pieces.length ? <p className="col-span-full py-6 text-center text-sm text-[#718087]">No piece garments found.</p> : null}
+              {!pieces.length ? <p className="py-10 text-center text-sm text-pos-copy">No garment found. Press + to add it.</p> : null}
+            </div>
           </div>
         </div>
-        <fieldset className="rounded-xl border border-[#263f44]/10 p-3"><legend className="px-1 text-sm font-extrabold text-[#17353c]">Piece Stains</legend>
-          <div className="flex flex-wrap gap-2">{STAINS.map((stain) => <label key={stain} className={`flex h-11 min-w-[3rem] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold ${stains.includes(stain) ? 'border-[#2563c2] bg-[#eef5ff] text-[#1e4fa0]' : 'border-[#263f44]/15'}`}><input type="checkbox" className="sr-only" checked={stains.includes(stain)} onChange={() => setStains((previous) => previous.includes(stain) ? previous.filter((item) => item !== stain) : [...previous, stain])} />{stain}</label>)}</div>
-        </fieldset>
-        <label className="block text-sm font-bold text-[#344c54]">Garment Remarks (optional)<textarea value={remarks} maxLength={300} onChange={(event) => setRemarks(event.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-[#263f44]/15 px-3 py-2 text-sm outline-none focus:border-[#2563c2]" /></label>
-      </div>
-      <footer className="flex items-center justify-end gap-2 border-t border-[#263f44]/10 px-5 py-4">
-        <button type="button" onClick={onCancel} className="h-11 rounded-full border border-[#2563c2] px-6 text-sm font-bold text-[#2563c2]">Cancel</button>
-        <button type="button" disabled={!valid} onClick={() => onSave({ qty: Math.round(parsed * 1000) / 1000, pieceCount: pieceText !== '' ? Math.round(Number(pieceText)) : undefined, rateOverride: price !== '' && Number(price) > 0 && Number(price) !== rate ? Number(price) : undefined, alias: alias.trim() || undefined, breakdown: Object.keys(breakdown).length ? breakdown : undefined, stains: stains.length ? stains : undefined, remarks: remarks.trim() || undefined })} className="h-11 rounded-full bg-[#2563c2] px-6 text-sm font-bold text-white disabled:opacity-40">{initial?.qty ? 'Save' : 'Add Garment'}</button>
-      </footer>
+        <footer className="flex shrink-0 gap-2.5 border-t border-pos-line p-3 sm:justify-end sm:px-5"><button type="button" onClick={onCancel} className="pos-btn h-12 flex-1 px-5 text-sm sm:flex-none">Cancel</button><button type="submit" disabled={!valid} className="pos-fill h-12 flex-[2] px-6 text-[15px] sm:flex-none">{valid ? `${initial?.qty ? 'Save' : 'Add'} ${parsed} ${unitLabel}, ${formatMoney(parsed * (override ?? rate ?? 0))}` : 'Enter the weight'}</button></footer>
+      </form>
     </section>
     {adding ? <AddGarmentDialog categories={categories} defaultCategory={defaultCategory} pending={addPending} error={addError} onCancel={() => setAdding(false)} onSave={async (garment) => { setAddPending(true); setAddError(''); try { const id = await onCreateGarment(garment); if (id) setBreakdown((previous) => ({ ...previous, [id]: 1 })); setAdding(false) } catch (reason) { setAddError(reason instanceof Error ? reason.message : 'The garment could not be saved.') } finally { setAddPending(false) } }} /> : null}
   </div>

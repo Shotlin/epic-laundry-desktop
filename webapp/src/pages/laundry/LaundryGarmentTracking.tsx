@@ -318,25 +318,17 @@ export default function LaundryGarmentTracking() {
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#4d8982]">
-            Production traceability
-          </p>
-          <h1 className="mt-1 font-serif text-3xl text-[#17353c]">
-            Garment tracking
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#718087]">
-            Scan the opaque tag at every handoff. Each state change, location,
-            exception, and reprint is retained for the order audit.
-          </p>
+          <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">Tags</h1>
+          <p className="mt-1 max-w-2xl text-sm text-pos-copy">Scan a tag to see the garment or move it to the next step.</p>
         </div>
-        <div className="rounded-2xl border border-[#39786f]/20 bg-[#eaf3ef] px-4 py-3 text-xs font-semibold text-[#2e6a60]">
+        <div className="rounded-xl border border-pos-line bg-pos-wash px-4 py-3 text-xs font-semibold text-pos-ink">
           <ScanLine className="mr-2 inline h-4 w-4" />
           No customer data is encoded in tags
         </div>
       </div>
-      <section className="mt-6 rounded-[24px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f5f7f3] px-3 py-2.5"><div><p className="text-xs font-bold text-[#315d57]">Fast-scan station</p><p className="text-[10px] text-[#718087]">Keyboard-wedge scanners can scan without focusing the code field.</p></div><label className="flex items-center gap-2 text-xs font-bold text-[#315d57]"><input type="checkbox" checked={fastScan} onChange={(event) => setFastScan(event.target.checked)} className="h-4 w-4 accent-[#3a7d78]" />Global listener {fastScan ? "on" : "off"}</label></div>
-        <div className="mb-4 flex gap-1 rounded-xl bg-[#f2f5f1] p-1 text-xs font-bold">
+      <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-pos-soft px-3 py-2.5"><div><p className="text-xs font-bold text-pos-ink">Fast-scan station</p><p className="text-xs text-pos-copy">Keyboard-wedge scanners can scan without focusing the code field.</p></div><label className="flex items-center gap-2 text-xs font-bold text-pos-ink"><input type="checkbox" checked={fastScan} onChange={(event) => setFastScan(event.target.checked)} className="h-4 w-4 accent-pos-brand" />Global listener {fastScan ? "on" : "off"}</label></div>
+        <div className="mb-4 flex gap-1 rounded-xl bg-pos-soft p-1 text-xs font-bold">
           <button
             type="button"
             onClick={() => {
@@ -345,7 +337,7 @@ export default function LaundryGarmentTracking() {
               setNextState("");
               setSelectedContainer(null);
             }}
-            className={`flex-1 rounded-lg px-3 py-2 ${scanKind === "garment" ? "bg-white text-[#215861] shadow-sm" : "text-[#718087]"}`}
+            className={`flex-1 rounded-lg px-3 py-2 ${scanKind === "garment" ? "bg-pos-paper text-pos-ink shadow-sm" : "text-pos-copy"}`}
           >
             <Shirt className="mr-1.5 inline h-3.5 w-3.5" />
             Garment tag
@@ -358,14 +350,14 @@ export default function LaundryGarmentTracking() {
               setNextState("");
               setSelected(null);
             }}
-            className={`flex-1 rounded-lg px-3 py-2 ${scanKind === "container" ? "bg-white text-[#704f19] shadow-sm" : "text-[#718087]"}`}
+            className={`flex-1 rounded-lg px-3 py-2 ${scanKind === "container" ? "bg-pos-paper text-pos-warn shadow-sm" : "text-pos-copy"}`}
           >
             <Box className="mr-1.5 inline h-3.5 w-3.5" />
             Bag / container tag
           </button>
         </div>
         <div className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_150px] xl:grid-cols-[minmax(0,1.5fr)_180px_180px_auto]">
-          <label className="text-xs font-bold uppercase tracking-[.12em] text-[#617178]">
+          <label className="text-xs font-bold text-pos-copy">
             {scanKind === "container"
               ? "Container tag or code"
               : "Tag or unit code"}
@@ -381,15 +373,15 @@ export default function LaundryGarmentTracking() {
                   ? "ELB-20260830-000001"
                   : "GU-20260829-000001"
               }
-              className="mt-1.5 h-11 w-full rounded-xl border border-[#263f44]/15 bg-[#fffdf8] px-3 text-sm font-semibold tracking-wide text-[#17353c]"
+              className="mt-1.5 h-11 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm font-semibold tracking-wide text-pos-ink"
             />
           </label>
-          <label className="text-xs font-bold uppercase tracking-[.12em] text-[#617178]">
+          <label className="text-xs font-bold text-pos-copy">
             Move to
             <select
               value={nextState}
               onChange={(e) => setNextState(e.target.value)}
-              className="mt-1.5 h-11 w-full rounded-xl border border-[#263f44]/15 bg-[#fffdf8] px-3 text-sm font-medium normal-case tracking-normal"
+              className="mt-1.5 h-11 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm font-medium"
             >
               <option value="">Inspect only</option>
               {scanStates.map((state) => (
@@ -399,13 +391,13 @@ export default function LaundryGarmentTracking() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-bold uppercase tracking-[.12em] text-[#617178]">
+          <label className="text-xs font-bold text-pos-copy">
             Location
             <input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Steam station"
-              className="mt-1.5 h-11 w-full rounded-xl border border-[#263f44]/15 bg-[#fffdf8] px-3 text-sm font-medium normal-case tracking-normal"
+              className="mt-1.5 h-11 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm font-medium"
             />
           </label>
           <button
@@ -413,7 +405,7 @@ export default function LaundryGarmentTracking() {
               !tagCode.trim() || scan.isPending || containerScan.isPending
             }
             onClick={() => doScan()}
-            className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#123039] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-pos-brand px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {scan.isPending || containerScan.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -423,22 +415,22 @@ export default function LaundryGarmentTracking() {
             Scan tag
           </button>
         </div>
-        <label className="mt-3 block max-w-2xl text-xs font-semibold text-[#617178]">
+        <label className="mt-3 block max-w-2xl text-xs font-semibold text-pos-copy">
           Operator note
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Optional handoff note or exception detail"
-            className="mt-1.5 h-10 w-full rounded-xl border border-[#263f44]/15 bg-[#fffdf8] px-3 text-sm font-normal"
+            className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm font-normal"
           />
         </label>
           {notice ? (
-          <p className="mt-3 text-sm font-semibold text-[#2e6a60]">
+          <p className="mt-3 text-sm font-semibold text-pos-ink">
             <CheckCircle2 className="mr-1.5 inline h-4 w-4" />
             {notice}
           </p>
           ) : null}
-          {scanFeedback !== "idle" ? <p role="status" className={`mt-3 rounded-lg px-3 py-2 text-xs font-bold ${scanFeedback === "success" ? "bg-[#eaf3ef] text-[#2e6a60]" : scanFeedback === "warning" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}`}>{scanFeedback === "success" ? "Green · scan accepted and recorded" : scanFeedback === "warning" ? "Amber · already at this stage; duplicate scan recorded" : "Red · scan rejected; no state change was recorded"}</p> : null}
+          {scanFeedback !== "idle" ? <p role="status" className={`mt-3 rounded-lg px-3 py-2 text-xs font-bold ${scanFeedback === "success" ? "bg-pos-wash text-pos-ink" : scanFeedback === "warning" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}`}>{scanFeedback === "success" ? "Green · scan accepted and recorded" : scanFeedback === "warning" ? "Amber · already at this stage; duplicate scan recorded" : "Red · scan rejected; no state change was recorded"}</p> : null}
         {error ? (
           <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
             {operatorErrorMessage(error, "The tracking action could not be saved.")}
@@ -459,33 +451,30 @@ export default function LaundryGarmentTracking() {
       ) : null}
       {occupancy.data ? <RackOccupancyPanel data={occupancy.data} /> : null}
       {occupancy.data ? <RackCapacitySummary data={occupancy.data} /> : null}
-      <section className="mt-6 overflow-hidden rounded-[24px] border border-[#263f44]/10 bg-white shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-        <header className="flex flex-col gap-3 border-b border-[#263f44]/10 bg-[#fafaf7] p-5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mt-6 overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
+        <header className="flex flex-col gap-3 border-b border-pos-line bg-pos-paper p-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-              Physical inventory
-            </p>
-            <h2 className="mt-1 font-serif text-2xl text-[#17353c]">
+            <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
               Active garment units
             </h2>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <label className="relative block">
-              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#819095]" />
+              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-pos-copy" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search tag, order, unit"
-                className="h-10 w-full rounded-xl border border-[#263f44]/15 bg-white pl-9 pr-3 text-sm sm:w-64"
+                className="h-10 w-full rounded-xl border border-pos-line bg-pos-paper pl-9 pr-3 text-sm sm:w-64"
               />
             </label>
             <label className="relative block">
-              <MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#819095]" />
+              <MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-pos-copy" />
               <select
                 aria-label="Filter garment state"
                 value={stateFilter}
                 onChange={(e) => setStateFilter(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[#263f44]/15 bg-white pl-9 pr-8 text-sm sm:w-40"
+                className="h-10 w-full rounded-xl border border-pos-line bg-pos-paper pl-9 pr-8 text-sm sm:w-40"
               >
                 <option value="">All states</option>
                 {states.map((state) => (
@@ -499,30 +488,30 @@ export default function LaundryGarmentTracking() {
         </header>
         {units.isLoading ? (
           <div className="grid h-32 place-items-center">
-            <Loader2 className="h-5 w-5 animate-spin text-[#3a7d78]" />
+            <Loader2 className="h-5 w-5 animate-spin text-pos-link" />
           </div>
         ) : units.data?.length ? (
-          <div className="divide-y divide-[#263f44]/8">
+          <div className="divide-y divide-pos-line">
             {units.data.map((unit) => (
               <button
                 type="button"
                 key={unit.id}
                 onClick={() => inspect.mutate(unit.id)}
-                className="flex w-full flex-col gap-3 p-5 text-left transition hover:bg-[#f8faf7] sm:flex-row sm:items-center sm:justify-between"
+                className="flex w-full flex-col gap-3 p-5 text-left transition hover:bg-pos-paper sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link">
                     <Shirt className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="font-bold text-[#215861]">{unit.tagCode}</p>
-                    <p className="mt-0.5 text-sm font-medium text-[#253c40]">
+                    <p className="font-bold text-pos-ink">{unit.tagCode}</p>
+                    <p className="mt-0.5 text-sm font-medium text-pos-ink">
                       {unit.garment.name} · {unit.service.name}{" "}
-                      <span className="font-normal text-[#718087]">
+                      <span className="font-normal text-pos-copy">
                         · {unit.customer.name}
                       </span>
                     </p>
-                    <p className="mt-1 text-xs text-[#819095]">
+                    <p className="mt-1 text-xs text-pos-copy">
                       <MapPin className="mr-1 inline h-3 w-3" />
                       {unit.orderNumber} · {unit.location} · {unit.eventCount}{" "}
                       events
@@ -537,12 +526,12 @@ export default function LaundryGarmentTracking() {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span
-                    className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${unit.state === "Delivered" ? "bg-[#eaf3ef] text-[#2e6a60]" : unit.state === "Damaged" || unit.state === "Missing" ? "bg-rose-50 text-rose-700" : "bg-[#fff2ce] text-[#855815]"}`}
+                    className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${unit.state === "Delivered" ? "bg-pos-wash text-pos-ink" : unit.state === "Damaged" || unit.state === "Missing" ? "bg-rose-50 text-rose-700" : "bg-pos-warnwash text-pos-warn"}`}
                   >
                     {unit.state}
                   </span>
                   {unit.isOverdue ? (
-                    <span className="text-[10px] font-bold uppercase tracking-[.1em] text-rose-700">
+                    <span className="text-xs font-bold text-rose-700">
                       SLA overdue
                     </span>
                   ) : null}
@@ -615,24 +604,21 @@ async function printTagForUnit(
 function ContainerDetailPanel({ container }: { container: ContainerDetail }) {
   return (
     <section className="mt-5 grid gap-5 xl:grid-cols-[1.1fr_1fr]">
-      <article className="rounded-[24px] border border-[#d7c38e]/60 bg-[#fff8e8] p-6 shadow-[0_8px_28px_rgba(37,48,43,.06)]">
+      <article className="rounded-xl border border-pos-field bg-pos-warnwash p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#9b6d1d]">
-              Selected container
-            </p>
-            <h2 className="mt-1 font-serif text-2xl text-[#17353c]">
+            <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
               {container.tagCode}
             </h2>
-            <p className="mt-1 text-sm text-[#6d5a2d]">
+            <p className="mt-1 text-sm text-pos-warn">
               {container.orderNumber} · {container.customer.name}
             </p>
           </div>
-          <span className="rounded-full bg-[#e8bf68] px-3 py-1 text-xs font-bold text-[#17363e]">
+          <span className="rounded-full bg-pos-brand px-3 py-1 text-xs font-bold text-pos-ink">
             {container.state}
           </span>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 text-sm text-[#5c5d4e]">
+        <div className="mt-6 grid grid-cols-2 gap-4 text-sm text-pos-copy">
           <MetricDark
             label="Sequence"
             value={`${container.sequence} / ${container.total}`}
@@ -648,15 +634,15 @@ function ContainerDetailPanel({ container }: { container: ContainerDetail }) {
           <MetricDark label="Location" value={container.location} />
           <MetricDark label="Condition" value={container.condition} />
         </div>
-        <p className="mt-6 text-xs text-[#8b7448]">
+        <p className="mt-6 text-xs text-pos-copy">
           Container identity is separate from garment-piece tags. Scan it at
           bulk intake, processing, ready, dispatch, and delivery handoffs.
         </p>
       </article>
-      <article className="rounded-[24px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+      <article className="rounded-xl border border-pos-line bg-pos-paper p-6">
         <div className="flex items-center gap-2">
-          <History className="h-5 w-5 text-[#39786f]" />
-          <h2 className="font-serif text-2xl text-[#17353c]">
+          <History className="h-5 w-5 text-pos-link" />
+          <h2 className="text-lg text-pos-ink font-figure font-bold">
             Container audit trail
           </h2>
         </div>
@@ -667,19 +653,19 @@ function ContainerDetailPanel({ container }: { container: ContainerDetail }) {
             .map((event) => (
               <div
                 key={event.id}
-                className="relative border-l-2 border-[#d7c38e] pl-4"
+                className="relative border-l-2 border-pos-field pl-4"
               >
-                <p className="text-sm font-bold text-[#704f19]">
+                <p className="text-sm font-bold text-pos-warn">
                   {event.event === "state_transition"
                     ? `${event.fromState} → ${event.toState}`
                     : event.event.replace(/_/g, " ")}
                 </p>
-                <p className="mt-0.5 text-xs text-[#718087]">
+                <p className="mt-0.5 text-xs text-pos-copy">
                   {event.location || "—"} · {event.actor} ·{" "}
                   {new Date(event.createdAt).toLocaleString("en-IN")}
                 </p>
                 {event.note ? (
-                  <p className="mt-1 text-xs text-[#52676b]">{event.note}</p>
+                  <p className="mt-1 text-xs text-pos-copy">{event.note}</p>
                 ) : null}
               </div>
             ))}
@@ -691,10 +677,10 @@ function ContainerDetailPanel({ container }: { container: ContainerDetail }) {
 function MetricDark({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#9b6d1d]">
+      <p className="text-xs font-bold text-pos-warn">
         {label}
       </p>
-      <p className="mt-1 truncate font-semibold text-[#5c5d4e]">{value}</p>
+      <p className="mt-1 truncate font-semibold text-pos-copy">{value}</p>
     </div>
   );
 }
@@ -715,18 +701,15 @@ function Detail({
   return (
     <section className="mt-5 grid gap-5 xl:grid-cols-[1.1fr_1fr]">
       {" "}
-      <article className="rounded-[24px] border border-[#263f44]/10 bg-[#123039] p-6 text-[#eaf0e9] shadow-[0_8px_28px_rgba(37,48,43,.08)]">
+      <article className="rounded-xl border border-pos-line bg-[#17151f] p-6 text-[#eaf0e9]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#a8c4bc]">
-              Selected unit
-            </p>
-            <h2 className="mt-1 font-serif text-2xl">{unit.tagCode}</h2>
+            <h2 className="mt-1 text-lg font-figure font-bold">{unit.tagCode}</h2>
             <p className="mt-1 text-sm text-[#bfd0c9]">
               {unit.garment.name} · {unit.service.name} · {unit.customer.name}
             </p>
           </div>
-          <span className="rounded-full bg-[#e8bf68] px-3 py-1 text-xs font-bold text-[#17363e]">
+          <span className="rounded-full bg-pos-brand px-3 py-1 text-xs font-bold text-pos-ink">
             {unit.state}
           </span>
         </div>
@@ -741,7 +724,7 @@ function Detail({
           <button
             disabled={pending || note.trim().length < 3}
             onClick={onReprint}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#17363e] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-pos-paper px-4 py-2.5 text-sm font-bold text-pos-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Printer className="h-4 w-4" />
             {pending ? "Working…" : "Print again"}
@@ -749,22 +732,22 @@ function Detail({
           <button
             disabled={pending || note.trim().length < 3}
             onClick={onReplace}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#e8bf68]/60 px-4 py-2.5 text-sm font-bold text-[#f3d48e] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-pos-field px-4 py-2.5 text-sm font-bold text-[#f3d48e] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Printer className="h-4 w-4" />
             Replace tag
           </button>
         </div>
-        <p className="mt-2 text-xs text-[#a8c4bc]">
+        <p className="mt-2 text-xs text-pos-copy">
           Print again preserves this tag. Replace retires it and creates a new
           active tag. Both require a reason.
         </p>
         {note.trim().length < 3 ? <p className="mt-1 text-xs font-semibold text-[#f3d48e]">These buttons are off until you type a reason (at least 3 letters) in the note box. After replacing a tag, physically relabel the garment.</p> : null}
       </article>
-      <article className="rounded-[24px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+      <article className="rounded-xl border border-pos-line bg-pos-paper p-6">
         <div className="flex items-center gap-2">
-          <History className="h-5 w-5 text-[#39786f]" />
-          <h2 className="font-serif text-2xl text-[#17353c]">Audit trail</h2>
+          <History className="h-5 w-5 text-pos-link" />
+          <h2 className="text-lg text-pos-ink font-figure font-bold">Audit trail</h2>
         </div>
         <div className="mt-5 max-h-64 space-y-4 overflow-auto pr-2">
           {unit.events
@@ -773,25 +756,25 @@ function Detail({
             .map((event) => (
               <div
                 key={event.id}
-                className="relative border-l-2 border-[#cfe1d9] pl-4"
+                className="relative border-l-2 border-pos-line pl-4"
               >
-                <p className="text-sm font-bold text-[#215861]">
+                <p className="text-sm font-bold text-pos-ink">
                   {event.event === "state_transition"
                     ? `${event.fromState} → ${event.toState}`
                     : event.event.replace(/_/g, " ")}
                 </p>
-                <p className="mt-0.5 text-xs text-[#718087]">
+                <p className="mt-0.5 text-xs text-pos-copy">
                   {event.location || "—"} · {event.actor} ·{" "}
                   {new Date(event.createdAt).toLocaleString("en-IN")}
                 </p>
                 {event.note ? (
-                  <p className="mt-1 text-xs text-[#52676b]">{event.note}</p>
+                  <p className="mt-1 text-xs text-pos-copy">{event.note}</p>
                 ) : null}
               </div>
             ))}
         </div>
         {unit.reprints.length ? (
-          <div className="mt-5 rounded-xl bg-[#fff8e8] p-3 text-xs text-[#855815]">
+          <div className="mt-5 rounded-xl bg-pos-warnwash p-3 text-xs text-pos-warn">
             <AlertTriangle className="mr-1 inline h-4 w-4" />
             {unit.reprints.length} tag print/replacement event
             {unit.reprints.length === 1 ? "" : "s"} recorded.
@@ -804,7 +787,7 @@ function Detail({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#a8c4bc]">
+      <p className="text-xs font-bold text-pos-copy">
         {label}
       </p>
       <p className="mt-1 truncate font-semibold">{value}</p>
@@ -814,14 +797,11 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function RackOccupancyPanel({ data }: { data: RackOccupancy }) {
   return (
-    <section className="mt-6 rounded-[24px] border border-[#263f44]/10 bg-[#fffdf8] p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-5">
       <div className="flex items-center gap-2">
-        <BarChart3 className="h-5 w-5 text-[#39786f]" />
+        <BarChart3 className="h-5 w-5 text-pos-link" />
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Physical retrieval
-          </p>
-          <h2 className="font-serif text-2xl text-[#17353c]">
+          <h2 className="text-lg text-pos-ink font-figure font-bold">
             Rack & bin occupancy
           </h2>
         </div>
@@ -849,13 +829,13 @@ function RackOccupancyPanel({ data }: { data: RackOccupancy }) {
           {data.locations.map((location) => (
             <article
               key={location.location}
-              className="rounded-xl border border-[#263f44]/8 bg-white p-3"
+              className="rounded-xl border border-pos-line bg-pos-paper p-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-bold text-[#315d57]">
+                <p className="truncate text-sm font-bold text-pos-ink">
                   {location.location}
                 </p>
-                <span className="rounded-full bg-[#eaf3ef] px-2 py-1 text-[10px] font-bold text-[#2e6a60]">
+                <span className="rounded-full bg-pos-wash px-2 py-1 text-xs font-bold text-pos-ink">
                   {location.occupied} unit{location.occupied === 1 ? "" : "s"}
                 </span>
               </div>
@@ -863,16 +843,16 @@ function RackOccupancyPanel({ data }: { data: RackOccupancy }) {
                 {location.units.slice(0, 5).map((unit) => (
                   <p
                     key={unit.id}
-                    className="truncate text-[11px] text-[#617178]"
+                    className="truncate text-xs text-pos-copy"
                   >
-                    <span className="font-mono font-semibold text-[#315d57]">
+                    <span className="font-mono font-semibold text-pos-ink">
                       {unit.tagCode}
                     </span>{" "}
                     · {unit.garment} · {unit.orderNumber}
                   </p>
                 ))}
                 {location.occupied > location.units.length ? (
-                  <p className="text-[10px] text-[#819095]">
+                  <p className="text-xs text-pos-copy">
                     +{location.occupied - location.units.length} more units
                   </p>
                 ) : null}
@@ -888,7 +868,7 @@ function RackOccupancyPanel({ data }: { data: RackOccupancy }) {
           detail="Racked garments will appear here with their physical location and retrieval trail."
         />
       )}
-      <p className="mt-4 text-[10px] text-[#819095]">
+      <p className="mt-4 text-xs text-pos-copy">
         Occupancy is derived from durable Racked units; capacity is not claimed
         until a physical rack profile is configured.
       </p>
@@ -899,11 +879,11 @@ function RackOccupancyPanel({ data }: { data: RackOccupancy }) {
 function RackCapacitySummary({ data }: { data: RackOccupancy }) {
   if (!data.totals.configuredLocations) return null;
   return (
-    <section className="mt-4 rounded-2xl border border-[#39786f]/15 bg-[#eaf3ef] p-4">
-      <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#39786f]">
+    <section className="mt-4 rounded-xl border border-pos-line bg-pos-wash p-4">
+      <p className="text-xs font-bold text-pos-link">
         Capacity control
       </p>
-      <p className="mt-1 text-sm font-semibold text-[#215861]">
+      <p className="mt-1 text-sm font-semibold text-pos-ink">
         {data.totals.availableSlots ?? 0} slots available across{" "}
         {data.totals.configuredLocations} configured location
         {data.totals.configuredLocations === 1 ? "" : "s"}.
@@ -915,7 +895,7 @@ function RackCapacitySummary({ data }: { data: RackOccupancy }) {
           capacity. Resolve before assigning more garments.
         </p>
       ) : (
-        <p className="mt-1 text-xs text-[#52716b]">
+        <p className="mt-1 text-xs text-pos-copy">
           All configured locations are within their owner-defined physical
           limits.
         </p>
@@ -926,11 +906,11 @@ function RackCapacitySummary({ data }: { data: RackOccupancy }) {
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-[#263f44]/8 bg-white p-3">
-      <p className="text-[10px] font-bold uppercase tracking-[.1em] text-[#819095]">
+    <div className="rounded-xl border border-pos-line bg-pos-paper p-3">
+      <p className="text-xs font-bold text-pos-copy">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-bold text-[#215861]">{value}</p>
+      <p className="mt-1 text-2xl font-bold text-pos-ink">{value}</p>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function Header({ onOpenCommand }: { onOpenCommand: () => void }) {
       >
         <Search className="h-4 w-4" />
         <span className="flex-1 text-left">Search or jump to…</span>
-        <kbd className="hidden items-center gap-0.5 rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium sm:flex">
+        <kbd className="hidden items-center gap-0.5 rounded border bg-muted px-1.5 py-0.5 text-xs font-medium sm:flex">
           <Command className="h-3 w-3" />K
         </kbd>
       </button>

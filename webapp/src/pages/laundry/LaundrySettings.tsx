@@ -450,7 +450,7 @@ function DirectoryTabLink({ label, onClick }: { label: string; onClick: () => vo
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-9 w-full items-center justify-between rounded-lg px-2 text-left text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#664cf0]"
+      className="flex min-h-9 w-full items-center justify-between rounded-lg px-2 text-left text-xs font-bold text-pos-link hover:bg-pos-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand"
     >
       {label}<ChevronRight className="h-4 w-4 shrink-0" />
     </button>
@@ -996,13 +996,13 @@ export default function LaundrySettings() {
 
   if (settings.isLoading || staff.isLoading)
     return (
-      <div className="grid h-80 place-items-center text-sm text-[#617178]">
+      <div className="grid h-80 place-items-center text-sm text-pos-copy">
         Loading store settings…
       </div>
     );
   if (settings.isError || staff.isError)
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
         Settings could not be loaded. Confirm that your account has owner
         permissions.
       </div>
@@ -1010,74 +1010,66 @@ export default function LaundrySettings() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-      <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#4d8982]">
-        Owner controls
-      </p>
-      <h1 className="mt-1 font-serif text-3xl text-[#17353c]">
-        Store settings
-      </h1>
-      <p className="mt-1 text-sm text-[#718087]">
-        Profile, payment printing and the people authorised for this branch.
-      </p>
+      <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">Settings</h1>
+      <p className="mt-1 text-sm text-pos-copy">Your shop, prices, staff and printing.</p>
       {notice ? (
         <p
           role="status"
-          className="mt-4 rounded-xl bg-[#eaf3ef] px-4 py-3 text-sm text-[#236459]"
+          className="mt-4 rounded-xl bg-pos-wash px-4 py-3 text-sm text-pos-ink"
         >
           {notice}
         </p>
       ) : null}
       <section aria-labelledby="settings-directory-title" className="mt-5">
         <div className="mb-3">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#767086]">Settings directory</p>
-          <h2 id="settings-directory-title" className="mt-1 font-serif text-xl text-[#17353c]">Choose what you want to manage</h2>
-          <p className="mt-1 text-xs text-[#718087]">Settings are grouped by task. Changes are made on the next screen and require an explicit Save or Update.</p>
+          <h2 id="settings-directory-title" className="mt-1 text-xl text-pos-ink font-figure font-bold">Choose what you want to manage</h2>
+          <p className="mt-1 text-xs text-pos-copy">Settings are grouped by task. Changes are made on the next screen and require an explicit Save or Update.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <section className="rounded-2xl border border-[#263f44]/10 bg-white p-4 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eeeaff] text-[#664cf0]"><Building2 className="h-4 w-4" /></span><h3 className="text-sm font-extrabold text-[#241a45]">Store</h3></div>
-            <p className="mt-2 min-h-8 text-[11px] leading-4 text-[#718087]">Business details, payment QR, users and branches.</p>
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
+            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-wash text-pos-link"><Building2 className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Store</h3></div>
+            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Business details, payment QR, users and branches.</p>
             <div className="mt-3 space-y-1">
               <DirectoryTabLink label="Store profile & UPI QR" onClick={() => openSettingsArea("workspace-setup")} />
-              <Link to="/laundry/message-templates" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">WhatsApp message templates<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/management" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Users & payroll<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/message-templates" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">WhatsApp message templates<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/management" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Users & payroll<ChevronRight className="h-4 w-4" /></Link>
             </div>
           </section>
-          <section className="rounded-2xl border border-[#263f44]/10 bg-white p-4 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#fff2ce] text-[#855815]"><Tags className="h-4 w-4" /></span><h3 className="text-sm font-extrabold text-[#241a45]">Pricing</h3></div>
-            <p className="mt-2 min-h-8 text-[11px] leading-4 text-[#718087]">Garment rates, price rules and financial setup.</p>
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
+            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-warnwash text-pos-warn"><Tags className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Pricing</h3></div>
+            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Garment rates, price rules and financial setup.</p>
             <div className="mt-3 space-y-1">
-              <Link to="/laundry/catalogue?view=pricing" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Garment pricing<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/charges" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Store Charges<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/discounts" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Store Discounts<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/catalogue?view=pricing" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Garment pricing<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/charges" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Charges<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/discounts" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Discounts<ChevronRight className="h-4 w-4" /></Link>
             </div>
           </section>
-          <section className="rounded-2xl border border-[#263f44]/10 bg-white p-4 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]"><Boxes className="h-4 w-4" /></span><h3 className="text-sm font-extrabold text-[#241a45]">Catalog</h3></div>
-            <p className="mt-2 min-h-8 text-[11px] leading-4 text-[#718087]">Garments, services, categories and spreadsheet imports.</p>
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
+            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-wash text-pos-link"><Boxes className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Catalog</h3></div>
+            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Garments, services, categories and spreadsheet imports.</p>
             <div className="mt-3 space-y-1">
-              <Link to="/laundry/catalogue?view=garments" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Garments<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/categories" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Categories<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/services" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Services<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/service-units" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Service Units<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/import-catalogue" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Import catalog<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/catalogue?view=garments" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Garments<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/categories" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Categories<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/services" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Services<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/service-units" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Service Units<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/import-catalogue" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Import catalog<ChevronRight className="h-4 w-4" /></Link>
             </div>
           </section>
-          <section className="rounded-2xl border border-[#263f44]/10 bg-white p-4 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f5f2ff] text-[#664cf0]"><Warehouse className="h-4 w-4" /></span><h3 className="text-sm font-extrabold text-[#241a45]">Operations</h3></div>
-            <p className="mt-2 min-h-8 text-[11px] leading-4 text-[#718087]">Package setup, branch users, order numbers, capacity and printing.</p>
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
+            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-wash text-pos-link"><Warehouse className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Operations</h3></div>
+            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Package setup, branch users, order numbers, capacity and printing.</p>
             <div className="mt-3 space-y-1">
-              <Link to="/laundry/settings/store-users" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Store Users<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/store-packages" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Store Packages<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/store-users" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Users<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/settings/store-packages" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Packages<ChevronRight className="h-4 w-4" /></Link>
               <DirectoryTabLink label="Capacity, zones & racks" onClick={() => openSettingsArea("operations-setup")} />
               <DirectoryTabLink label="Tags & printers" onClick={() => openSettingsArea("printing-setup")} />
-              <Link to="/laundry/order-series" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-[#39786f] hover:bg-[#f4f8f5]">Order No Series<ChevronRight className="h-4 w-4" /></Link>
+              <Link to="/laundry/order-series" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Order No Series<ChevronRight className="h-4 w-4" /></Link>
             </div>
           </section>
         </div>
       </section>
-      <nav id="settings-areas" aria-label="Settings areas" className="mt-5 scroll-mt-4 rounded-[22px] border border-[#263f44]/10 bg-[#f5f2ff] p-3 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
-        <p className="px-1 pb-2 text-[10px] font-extrabold uppercase tracking-[.15em] text-[#767086]">Choose a settings workspace</p>
+      <nav id="settings-areas" aria-label="Settings areas" className="mt-5 scroll-mt-4 rounded-xl border border-pos-line bg-pos-wash p-3">
+        <p className="px-1 pb-2 text-xs font-bold text-pos-copy">Choose a settings workspace</p>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Settings workspaces">
           {settingsAreas.map(({ id, label, detail, icon: Icon }) => (
             <button
@@ -1088,35 +1080,32 @@ export default function LaundrySettings() {
               aria-selected={activeArea === id}
               aria-controls={`settings-panel-${id}`}
               onClick={() => setActiveArea(id)}
-              className={`group inline-flex min-w-[150px] flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left ring-1 ring-inset transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#664cf0] ${activeArea === id ? "bg-[#241a45] text-white ring-[#241a45] shadow-sm" : "bg-white text-[#241a45] ring-[#664cf0]/10 hover:ring-[#664cf0]/35"}`}
+              className={`group inline-flex min-w-[150px] flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left ring-1 ring-inset transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand ${activeArea === id ? "bg-pos-brand text-white ring-pos-brand shadow-sm" : "bg-pos-paper text-pos-ink ring-pos-line hover:ring-pos-brand"}`}
             >
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${activeArea === id ? "bg-white/15 text-[#e3ddff]" : "bg-[#eeeaff] text-[#664cf0]"}`}>
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${activeArea === id ? "bg-white/15 text-[#e3ddff]" : "bg-pos-wash text-pos-link"}`}>
                 <Icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">
-                <span className={`block text-xs font-extrabold ${activeArea === id ? "text-white" : "text-[#241a45]"}`}>{label}</span>
-                <span className={`block truncate text-[10px] ${activeArea === id ? "text-[#e3ddff]" : "text-[#767086]"}`}>{detail}</span>
+                <span className={`block text-xs font-bold ${activeArea === id ? "text-white" : "text-pos-ink"}`}>{label}</span>
+                <span className={`block truncate text-xs ${activeArea === id ? "text-[#e3ddff]" : "text-pos-copy"}`}>{detail}</span>
               </span>
             </button>
           ))}
         </div>
       </nav>
-      <section id="workspace-setup" className="mt-6 scroll-mt-24 rounded-[22px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+      <section id="workspace-setup" className="mt-6 scroll-mt-24 rounded-xl border border-pos-line bg-pos-paper p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-              First-run readiness
-            </p>
-            <h2 className="font-serif text-xl text-[#17353c]">
+            <h2 className="text-xl text-pos-ink font-figure font-bold">
               Finish your workspace setup
             </h2>
-            <p className="mt-1 text-xs text-[#718087]">
+            <p className="mt-1 text-xs text-pos-copy">
               These checks are based on persisted settings and verified local
               capabilities.
             </p>
           </div>
           <span
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${checklistDone === checklist.length ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#fff2ce] text-[#855815]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${checklistDone === checklist.length ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
           >
             {checklistDone}/{checklist.length} complete
           </span>
@@ -1125,26 +1114,26 @@ export default function LaundrySettings() {
           {checklist.map((item) => (
             <div
               key={item.label}
-              className="flex items-start gap-2 rounded-xl border border-[#263f44]/8 bg-[#fafbf8] p-3"
+              className="flex items-start gap-2 rounded-xl border border-pos-line bg-pos-paper p-3"
             >
               {item.done ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#39786f]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pos-link" />
               ) : (
                 <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#b7c0bc]" />
               )}
               <div className="min-w-0">
                 <p
-                  className={`text-xs font-bold ${item.done ? "text-[#2e6a60]" : "text-[#52676b]"}`}
+                  className={`text-xs font-bold ${item.done ? "text-pos-ink" : "text-pos-copy"}`}
                 >
                   {item.label}
                 </p>
-                <p className="mt-0.5 text-[11px] leading-4 text-[#718087]">
+                <p className="mt-0.5 text-xs leading-4 text-pos-copy">
                   {item.detail}
                 </p>
                 {!item.done && item.to.startsWith("/") ? (
                   <Link
                     to={item.to}
-                    className="mt-1 inline-block text-[11px] font-bold text-[#39786f] hover:underline"
+                    className="mt-1 inline-block text-xs font-bold text-pos-link hover:underline"
                   >
                     Open setup →
                   </Link>
@@ -1153,7 +1142,7 @@ export default function LaundrySettings() {
                   <a
                     href={item.to}
                     onClick={() => setActiveArea("workspace-setup")}
-                    className="mt-1 inline-block text-[11px] font-bold text-[#39786f] hover:underline"
+                    className="mt-1 inline-block text-xs font-bold text-pos-link hover:underline"
                   >
                     Configure →
                   </a>
@@ -1168,22 +1157,22 @@ export default function LaundrySettings() {
           <form
             id="business-profile"
             onSubmit={(event) => { if (profileTab === "upi-qr") event.preventDefault(); else submit(event); }}
-            className="rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]"
+            className="rounded-xl border border-pos-line bg-pos-paper p-6"
           >
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-wash text-pos-link">
                 <Building2 className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="font-serif text-xl text-[#17353c]">
+                <h2 className="text-xl text-pos-ink font-figure font-bold">
                   Business profile
                 </h2>
-                <p className="text-xs text-[#718087]">
+                <p className="text-xs text-pos-copy">
                   Displayed on local operational documents.
                 </p>
               </div>
             </div>
-            <div role="tablist" aria-label="Store profile details" className="mt-5 flex flex-wrap gap-2 border-b border-[#263f44]/10 pb-3">
+            <div role="tablist" aria-label="Store profile details" className="mt-5 flex flex-wrap gap-2 border-b border-pos-line pb-3">
               {([
                 ["store-details", "Store Details"],
                 ["address-details", "Address Details"],
@@ -1208,7 +1197,7 @@ export default function LaundrySettings() {
                     if (event.key === "Home") { event.preventDefault(); setProfileTab("store-details"); }
                     if (event.key === "End") { event.preventDefault(); setProfileTab("upi-qr"); }
                   }}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#664cf0] ${profileTab === id ? "bg-[#eeeaff] text-[#5740cb]" : "text-[#686479] hover:bg-[#f6f4ff]"}`}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand ${profileTab === id ? "bg-pos-wash text-pos-link" : "text-pos-copy hover:bg-pos-wash"}`}
                 >
                   {label}
                 </button>
@@ -1221,16 +1210,16 @@ export default function LaundrySettings() {
                 onChange={(businessName) => setForm({ ...form, businessName })}
                 required
               />
-              <label className="text-sm font-semibold text-[#31484d]">
+              <label className="text-sm font-semibold text-pos-ink">
                 Current branch code
                 <input
                   aria-label="Current branch code"
                   readOnly
                   value={currentBranch?.code || "Managed in Branches"}
                   title="Branch identity is managed from the Branches workspace."
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-[#f5f7f3] px-3 text-sm font-normal text-[#65757a]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-soft px-3 text-sm font-normal text-pos-copy"
                 />
-                <span className="mt-1 block text-[10px] font-normal text-[#718087]">Change branch codes in the Branches section so existing records keep their identity.</span>
+                <span className="mt-1 block text-xs font-normal text-pos-copy">Change branch codes in the Branches section so existing records keep their identity.</span>
               </label>
               <Field
                 label="Phone"
@@ -1243,16 +1232,16 @@ export default function LaundrySettings() {
                 value={form.email}
                 onChange={(email) => setForm({ ...form, email })}
               />
-              <label className="text-sm font-semibold text-[#31484d]">
+              <label className="text-sm font-semibold text-pos-ink">
                 Description
                 <textarea
                   aria-label="Store description"
                   maxLength={500}
                   value={form.description}
                   onChange={(event) => setForm({ ...form, description: event.target.value })}
-                  className="mt-1.5 min-h-20 w-full rounded-xl border border-[#17363e]/15 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                  className="mt-1.5 min-h-20 w-full rounded-xl border border-pos-line px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
                 />
-                <span className="mt-1 block text-right text-[10px] font-normal text-[#718087]">{form.description.length}/500</span>
+                <span className="mt-1 block text-right text-xs font-normal text-pos-copy">{form.description.length}/500</span>
               </label>
               <Field
                 label="Google Review Link"
@@ -1261,8 +1250,8 @@ export default function LaundrySettings() {
                 placeholder="https://…"
                 onChange={(googleReviewUrl) => setForm({ ...form, googleReviewUrl })}
               />
-              <div className="rounded-xl border border-[#17363e]/12 bg-[#f8f7fc] px-3 py-3">
-                <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-[#31484d]">
+              <div className="rounded-xl border border-pos-line bg-pos-wash px-3 py-3">
+                <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-pos-ink">
                   <input
                     type="checkbox"
                     aria-label="Allow tax"
@@ -1273,11 +1262,11 @@ export default function LaundrySettings() {
                         taxMode: event.target.checked ? "gst" : "none",
                       })
                     }
-                    className="h-4 w-4 accent-[#664cf0]"
+                    className="h-4 w-4 accent-pos-brand"
                   />
                   Charge GST on orders
                 </label>
-                <p className="ml-7 mt-1 text-xs font-normal text-[#718087]">
+                <p className="ml-7 mt-1 text-xs font-normal text-pos-copy">
                   When on, new orders apply GST (18%) automatically and the GSTIN is shown on invoices. Turn it off if the store does not charge GST. Only the owner should change this.
                 </p>
               </div>
@@ -1291,19 +1280,19 @@ export default function LaundrySettings() {
                       setForm({ ...form, gstin: gstin.toUpperCase() })
                     }
                   />
-                  <label className="flex cursor-pointer items-center gap-3 self-start rounded-xl border border-[#17363e]/12 bg-[#f8f7fc] px-3 py-3 text-sm font-semibold text-[#31484d]">
+                  <label className="flex cursor-pointer items-center gap-3 self-start rounded-xl border border-pos-line bg-pos-wash px-3 py-3 text-sm font-semibold text-pos-ink">
                     <input
                       type="checkbox"
                       aria-label="Tax Same As Company"
                       checked={form.taxSameAsCompany}
                       onChange={(event) => setForm({ ...form, taxSameAsCompany: event.target.checked })}
-                      className="h-4 w-4 accent-[#664cf0]"
+                      className="h-4 w-4 accent-pos-brand"
                     />
                     Tax Same As Company
                   </label>
                 </>
               ) : null}
-              <label className="text-sm font-semibold text-[#31484d]">
+              <label className="text-sm font-semibold text-pos-ink">
                 Currency
                 <input
                   value={form.currency}
@@ -1314,17 +1303,17 @@ export default function LaundrySettings() {
                       currency: event.target.value.toUpperCase(),
                     })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 px-3 text-sm uppercase outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 />
               </label>
-              <label className="text-sm font-semibold text-[#31484d]">
+              <label className="text-sm font-semibold text-pos-ink">
                 Timezone
                 <select
                   value={form.timezone}
                   onChange={(event) =>
                     setForm({ ...form, timezone: event.target.value })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (India)</option>
                   <option value="Asia/Dhaka">Asia/Dhaka</option>
@@ -1332,14 +1321,14 @@ export default function LaundrySettings() {
                   <option value="UTC">UTC</option>
                 </select>
               </label>
-              <label className="text-sm font-semibold text-[#31484d]">
+              <label className="text-sm font-semibold text-pos-ink">
                 Printer profile
                 <select
                   value={form.printerProfile}
                   onChange={(event) =>
                     setForm({ ...form, printerProfile: event.target.value })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 >
                   <option value="">Not configured</option>
                   <option value="system-default">
@@ -1355,7 +1344,7 @@ export default function LaundrySettings() {
                     ))}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-[#31484d]">
+              <label className="text-sm font-semibold text-pos-ink">
                 After booking
                 <select
                   value={form.afterBooking}
@@ -1366,7 +1355,7 @@ export default function LaundrySettings() {
                         .value as Settings["afterBooking"],
                     })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 >
                   <option value="ask">Ask via the booking receipt</option>
                   <option value="open-print-centre">
@@ -1377,14 +1366,14 @@ export default function LaundrySettings() {
                   </option>
                   <option value="none">Do not open a print action</option>
                 </select>
-                <span className="mt-1 block text-[10px] font-normal leading-4 text-[#718087]">
+                <span className="mt-1 block text-xs font-normal leading-4 text-pos-copy">
                   Automatic native printing still reports command acceptance;
                   the operator must verify the physical output.
                 </span>
               </label>
-              <div className="md:col-span-2 rounded-xl border border-dashed border-[#17363e]/20 bg-[#f8f9f6] p-4">
+              <div className="md:col-span-2 rounded-xl border border-dashed border-pos-line bg-pos-paper p-4">
                 <div className="flex items-center gap-4">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#17363e]/10 bg-white text-[#39786f]">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-pos-line bg-pos-paper text-pos-link">
                     {form.logoDataUrl ? (
                       <img
                         src={form.logoDataUrl}
@@ -1395,23 +1384,23 @@ export default function LaundrySettings() {
                       <Building2 className="h-6 w-6" />
                     )}
                   </span>
-                  <label className="min-w-0 cursor-pointer text-sm font-semibold text-[#31484d]">
+                  <label className="min-w-0 cursor-pointer text-sm font-semibold text-pos-ink">
                     <span className="block">Business logo</span>
-                    <span className="mt-0.5 block text-xs font-normal text-[#718087]">
+                    <span className="mt-0.5 block text-xs font-normal text-pos-copy">
                       PNG, JPEG, WebP or SVG · stored locally with this branch.
                     </span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp,image/svg+xml"
                       onChange={(event) => selectLogo(event.target.files?.[0])}
-                      className="mt-2 block max-w-full text-xs font-normal text-[#617178]"
+                      className="mt-2 block max-w-full text-xs font-normal text-pos-copy"
                     />
                   </label>
                   {form.logoDataUrl ? (
                     <button
                       type="button"
                       onClick={() => setForm({ ...form, logoDataUrl: "" })}
-                      className="ml-auto text-xs font-semibold text-[#39786f]"
+                      className="ml-auto text-xs font-semibold text-pos-link"
                     >
                       Remove
                     </button>
@@ -1455,24 +1444,24 @@ export default function LaundrySettings() {
                 maxLength={120}
                 onChange={(value) => updateAddressPart("landmark", value)}
               />
-              <label className="md:col-span-2 text-sm font-semibold text-[#31484d]">
+              <label className="md:col-span-2 text-sm font-semibold text-pos-ink">
                 Terms &amp; Conditions
                 <textarea
                   aria-label="Terms and Conditions"
                   maxLength={4000}
                   value={form.termsAndConditions}
                   onChange={(event) => setForm({ ...form, termsAndConditions: event.target.value })}
-                  className="mt-1.5 min-h-28 w-full rounded-xl border border-[#17363e]/15 px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                  className="mt-1.5 min-h-28 w-full rounded-xl border border-pos-line px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
                 />
-                <span className="mt-1 block text-right text-[10px] font-normal text-[#718087]">{form.termsAndConditions.length}/4,000 · Printed on customer receipts.</span>
+                <span className="mt-1 block text-right text-xs font-normal text-pos-copy">{form.termsAndConditions.length}/4,000 · Printed on customer receipts.</span>
               </label>
             </div> : <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-upi-qr" className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
               <div className="space-y-5">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#241a45]">UPI / Invoice QR</h3>
-                  <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718087]">Enter this branch’s UPI ID, generate a preview, then choose Update to use it on printed invoices.</p>
+                  <h3 className="text-sm font-bold text-pos-ink">UPI / Invoice QR</h3>
+                  <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">Enter this branch’s UPI ID, generate a preview, then choose Update to use it on printed invoices.</p>
                 </div>
-                <label className="block text-sm font-semibold text-[#31484d]">
+                <label className="block text-sm font-semibold text-pos-ink">
                   UPI ID
                   <input
                     aria-label="UPI ID"
@@ -1480,56 +1469,56 @@ export default function LaundrySettings() {
                     value={form.upiId}
                     onChange={(event) => { setForm({ ...form, upiId: event.target.value }); setQrError(""); }}
                     placeholder="store@bank"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-[#664cf0]"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
                   />
-                  <span className="mt-1 block text-xs font-normal text-[#718087]">Use the UPI ID customers should pay. The QR is generated on this device.</span>
+                  <span className="mt-1 block text-xs font-normal text-pos-copy">Use the UPI ID customers should pay. The QR is generated on this device.</span>
                 </label>
                 {draftUpiId && !validDraftUpi ? <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">Enter a valid UPI ID with a name and payment handle separated by @.</p> : null}
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#263f44]/10 bg-[#f8f7fc] p-4 text-sm font-semibold text-[#31484d]">
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-pos-line bg-pos-wash p-4 text-sm font-semibold text-pos-ink">
                   <input
                     type="checkbox"
                     aria-label="Show UPI QR on printed documents"
                     checked={form.qrOnPrint}
                     onChange={(event) => setForm({ ...form, qrOnPrint: event.target.checked })}
-                    className="h-4 w-4 accent-[#664cf0]"
+                    className="h-4 w-4 accent-pos-brand"
                   />
                   <span>
                     <span className="block">Show UPI QR on printed documents</span>
-                    <span className="mt-0.5 block text-xs font-normal text-[#718087]">The invoice QR uses the UPI ID entered above.</span>
+                    <span className="mt-0.5 block text-xs font-normal text-pos-copy">The invoice QR uses the UPI ID entered above.</span>
                   </span>
                 </label>
                 {qrError ? <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{qrError}</p> : null}
                 {saveQrSettings.error ? <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{saveQrSettings.error instanceof Error ? saveQrSettings.error.message : "Could not update UPI / invoice QR settings."}</p> : null}
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={() => void generateQrPreview()} disabled={!validDraftUpi} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#ded9f7] bg-white px-4 py-2 text-sm font-bold text-[#5740cb] hover:bg-[#f8f7ff] disabled:cursor-not-allowed disabled:opacity-50"><QrCode className="h-4 w-4" />Generate QR</button>
-                  <button type="button" onClick={() => saveQrSettings.mutate()} disabled={!qrCanUpdate || saveQrSettings.isPending} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#664cf0] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" />{saveQrSettings.isPending ? "Updating…" : "Update"}</button>
-                  <span className="text-xs text-[#718087]">Make a valid change to enable Update.</span>
+                  <button type="button" onClick={() => void generateQrPreview()} disabled={!validDraftUpi} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-pos-line bg-pos-paper px-4 py-2 text-sm font-bold text-pos-link hover:bg-pos-wash disabled:cursor-not-allowed disabled:opacity-50"><QrCode className="h-4 w-4" />Generate QR</button>
+                  <button type="button" onClick={() => saveQrSettings.mutate()} disabled={!qrCanUpdate || saveQrSettings.isPending} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-pos-brand px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" />{saveQrSettings.isPending ? "Updating…" : "Update"}</button>
+                  <span className="text-xs text-pos-copy">Make a valid change to enable Update.</span>
                 </div>
               </div>
-              <aside className="rounded-2xl border border-[#263f44]/10 bg-[#fbfafc] p-4 text-center">
-                <p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#664cf0]">Invoice QR preview</p>
-                {qrPreviewMatchesDraft ? <><img src={qrPreview} alt={`UPI QR for ${form.businessName || "Epic Laundry"}`} className="mx-auto mt-3 h-40 w-40 rounded-xl border border-[#17363e]/10 bg-white p-2" /><p className="mt-2 text-xs leading-5 text-[#617178]">{form.qrOnPrint ? "Ready to use on printed invoices after Update." : "Preview only. Turn on the print switch to include it on documents."}</p></> : <div className="mt-4 grid min-h-52 place-items-center rounded-xl border border-dashed border-[#dcd7e8] bg-white px-4 text-xs leading-5 text-[#718087]">{qrPreview ? "UPI or store details changed. Generate a fresh preview." : "Enter a valid UPI ID, then select Generate QR."}</div>}
+              <aside className="rounded-xl border border-pos-line bg-pos-wash p-4 text-center">
+                <p className="text-xs font-bold text-pos-link">Invoice QR preview</p>
+                {qrPreviewMatchesDraft ? <><img src={qrPreview} alt={`UPI QR for ${form.businessName || "Epic Laundry"}`} className="mx-auto mt-3 h-40 w-40 rounded-xl border border-pos-line bg-pos-paper p-2" /><p className="mt-2 text-xs leading-5 text-pos-copy">{form.qrOnPrint ? "Ready to use on printed invoices after Update." : "Preview only. Turn on the print switch to include it on documents."}</p></> : <div className="mt-4 grid min-h-52 place-items-center rounded-xl border border-dashed border-pos-line bg-pos-paper px-4 text-xs leading-5 text-pos-copy">{qrPreview ? "UPI or store details changed. Generate a fresh preview." : "Enter a valid UPI ID, then select Generate QR."}</div>}
               </aside>
             </div>}
             {profileTab !== "upi-qr" ? <button
               type="submit"
               disabled={save.isPending}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#123039] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {save.isPending ? "Saving…" : "Save store profile"}
             </button> : null}
           </form>
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f7f1e2] text-[#a97420]">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-warnwash text-pos-warn">
                 <UserRound className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="font-serif text-xl text-[#17353c]">
+                <h2 className="text-xl text-pos-ink font-figure font-bold">
                   {editing ? `Edit ${editing.username}` : "Add staff access"}
                 </h2>
-                <p className="text-xs text-[#718087]">
+                <p className="text-xs text-pos-copy">
                   Profiles and permissions are stored only for this branch.
                 </p>
               </div>
@@ -1552,7 +1541,7 @@ export default function LaundrySettings() {
                     updateStaff.isPending ||
                     resetPassword.isPending
                   }
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#39786f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {editing ? (
                     <Pencil className="h-4 w-4" />
@@ -1568,7 +1557,7 @@ export default function LaundrySettings() {
                       setEditing(null);
                       setDraft(blankStaff);
                     }}
-                    className="rounded-xl border border-[#17363e]/15 px-4 py-2.5 text-sm font-semibold text-[#31484d]"
+                    className="rounded-xl border border-pos-line px-4 py-2.5 text-sm font-semibold text-pos-ink"
                   >
                     Cancel
                   </button>
@@ -1578,12 +1567,12 @@ export default function LaundrySettings() {
           </section>
         </div>
         <aside className="space-y-6">
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-[#123039] p-6 text-[#eaf0e9]">
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-6 text-pos-copy">
             <div className="flex items-center gap-3">
-              <ShieldCheck className="h-5 w-5 text-[#e6bc65]" />
+              <ShieldCheck className="h-5 w-5 text-pos-warn" />
               <div>
-                <h2 className="font-serif text-xl">Store access</h2>
-                <p className="text-xs text-[#a8c4bc]">
+                <h2 className="text-xl font-figure font-bold">Store access</h2>
+                <p className="text-xs text-pos-copy">
                   Current branch identities
                 </p>
               </div>
@@ -1604,17 +1593,17 @@ export default function LaundrySettings() {
                 />
               ))}
             </div>
-            <div className="mt-5 flex items-center gap-2 text-xs text-[#a8c4bc]">
+            <div className="mt-5 flex items-center gap-2 text-xs text-pos-copy">
               <UsersRound className="h-4 w-4" />
               Epic never returns or persists staff passwords after submission.
             </div>
           </section>
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-            <div className="flex items-center gap-2 text-[#17353c]">
-              <MapPinned className="h-5 w-5 text-[#39786f]" />
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
+            <div className="flex items-center gap-2 text-pos-ink">
+              <MapPinned className="h-5 w-5 text-pos-link" />
               <div>
-                <h2 className="font-serif text-lg">Branches</h2>
-                <p className="text-xs text-[#718087]">
+                <h2 className="text-lg font-figure font-bold">Branches</h2>
+                <p className="text-xs text-pos-copy">
                   Create a separate local operating scope.
                 </p>
               </div>
@@ -1634,32 +1623,32 @@ export default function LaundrySettings() {
               />
               <button
                 disabled={createBranch.isPending}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#123039] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-pos-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
                 {createBranch.isPending ? "Creating…" : "Create branch"}
               </button>
             </form>
-            <div className="mt-4 border-t border-[#17363e]/10 pt-3 text-xs text-[#617178]">
+            <div className="mt-4 border-t border-pos-line pt-3 text-xs text-pos-copy">
               {branches.data?.map((branch) => (
                 <p key={branch.id} className="flex justify-between py-1">
                   <span>{branch.name}</span>
-                  <span className="font-mono text-[10px]">{branch.code}</span>
+                  <span className="font-mono text-xs">{branch.code}</span>
                 </p>
               ))}
             </div>
           </section>
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-[#eaf3ef] p-5">
-            <div className="flex items-center gap-2 text-[#17353c]">
-              <HardDrive className="h-5 w-5 text-[#39786f]" />
+          <section className="rounded-xl border border-pos-line bg-pos-wash p-5">
+            <div className="flex items-center gap-2 text-pos-ink">
+              <HardDrive className="h-5 w-5 text-pos-link" />
               <div>
-                <h2 className="font-serif text-lg">Data safety</h2>
-                <p className="text-xs text-[#617178]">
+                <h2 className="text-lg font-figure font-bold">Data safety</h2>
+                <p className="text-xs text-pos-copy">
                   Branch-scoped backup and restore
                 </p>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-5 text-[#617178]">
+            <p className="mt-3 text-xs leading-5 text-pos-copy">
               Save a portable JSON snapshot before device migration or restore.
               A safety snapshot is created automatically before replacement.
             </p>
@@ -1667,21 +1656,21 @@ export default function LaundrySettings() {
               <button
                 type="button"
                 onClick={() => void backup()}
-                className="rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white"
+                className="rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white"
               >
                 Backup data
               </button>
               <button
                 type="button"
                 onClick={() => void restore()}
-                className="rounded-lg border border-[#39786f]/30 bg-white px-3 py-2 text-xs font-bold text-[#39786f]"
+                className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-link"
               >
                 Restore data
               </button>
               <button
                 type="button"
                 onClick={() => void chooseBackupLocation()}
-                className="rounded-lg border border-[#39786f]/30 bg-white px-3 py-2 text-xs font-bold text-[#39786f]"
+                className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-link"
               >
                 {backupLocation?.configured
                   ? "Change snapshot folder"
@@ -1689,27 +1678,24 @@ export default function LaundrySettings() {
               </button>
             </div>
             {backupLocation ? (
-              <p className="mt-3 break-all text-[11px] leading-4 text-[#587177]">
+              <p className="mt-3 break-all text-xs leading-4 text-pos-copy">
                 Rolling encrypted snapshots:{" "}
                 <strong>{backupLocation.path}</strong>
               </p>
             ) : null}
           </section>
-          <section className="rounded-[22px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+          <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-                  Supportability
-                </p>
-                <h2 className="font-serif text-lg text-[#17353c]">
+                <h2 className="text-lg text-pos-ink font-figure font-bold">
                   Safe diagnostics
                 </h2>
               </div>
-              <span className="rounded-full bg-[#eaf3ef] px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#39786f]">
+              <span className="rounded-full bg-pos-wash px-2 py-1 text-xs font-bold tracking-wider text-pos-link">
                 {diagnostics.data?.health.status || "checking"}
               </span>
             </div>
-            <p className="mt-2 text-xs leading-5 text-[#617178]">
+            <p className="mt-2 text-xs leading-5 text-pos-copy">
               Export versions, migration checksums, aggregate record counts and
               device capability status for support. Customer data, credentials,
               amounts and paths are excluded.
@@ -1718,7 +1704,7 @@ export default function LaundrySettings() {
               type="button"
               onClick={() => void exportDiagnostics()}
               disabled={diagnostics.isLoading}
-              className="mt-4 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="mt-4 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               {diagnostics.isLoading ? "Preparing…" : "Export diagnostics"}
             </button>
@@ -1726,16 +1712,16 @@ export default function LaundrySettings() {
         </aside>
       </div> : null}
       {activeArea === "operations-setup" ? <div id="settings-panel-operations-setup" role="tabpanel" aria-labelledby="settings-tab-operations-setup" className="mt-6 space-y-6">
-      <section id="operations-setup" className="scroll-mt-24 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+      <section id="operations-setup" className="scroll-mt-24 rounded-xl border border-pos-line bg-pos-paper p-6">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-wash text-pos-link">
             <HardDrive className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-serif text-xl text-[#17353c]">
+            <h2 className="text-xl text-pos-ink font-figure font-bold">
               Production station capacity
             </h2>
-            <p className="text-xs text-[#718087]">
+            <p className="text-xs text-pos-copy">
               Owner-configured open-task targets used by the live workload view.
               These are planning thresholds, not throughput promises.
             </p>
@@ -1745,7 +1731,7 @@ export default function LaundrySettings() {
           {stationLabels.map((station) => (
             <label
               key={station}
-              className="text-sm font-semibold text-[#31484d]"
+              className="text-sm font-semibold text-pos-ink"
             >
               {station}
               <input
@@ -1769,9 +1755,9 @@ export default function LaundrySettings() {
                     },
                   })
                 }
-                className="mt-1.5 h-10 w-full rounded-xl border border-[#17363c]/15 bg-white px-3 font-normal outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 font-normal outline-none focus:ring-2 focus:ring-pos-brand"
               />
-              <span className="mt-1 block text-[10px] font-normal text-[#718087]">
+              <span className="mt-1 block text-xs font-normal text-pos-copy">
                 Open tasks before warning
               </span>
             </label>
@@ -1781,7 +1767,7 @@ export default function LaundrySettings() {
           type="button"
           disabled={save.isPending}
           onClick={() => save.mutate()}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#39786f]/30 px-4 py-2.5 text-sm font-semibold text-[#39786f] disabled:opacity-60"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-pos-line px-4 py-2.5 text-sm font-semibold text-pos-link disabled:opacity-60"
         >
           <Save className="h-4 w-4" />
           Save station targets
@@ -1791,16 +1777,13 @@ export default function LaundrySettings() {
       <RackProfileMaster />
       </div> : null}
       {activeArea === "finance-controls" ? <div id="settings-panel-finance-controls" role="tabpanel" aria-labelledby="settings-tab-finance-controls" className="mt-6 space-y-6">
-      <section id="finance-controls" className="scroll-mt-24 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+      <section id="finance-controls" className="scroll-mt-24 rounded-xl border border-pos-line bg-pos-paper p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-              Controlled migration
-            </p>
-            <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+            <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
               Financial normalization
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718087]">
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
               Preview legacy money rows before creating normalized paise
               mirrors, ledger entries, wallet rows, constrained source columns,
               and historical cash-close snapshots. Conflicts and invalid amounts
@@ -1808,7 +1791,7 @@ export default function LaundrySettings() {
             </p>
           </div>
           <span
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${normalization.data && normalization.data.invalid === 0 && normalization.data.conflicts === 0 ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#fff2ce] text-[#855815]"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-bold ${normalization.data && normalization.data.invalid === 0 && normalization.data.conflicts === 0 ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
           >
             {normalization.isLoading
               ? "Checking…"
@@ -1856,7 +1839,7 @@ export default function LaundrySettings() {
               />
             </div>
             {normalization.data.latestCertifiedRun ? (
-              <p className="mt-4 rounded-xl bg-[#eaf3ef] px-3 py-2 text-xs text-[#2e6a60]">
+              <p className="mt-4 rounded-xl bg-pos-wash px-3 py-2 text-xs text-pos-ink">
                 Last certified run {normalization.data.latestCertifiedRun.id} ·{" "}
                 {new Date(
                   normalization.data.latestCertifiedRun.createdAt,
@@ -1869,7 +1852,7 @@ export default function LaundrySettings() {
             ) : null}
             {normalization.data.issues.length ||
             normalization.data.conflictDetails.length ? (
-              <p className="mt-4 rounded-xl bg-[#fff8e8] px-3 py-2 text-xs text-[#855815]">
+              <p className="mt-4 rounded-xl bg-pos-warnwash px-3 py-2 text-xs text-pos-warn">
                 Resolve the listed source or mirror issues before applying this
                 migration.
               </p>
@@ -1894,7 +1877,7 @@ export default function LaundrySettings() {
                   )
                     applyNormalization.mutate();
                 }}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#123039] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
                 {applyNormalization.isPending
@@ -1904,7 +1887,7 @@ export default function LaundrySettings() {
             )}
           </>
         ) : (
-          <p className="mt-4 text-xs text-[#718087]">
+          <p className="mt-4 text-xs text-pos-copy">
             Normalization preview is unavailable until the owner session is
             ready.
           </p>
@@ -1948,19 +1931,19 @@ export default function LaundrySettings() {
         </div>
         <HardwareStatusPanel />
       {backupHealth ? (
-        <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-white p-4 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
+        <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-4">
+          <p className="text-xs font-bold text-pos-link">
             Recovery monitor
           </p>
           <p
-            className={`mt-1 text-sm font-semibold ${backupHealth.healthy ? "text-[#2e6a60]" : "text-[#9a6518]"}`}
+            className={`mt-1 text-sm font-semibold ${backupHealth.healthy ? "text-pos-ink" : "text-pos-warn"}`}
           >
             {backupHealth.healthy
               ? `${backupHealth.encrypted ? "Encrypted" : "Local"} rolling snapshot healthy`
               : "Recovery snapshot needs attention"}
           </p>
           {backupHealth.latest ? (
-            <p className="mt-1 text-xs text-[#718087]">
+            <p className="mt-1 text-xs text-pos-copy">
               Latest snapshot:{" "}
               {new Date(backupHealth.latest).toLocaleString("en-IN")}
               {backupHealth.ageHours !== null
@@ -1968,12 +1951,12 @@ export default function LaundrySettings() {
                 : ""}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-[#718087]">
+            <p className="mt-1 text-xs text-pos-copy">
               The first automatic snapshot is created on the next scheduled run
               or when the app closes.
             </p>
           )}
-          <p className="mt-1 text-xs text-[#718087]">{backupHealth.reason}</p>
+          <p className="mt-1 text-xs text-pos-copy">{backupHealth.reason}</p>
         </section>
       ) : null}
       </div> : null}
@@ -2016,16 +1999,13 @@ function PrinterProfileManager({
       ),
     );
   return (
-    <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Physical output profiles
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Printer profiles
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617178]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Record the intended device, connection, paper width, and code
             support per branch. A saved profile describes routing; it does not
             claim the device is connected until hardware evidence is recorded.
@@ -2034,7 +2014,7 @@ function PrinterProfileManager({
         <button
           type="button"
           onClick={add}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white"
         >
           <Plus className="h-3.5 w-3.5" />
           Add profile
@@ -2045,7 +2025,7 @@ function PrinterProfileManager({
           {profiles.map((profile) => (
             <div
               key={profile.id}
-              className="rounded-xl border border-[#263f44]/10 bg-[#f8faf7] p-3"
+              className="rounded-xl border border-pos-line bg-pos-paper p-3"
             >
               <div className="grid gap-2 sm:grid-cols-[1.2fr_120px_150px_100px_auto]">
                 <input
@@ -2054,7 +2034,7 @@ function PrinterProfileManager({
                     update(profile.id, { name: event.target.value })
                   }
                   aria-label="Printer profile name"
-                  className="h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 text-xs font-semibold"
+                  className="h-9 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs font-semibold"
                 />
                 <select
                   aria-label="Printer document type"
@@ -2064,7 +2044,7 @@ function PrinterProfileManager({
                       kind: event.target.value as PrinterProfile["kind"],
                     })
                   }
-                  className="h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 text-xs"
+                  className="h-9 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs"
                 >
                   <option value="tag">Tag</option>
                   <option value="receipt">Receipt</option>
@@ -2078,7 +2058,7 @@ function PrinterProfileManager({
                         .value as PrinterProfile["connection"],
                     })
                   }
-                  className="h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 text-xs"
+                  className="h-9 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs"
                 >
                   <option value="system-dialog">System dialog</option>
                   <option value="usb">USB</option>
@@ -2096,7 +2076,7 @@ function PrinterProfileManager({
                     })
                   }
                   aria-label="Paper width millimetres"
-                  className="h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 text-xs"
+                  className="h-9 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs"
                 />
                 <button
                   type="button"
@@ -2107,14 +2087,14 @@ function PrinterProfileManager({
                       ),
                     )
                   }
-                  className="rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700"
+                  className="rounded-lg border border-rose-200 bg-pos-paper px-2 text-xs font-bold text-rose-700"
                 >
                   Remove
                 </button>
               </div>
-              <div className="mt-2 grid gap-2 sm:grid-cols-5"><input type="number" min="15" max="300" value={profile.paperHeightMm} onChange={(event) => update(profile.id, { paperHeightMm: Number(event.target.value) || 80 })} aria-label="Paper height millimetres" placeholder="Height mm" className="h-8 rounded-lg border border-[#263f44]/15 bg-white px-2 text-[10px]" /><select aria-label="Printer orientation" value={profile.orientation} onChange={(event) => update(profile.id, { orientation: event.target.value as PrinterProfile["orientation"] })} className="h-8 rounded-lg border border-[#263f44]/15 bg-white px-2 text-[10px]"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select><input type="number" min="0" max="30" value={profile.marginMm} onChange={(event) => update(profile.id, { marginMm: Number(event.target.value) || 0 })} aria-label="Printer margins millimetres" placeholder="Margin mm" className="h-8 rounded-lg border border-[#263f44]/15 bg-white px-2 text-[10px]" /><input type="number" min="72" max="1200" value={profile.dpi} onChange={(event) => update(profile.id, { dpi: Number(event.target.value) || 203 })} aria-label="Printer DPI" placeholder="DPI" className="h-8 rounded-lg border border-[#263f44]/15 bg-white px-2 text-[10px]" /><input type="number" min="1" max="500" value={profile.copies} onChange={(event) => update(profile.id, { copies: Number(event.target.value) || 1 })} aria-label="Printer copies" placeholder="Copies" className="h-8 rounded-lg border border-[#263f44]/15 bg-white px-2 text-[10px]" /></div>
-              <label className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#617178]"><input type="checkbox" checked={profile.silentPrintEnabled} onChange={(event) => update(profile.id, { silentPrintEnabled: event.target.checked })} className="accent-[#3a7d78]" />Silent print enabled only after external verification</label>
-              <div className="mt-2 flex flex-wrap gap-4 text-[10px] font-semibold text-[#617178]">
+              <div className="mt-2 grid gap-2 sm:grid-cols-5"><input type="number" min="15" max="300" value={profile.paperHeightMm} onChange={(event) => update(profile.id, { paperHeightMm: Number(event.target.value) || 80 })} aria-label="Paper height millimetres" placeholder="Height mm" className="h-8 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs" /><select aria-label="Printer orientation" value={profile.orientation} onChange={(event) => update(profile.id, { orientation: event.target.value as PrinterProfile["orientation"] })} className="h-8 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select><input type="number" min="0" max="30" value={profile.marginMm} onChange={(event) => update(profile.id, { marginMm: Number(event.target.value) || 0 })} aria-label="Printer margins millimetres" placeholder="Margin mm" className="h-8 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs" /><input type="number" min="72" max="1200" value={profile.dpi} onChange={(event) => update(profile.id, { dpi: Number(event.target.value) || 203 })} aria-label="Printer DPI" placeholder="DPI" className="h-8 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs" /><input type="number" min="1" max="500" value={profile.copies} onChange={(event) => update(profile.id, { copies: Number(event.target.value) || 1 })} aria-label="Printer copies" placeholder="Copies" className="h-8 rounded-lg border border-pos-line bg-pos-paper px-2 text-xs" /></div>
+              <label className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-pos-copy"><input type="checkbox" checked={profile.silentPrintEnabled} onChange={(event) => update(profile.id, { silentPrintEnabled: event.target.checked })} className="accent-pos-brand" />Silent print enabled only after external verification</label>
+              <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold text-pos-copy">
                 <label className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
@@ -2122,7 +2102,7 @@ function PrinterProfileManager({
                     onChange={(event) =>
                       update(profile.id, { active: event.target.checked })
                     }
-                    className="accent-[#3a7d78]"
+                    className="accent-pos-brand"
                   />
                   Active for selection
                 </label>
@@ -2133,7 +2113,7 @@ function PrinterProfileManager({
                     onChange={(event) =>
                       update(profile.id, { supportsQr: event.target.checked })
                     }
-                    className="accent-[#3a7d78]"
+                    className="accent-pos-brand"
                   />
                   QR
                 </label>
@@ -2146,7 +2126,7 @@ function PrinterProfileManager({
                         supportsBarcode: event.target.checked,
                       })
                     }
-                    className="accent-[#3a7d78]"
+                    className="accent-pos-brand"
                   />
                   Barcode
                 </label>
@@ -2156,14 +2136,14 @@ function PrinterProfileManager({
                     update(profile.id, { device: event.target.value })
                   }
                   placeholder="Device name / address (optional)"
-                  className="h-7 min-w-56 flex-1 rounded-md border border-[#263f44]/15 bg-white px-2 text-[10px]"
+                  className="h-7 min-w-56 flex-1 rounded-md border border-pos-line bg-pos-paper px-2 text-xs"
                 />
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <p className="mt-4 rounded-xl bg-[#f5f7f3] p-3 text-xs text-[#718087]">
+        <p className="mt-4 rounded-xl bg-pos-soft p-3 text-xs text-pos-copy">
           No custom profiles saved. The system-dialog option remains available
           as an explicitly unverified fallback.
         </p>
@@ -2250,29 +2230,26 @@ function TagTemplateConfiguratorV2({
     ["showSpecialCare", "Special-care marker"],
   ];
   return (
-    <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Physical document control
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Tag template configurator
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617178]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Choose a paper or thermal profile, control the fields printed on
             every tag, and save one branch-scoped template. Changes stay local
             until you explicitly save them; printer connection is verified
             separately.
           </p>
         </div>
-        <span className="rounded-full bg-[#eaf3ef] px-3 py-1.5 text-xs font-bold text-[#2e6a60]">
+        <span className="rounded-full bg-pos-wash px-3 py-1.5 text-xs font-bold text-pos-ink">
           Owner controlled
         </span>
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div className="space-y-4">
-          <label className="block text-sm font-semibold text-[#31484d]">
+          <label className="block text-sm font-semibold text-pos-ink">
             Preset
             <select
               value={value.preset}
@@ -2291,7 +2268,7 @@ function TagTemplateConfiguratorV2({
                   printDpi: format ? format.dpi : value.printDpi,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#3a7d78]"
+              className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
             >
               {presets.map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -2331,7 +2308,7 @@ function TagTemplateConfiguratorV2({
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
-            <label className="text-xs font-semibold text-[#526368]">
+            <label className="text-xs font-semibold text-pos-copy">
               Page size
               <select
                 value={value.pageSize}
@@ -2340,13 +2317,13 @@ function TagTemplateConfiguratorV2({
                     pageSize: event.target.value as TagTemplate["pageSize"],
                   })
                 }
-                className="mt-1 block h-9 w-full rounded-lg border border-[#17363e]/15 bg-white px-2 text-xs"
+                className="mt-1 block h-9 w-full rounded-lg border border-pos-line bg-pos-paper px-2 text-xs"
               >
                 <option value="A4">A4 sheet</option>
                 <option value="thermal">Thermal roll</option>
               </select>
             </label>
-            <label className="text-xs font-semibold text-[#526368]">
+            <label className="text-xs font-semibold text-pos-copy">
               Orientation
               <select
                 value={value.orientation}
@@ -2356,7 +2333,7 @@ function TagTemplateConfiguratorV2({
                       .value as TagTemplate["orientation"],
                   })
                 }
-                className="mt-1 block h-9 w-full rounded-lg border border-[#17363e]/15 bg-white px-2 text-xs"
+                className="mt-1 block h-9 w-full rounded-lg border border-pos-line bg-pos-paper px-2 text-xs"
               >
                 <option value="portrait">Portrait</option>
                 <option value="landscape">Landscape</option>
@@ -2387,18 +2364,18 @@ function TagTemplateConfiguratorV2({
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="text-sm font-semibold text-[#31484d]">
+            <div className="text-sm font-semibold text-pos-ink">
               Code
-              <p className="mt-1.5 flex h-10 items-center rounded-xl bg-[#f5f7f3] px-3 text-sm font-medium text-[#526368]">
+              <p className="mt-1.5 flex h-10 items-center rounded-xl bg-pos-soft px-3 text-sm font-medium text-pos-copy">
                 Code 128 barcode + human-readable tag code
               </p>
             </div>
-            <label className="block text-sm font-semibold text-[#31484d]">
+            <label className="block text-sm font-semibold text-pos-ink">
               Printer resolution
               <select
                 value={value.printDpi}
                 onChange={(event) => update({ printDpi: Number(event.target.value) })}
-                className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#3a7d78]"
+                className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
               >
                 {PRINTER_DPI_OPTIONS.map((dpi) => (
                   <option key={dpi} value={dpi}>
@@ -2406,20 +2383,20 @@ function TagTemplateConfiguratorV2({
                   </option>
                 ))}
               </select>
-              <span className="mt-1 block text-[10px] font-normal leading-4 text-[#718087]">
+              <span className="mt-1 block text-xs font-normal leading-4 text-pos-copy">
                 Bars are sized to whole printer dots so the barcode stays scannable. The Print Centre can override this for the printer on each computer.
               </span>
             </label>
           </div>
           <fieldset>
-            <legend className="text-sm font-semibold text-[#31484d]">
+            <legend className="text-sm font-semibold text-pos-ink">
               Printed fields
             </legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {fields.map(([key, label]) => (
                 <label
                   key={String(key)}
-                  className="flex items-center gap-2 rounded-lg bg-[#f5f7f3] px-3 py-2 text-xs font-medium text-[#526368]"
+                  className="flex items-center gap-2 rounded-lg bg-pos-soft px-3 py-2 text-xs font-medium text-pos-copy"
                 >
                   <input
                     type="checkbox"
@@ -2427,7 +2404,7 @@ function TagTemplateConfiguratorV2({
                     onChange={(event) =>
                       update({ [key]: event.target.checked })
                     }
-                    className="accent-[#3a7d78]"
+                    className="accent-pos-brand"
                   />
                   {label}
                 </label>
@@ -2439,7 +2416,7 @@ function TagTemplateConfiguratorV2({
               type="button"
               disabled={saving}
               onClick={() => onChange(defaultTagTemplate)}
-              className="rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#617178]"
+              className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-copy"
             >
               Reset to recommended defaults
             </button>
@@ -2447,15 +2424,15 @@ function TagTemplateConfiguratorV2({
               type="button"
               disabled={saving}
               onClick={onSave}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               {saving ? "Saving…" : "Save tag template"}
             </button>
           </div>
         </div>
-        <div className="rounded-xl border border-dashed border-[#9cb5ac] bg-[#fbfcf9] p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[.14em] text-[#4d8982]">
+        <div className="rounded-xl border border-dashed border-pos-field bg-pos-paper p-4">
+          <p className="text-xs font-bold text-pos-link">
             Live preview
           </p>
           <div className="mt-3">
@@ -2466,7 +2443,7 @@ function TagTemplateConfiguratorV2({
               onToggle={() => undefined}
             />
           </div>
-          <p className="mt-3 text-[10px] leading-4 text-[#718087]">
+          <p className="mt-3 text-xs leading-4 text-pos-copy">
             {value.widthMm} × {value.heightMm} mm · {value.columns} × {value.rows} grid · Code 128 · {value.printDpi} dpi
           </p>
         </div>
@@ -2491,7 +2468,7 @@ function NumberField({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="text-xs font-semibold text-[#526368]">
+    <label className="text-xs font-semibold text-pos-copy">
       {label}
       <input
         type="number"
@@ -2505,7 +2482,7 @@ function NumberField({
             Math.max(min, Math.min(max, Number(event.target.value) || min)),
           )
         }
-        className="mt-1 block h-9 w-full rounded-lg border border-[#17363e]/15 bg-white px-2 text-xs outline-none focus:ring-2 focus:ring-[#3a7d78] disabled:bg-[#f2f4f0]"
+        className="mt-1 block h-9 w-full rounded-lg border border-pos-line bg-pos-paper px-2 text-xs outline-none focus:ring-2 focus:ring-pos-brand disabled:bg-pos-soft"
       />
     </label>
   );
@@ -2547,16 +2524,13 @@ function RecoveryRehearsal() {
     }
   }
   return (
-    <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-[#f7faf7] p-5 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
+    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Recovery rehearsal
-          </p>
-          <h2 className="mt-1 font-serif text-lg text-[#17353c]">
+          <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
             Non-destructive restore verification
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617178]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             The desktop scheduler verifies each automatic snapshot against the
             authenticated restore verifier, then restores it into a brand-new
             isolated SQLite database and compares durable record counts. Live
@@ -2567,7 +2541,7 @@ function RecoveryRehearsal() {
           type="button"
           onClick={() => void verify()}
           disabled={pending}
-          className="rounded-xl border border-[#39786f]/30 bg-white px-3 py-2 text-xs font-bold text-[#39786f] disabled:opacity-50"
+          className="rounded-xl border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-link disabled:opacity-50"
         >
           {pending ? "Verifying…" : "Verify latest snapshot"}
         </button>
@@ -2576,51 +2550,51 @@ function RecoveryRehearsal() {
         <>
           <div className="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
             <div>
-              <span className="block text-[10px] uppercase tracking-[.1em] text-[#819095]">
+              <span className="block text-xs text-pos-copy">
                 Snapshot
               </span>
               <strong
-                className="mt-1 block truncate text-[#315d57]"
+                className="mt-1 block truncate text-pos-ink"
                 title={report.snapshot}
               >
                 {report.snapshot}
               </strong>
             </div>
             <div>
-              <span className="block text-[10px] uppercase tracking-[.1em] text-[#819095]">
+              <span className="block text-xs text-pos-copy">
                 Rows
               </span>
-              <strong className="mt-1 block text-[#315d57]">
+              <strong className="mt-1 block text-pos-ink">
                 {report.rows}
               </strong>
             </div>
             <div>
-              <span className="block text-[10px] uppercase tracking-[.1em] text-[#819095]">
+              <span className="block text-xs text-pos-copy">
                 Financial
               </span>
-              <strong className="mt-1 block text-[#315d57]">
+              <strong className="mt-1 block text-pos-ink">
                 {report.financialEntries + report.financialDocuments}
               </strong>
             </div>
             <div>
-              <span className="block text-[10px] uppercase tracking-[.1em] text-[#819095]">
+              <span className="block text-xs text-pos-copy">
                 Cash closes
               </span>
-              <strong className="mt-1 block text-[#315d57]">
+              <strong className="mt-1 block text-pos-ink">
                 {report.cashShiftCloses}
               </strong>
             </div>
             <div>
-              <span className="block text-[10px] uppercase tracking-[.1em] text-[#819095]">
+              <span className="block text-xs text-pos-copy">
                 Verified
               </span>
-              <strong className="mt-1 block text-[#315d57]">
+              <strong className="mt-1 block text-pos-ink">
                 {new Date(report.verifiedAt).toLocaleString("en-IN")}
               </strong>
             </div>
           </div>
           <div
-            className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${report.freshDatabase?.ok && report.freshDatabase.isolatedDatabase ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#fff2ce] text-[#855815]"}`}
+            className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${report.freshDatabase?.ok && report.freshDatabase.isolatedDatabase ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
           >
             {report.freshDatabase?.ok && report.freshDatabase.isolatedDatabase
               ? `Fresh-database rehearsal passed · ${Object.values(report.freshDatabase.counts).reduce((sum, value) => sum + value, 0)} durable records restored in isolation`
@@ -2628,13 +2602,13 @@ function RecoveryRehearsal() {
           </div>
         </>
       ) : (
-        <p className="mt-4 text-xs text-[#855815]">
+        <p className="mt-4 text-xs text-pos-warn">
           No successful automatic recovery verification has been recorded yet.
           Create or wait for the next scheduled snapshot.
         </p>
       )}
       {message ? (
-        <p role="status" className="mt-3 text-xs font-semibold text-[#2e6a60]">
+        <p role="status" className="mt-3 text-xs font-semibold text-pos-ink">
           {message}
         </p>
       ) : null}
@@ -2650,16 +2624,13 @@ function CompatibilityAuditPanel({
   loading: boolean;
 }) {
   return (
-    <section className="mt-5 rounded-[22px] border border-[#263f44]/10 bg-white p-5 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
+    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Migration control
-          </p>
-          <h2 className="mt-1 font-serif text-lg text-[#17353c]">
+          <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
             Compatibility retirement readiness
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617178]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Read-only inventory of generic compatibility rows and their
             normalized mirrors. Payloads are never exposed; retirement remains
             blocked until every source is reconciled and a rollback snapshot is
@@ -2667,7 +2638,7 @@ function CompatibilityAuditPanel({
           </p>
         </div>
         <span
-          className={`rounded-full px-3 py-1.5 text-xs font-bold ${audit?.summary.retirementReady ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#fff2ce] text-[#855815]"}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-bold ${audit?.summary.retirementReady ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
         >
           {loading
             ? "Checking…"
@@ -2698,7 +2669,7 @@ function CompatibilityAuditPanel({
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[620px] text-left text-xs">
-              <thead className="text-[10px] uppercase tracking-[.12em] text-[#819095]">
+              <thead className="text-xs text-pos-copy">
                 <tr>
                   <th className="px-2 py-2">Entity</th>
                   <th className="px-2 py-2">Target</th>
@@ -2709,11 +2680,11 @@ function CompatibilityAuditPanel({
               </thead>
               <tbody>
                 {audit.items.map((item) => (
-                  <tr key={item.entity} className="border-t border-[#263f44]/8">
-                    <td className="px-2 py-2 font-semibold text-[#315d57]">
+                  <tr key={item.entity} className="border-t border-pos-line">
+                    <td className="px-2 py-2 font-semibold text-pos-ink">
                       {item.entity}
                     </td>
-                    <td className="px-2 py-2 text-[#617178]">{item.target}</td>
+                    <td className="px-2 py-2 text-pos-copy">{item.target}</td>
                     <td className="px-2 py-2 text-right tabular-nums">
                       {item.compatibilityRows}
                     </td>
@@ -2722,7 +2693,7 @@ function CompatibilityAuditPanel({
                     </td>
                     <td className="px-2 py-2">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${item.status === "dual_read" ? "bg-[#fff2ce] text-[#855815]" : "bg-rose-50 text-rose-700"}`}
+                        className={`rounded-full px-2 py-0.5 text-xs font-bold ${item.status === "dual_read" ? "bg-pos-warnwash text-pos-warn" : "bg-rose-50 text-rose-700"}`}
                       >
                         {item.status}
                       </span>
@@ -2732,13 +2703,13 @@ function CompatibilityAuditPanel({
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-[10px] leading-4 text-[#819095]">
+          <p className="mt-3 text-xs leading-4 text-pos-copy">
             Updated {new Date(audit.generatedAt).toLocaleString("en-IN")}.{" "}
             {audit.policy}
           </p>
         </>
       ) : (
-        <p className="mt-4 text-xs text-[#855815]">
+        <p className="mt-4 text-xs text-pos-warn">
           Compatibility audit is unavailable until the owner session is ready.
         </p>
       )}
@@ -2810,22 +2781,19 @@ function EntityNormalizationPanel() {
     },
   ];
   return (
-    <section className="mt-5 rounded-[22px] border border-[#d7c38e]/50 bg-[#fffaf0] p-6 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
+    <section className="mt-5 rounded-xl border border-pos-field bg-pos-paper p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#9b6d1d]">
-            Controlled entity migration
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Customer & order projections
           </h2>
-          <p className="mt-1 max-w-3xl text-xs leading-5 text-[#75633b]">
+          <p className="mt-1 max-w-3xl text-xs leading-5 text-pos-copy">
             Review payload-free source counts and validation first. Each click
             applies one bounded, resumable batch; the generic compatibility rows
             remain untouched for rollback and reconciliation.
           </p>
         </div>
-        <span className="rounded-full bg-[#fff2ce] px-3 py-1.5 text-xs font-bold text-[#855815]">
+        <span className="rounded-full bg-pos-warnwash px-3 py-1.5 text-xs font-bold text-pos-warn">
           Owner only
         </span>
       </div>
@@ -2837,17 +2805,17 @@ function EntityNormalizationPanel() {
           return (
             <div
               key={key}
-              className="rounded-xl border border-[#d7c38e]/60 bg-white p-4"
+              className="rounded-xl border border-pos-field bg-pos-paper p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#315d57]">{label}</h3>
-                  <p className="mt-1 text-xs leading-5 text-[#718087]">
+                  <h3 className="text-sm font-bold text-pos-ink">{label}</h3>
+                  <p className="mt-1 text-xs leading-5 text-pos-copy">
                     {description}
                   </p>
                 </div>
                 <span
-                  className={`rounded-full px-2 py-1 text-[10px] font-bold ${preview?.invalid === 0 && preview?.readyToApply ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#fff2ce] text-[#855815]"}`}
+                  className={`rounded-full px-2 py-1 text-xs font-bold ${preview?.invalid === 0 && preview?.readyToApply ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
                 >
                   {query.isLoading
                     ? "Checking…"
@@ -2870,19 +2838,19 @@ function EntityNormalizationPanel() {
                     <Stat label="Invalid" value={String(preview.invalid)} />
                   </div>
                   {run ? (
-                    <p className="mt-3 rounded-lg bg-[#f8f9f6] px-3 py-2 text-[11px] text-[#617178]">
+                    <p className="mt-3 rounded-lg bg-pos-paper px-3 py-2 text-xs text-pos-copy">
                       Run {run.id.slice(0, 28)}… · {run.status} · cursor{" "}
                       {run.cursor}/{run.total} · {run.applied} written · updated{" "}
                       {new Date(run.updatedAt).toLocaleString("en-IN")}
                     </p>
                   ) : (
-                    <p className="mt-3 text-[11px] text-[#617178]">
+                    <p className="mt-3 text-xs text-pos-copy">
                       No migration run recorded yet. The first batch is safe to
                       retry with the same source fingerprint.
                     </p>
                   )}
                   {preview.issues.length ? (
-                    <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700">
+                    <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
                       Blocked by {preview.issues.length} validation issue
                       {preview.issues.length === 1 ? "" : "s"}; resolve source
                       data before applying.
@@ -2894,7 +2862,7 @@ function EntityNormalizationPanel() {
                       apply.isPending || blocked || run?.status === "completed"
                     }
                     onClick={() => apply.mutate(key)}
-                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#9b6d1d] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     {apply.isPending
@@ -2905,7 +2873,7 @@ function EntityNormalizationPanel() {
                   </button>
                 </>
               ) : (
-                <p className="mt-4 text-xs text-[#855815]">
+                <p className="mt-4 text-xs text-pos-warn">
                   Preview is unavailable until the owner session is ready.
                 </p>
               )}
@@ -2916,7 +2884,7 @@ function EntityNormalizationPanel() {
       {message ? (
         <p
           role="status"
-          className="mt-4 rounded-xl bg-[#eaf3ef] px-3 py-2 text-xs font-semibold text-[#2e6a60]"
+          className="mt-4 rounded-xl bg-pos-wash px-3 py-2 text-xs font-semibold text-pos-ink"
         >
           {message}
         </p>
@@ -2967,19 +2935,16 @@ function ServiceZoneMaster() {
     create.mutate();
   }
   return (
-    <section className="mt-6 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-6">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link">
           <MapPinned className="h-5 w-5" />
         </span>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Dispatch master data
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Service zones
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718087]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Maintain approved pickup and delivery areas for this branch.
             Inactive zones stop appearing in new route suggestions.
           </p>
@@ -3013,36 +2978,36 @@ function ServiceZoneMaster() {
         />
         <button
           disabled={create.isPending || !draft.name.trim()}
-          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#39786f] px-3 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-pos-brand px-3 text-sm font-semibold text-white disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           {create.isPending ? "Adding…" : "Add zone"}
         </button>
       </form>
       {message ? (
-        <p role="status" className="mt-3 text-xs font-semibold text-[#2e6a60]">
+        <p role="status" className="mt-3 text-xs font-semibold text-pos-ink">
           {message}
         </p>
       ) : null}
       <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
         {zones.isLoading ? (
-          <p className="text-xs text-[#718087]">Loading zone master…</p>
+          <p className="text-xs text-pos-copy">Loading zone master…</p>
         ) : zones.data?.length ? (
           zones.data.map((zone) => (
             <div
               key={zone.id}
-              className="flex items-start justify-between gap-3 rounded-xl border border-[#263f44]/8 bg-[#fafbf8] p-3"
+              className="flex items-start justify-between gap-3 rounded-xl border border-pos-line bg-pos-paper p-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#315d57]">
+                <p className="truncate text-sm font-bold text-pos-ink">
                   {zone.name}{" "}
                   {zone.code ? (
-                    <span className="font-mono text-[10px] text-[#819095]">
+                    <span className="font-mono text-xs text-pos-copy">
                       · {zone.code}
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-1 text-[10px] text-[#718087]">
+                <p className="mt-1 text-xs text-pos-copy">
                   {zone.pickupWindow || "Pickup window not set"} ·{" "}
                   {zone.deliveryWindow || "Delivery window not set"}
                 </p>
@@ -3053,14 +3018,14 @@ function ServiceZoneMaster() {
                 onClick={() =>
                   toggle.mutate({ id: zone.id, active: !zone.active })
                 }
-                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[10px] font-bold ${zone.active ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#f3f5f1] text-[#718087]"}`}
+                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-bold ${zone.active ? "bg-pos-wash text-pos-ink" : "bg-pos-soft text-pos-copy"}`}
               >
                 {zone.active ? "Active" : "Inactive"}
               </button>
             </div>
           ))
         ) : (
-          <p className="text-xs text-[#718087]">
+          <p className="text-xs text-pos-copy">
             No approved zones yet. Legacy free-text zones remain readable.
           </p>
         )}
@@ -3108,19 +3073,16 @@ function RackProfileMaster() {
     create.mutate();
   }
   return (
-    <section className="mt-6 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-6">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf3ef] text-[#39786f]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link">
           <Warehouse className="h-5 w-5" />
         </span>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Physical inventory master data
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Rack & bin profiles
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718087]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Configure real rack or bin capacities so occupancy can show
             available space and over-capacity warnings. Unconfigured locations
             remain visible without invented capacity.
@@ -3144,7 +3106,7 @@ function RackProfileMaster() {
           placeholder="A01"
           onChange={(code) => setDraft({ ...draft, code })}
         />
-        <label className="text-sm font-semibold text-[#31484d]">
+        <label className="text-sm font-semibold text-pos-ink">
           Capacity
           <input
             required
@@ -3155,44 +3117,44 @@ function RackProfileMaster() {
             onChange={(event) =>
               setDraft({ ...draft, capacity: event.target.value })
             }
-            className="mt-1.5 h-10 w-full rounded-xl border border-[#17363e]/15 px-3 font-normal outline-none focus:ring-2 focus:ring-[#3a7d78]"
+            className="mt-1.5 h-10 w-full rounded-xl border border-pos-line px-3 font-normal outline-none focus:ring-2 focus:ring-pos-brand"
           />
-          <span className="mt-1 block text-[10px] font-normal text-[#718087]">
+          <span className="mt-1 block text-xs font-normal text-pos-copy">
             Physical garment slots
           </span>
         </label>
         <button
           disabled={create.isPending || !draft.name.trim()}
-          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#39786f] px-3 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-pos-brand px-3 text-sm font-semibold text-white disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           {create.isPending ? "Adding…" : "Add rack"}
         </button>
       </form>
       {message ? (
-        <p role="status" className="mt-3 text-xs font-semibold text-[#2e6a60]">
+        <p role="status" className="mt-3 text-xs font-semibold text-pos-ink">
           {message}
         </p>
       ) : null}
       <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
         {profiles.isLoading ? (
-          <p className="text-xs text-[#718087]">Loading rack profiles…</p>
+          <p className="text-xs text-pos-copy">Loading rack profiles…</p>
         ) : profiles.data?.length ? (
           profiles.data.map((profile) => (
             <div
               key={profile.id}
-              className="flex items-start justify-between gap-3 rounded-xl border border-[#263f44]/8 bg-[#fafbf8] p-3"
+              className="flex items-start justify-between gap-3 rounded-xl border border-pos-line bg-pos-paper p-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#315d57]">
+                <p className="truncate text-sm font-bold text-pos-ink">
                   {profile.name}{" "}
                   {profile.code ? (
-                    <span className="font-mono text-[10px] text-[#819095]">
+                    <span className="font-mono text-xs text-pos-copy">
                       · {profile.code}
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-1 text-[10px] text-[#718087]">
+                <p className="mt-1 text-xs text-pos-copy">
                   {profile.capacity} physical slot
                   {profile.capacity === 1 ? "" : "s"}
                 </p>
@@ -3203,14 +3165,14 @@ function RackProfileMaster() {
                 onClick={() =>
                   toggle.mutate({ id: profile.id, active: !profile.active })
                 }
-                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[10px] font-bold ${profile.active ? "bg-[#eaf3ef] text-[#2e6a60]" : "bg-[#f3f5f1] text-[#718087]"}`}
+                className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-bold ${profile.active ? "bg-pos-wash text-pos-ink" : "bg-pos-soft text-pos-copy"}`}
               >
                 {profile.active ? "Active" : "Inactive"}
               </button>
             </div>
           ))
         ) : (
-          <p className="text-xs text-[#718087]">
+          <p className="text-xs text-pos-copy">
             No physical rack profiles yet. Occupancy remains count-only until
             one is configured.
           </p>
@@ -3269,16 +3231,13 @@ function GarmentBackfillPanel() {
     }
   }
   return (
-    <section className="mt-6 rounded-[22px] border border-[#d7c38e]/50 bg-[#fffaf0] p-6 shadow-[0_8px_28px_rgba(37,48,43,.03)]">
+    <section className="mt-6 rounded-xl border border-pos-field bg-pos-paper p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#9b6d1d]">
-            Traceability migration
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Historic garment-unit backfill
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#75633b]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Preview first, then create durable tags only for validated
             Piece/Pair lines. Kilogram and square-foot services remain measured
             quantities and are never converted into invented garments.
@@ -3292,13 +3251,13 @@ function GarmentBackfillPanel() {
             apply.isPending ||
             Boolean(preview.data?.issueCount)
           }
-          className="rounded-xl bg-[#9b6d1d] px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {apply.isPending ? "Migrating…" : "Apply reviewed backfill"}
         </button>
       </div>
       {preview.isLoading ? (
-        <p className="mt-4 text-xs text-[#75633b]">Checking legacy orders…</p>
+        <p className="mt-4 text-xs text-pos-copy">Checking legacy orders…</p>
       ) : preview.isError ? (
         <p className="mt-4 text-xs text-rose-700">
           Backfill preview is unavailable for this workspace.
@@ -3327,7 +3286,7 @@ function GarmentBackfillPanel() {
         </p>
       ) : null}
       {message ? (
-        <p role="status" className="mt-3 text-xs font-semibold text-[#6f551d]">
+        <p role="status" className="mt-3 text-xs font-semibold text-pos-warn">
           {message}
         </p>
       ) : null}
@@ -3341,51 +3300,48 @@ function HardwareStatusPanel() {
     queryFn: () => apiGet<HardwareStatus[]>("/ops/hardware-status"),
   });
   return (
-    <section className="mt-6 rounded-[22px] border border-[#263f44]/10 bg-white p-6 shadow-[0_8px_28px_rgba(37,48,43,.04)]">
+    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#4d8982]">
-            Hardware readiness
-          </p>
-          <h2 className="mt-1 font-serif text-xl text-[#17353c]">
+          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
             Device health evidence
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718087]">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
             Adapter availability is kept separate from recorded receipt
             evidence. Unconfigured devices are never presented as connected.
           </p>
         </div>
-        <span className="rounded-full bg-[#f3f5f1] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[.1em] text-[#617178]">
+        <span className="rounded-full bg-pos-soft px-2.5 py-1.5 text-xs font-bold text-pos-copy">
           Truthful boundary
         </span>
       </div>
       <div className="mt-5 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
         {hardware.isLoading ? (
-          <p className="text-xs text-[#718087]">Checking device boundaries…</p>
+          <p className="text-xs text-pos-copy">Checking device boundaries…</p>
         ) : (
           hardware.data?.map((item) => (
             <div
               key={item.kind}
-              className="rounded-xl border border-[#263f44]/8 bg-[#fafbf8] p-3"
+              className="rounded-xl border border-pos-line bg-pos-paper p-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold capitalize text-[#315d57]">
+                <p className="text-sm font-bold capitalize text-pos-ink">
                   {item.kind.replace("-", " ")}
                 </p>
                 <span
-                  className={`rounded-full px-2 py-1 text-[10px] font-bold ${item.health === "evidence_seen" ? "bg-[#eaf3ef] text-[#2e6a60]" : item.health === "degraded" ? "bg-rose-50 text-rose-700" : item.health === "not_configured" ? "bg-[#f3f5f1] text-[#718087]" : "bg-[#fff2ce] text-[#855815]"}`}
+                  className={`rounded-full px-2 py-1 text-xs font-bold ${item.health === "evidence_seen" ? "bg-pos-wash text-pos-ink" : item.health === "degraded" ? "bg-rose-50 text-rose-700" : item.health === "not_configured" ? "bg-pos-soft text-pos-copy" : "bg-pos-warnwash text-pos-warn"}`}
                 >
                   {item.health.replace("_", " ")}
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-[#718087]">
+              <p className="mt-1 text-xs text-pos-copy">
                 {item.adapter} · {item.receiptCount} receipt
                 {item.receiptCount === 1 ? "" : "s"}
                 {item.lastReceiptAt
                   ? ` · last ${new Date(item.lastReceiptAt).toLocaleString("en-IN")}`
                   : ""}
               </p>
-              <p className="mt-1 text-[10px] text-[#819095]">{item.evidence}</p>
+              <p className="mt-1 text-xs text-pos-copy">{item.evidence}</p>
             </div>
           ))
         )}
@@ -3396,11 +3352,11 @@ function HardwareStatusPanel() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#fafbf8] p-3">
-      <p className="text-[10px] font-bold uppercase tracking-[.1em] text-[#718087]">
+    <div className="rounded-xl bg-pos-paper p-3">
+      <p className="text-xs font-bold text-pos-copy">
         {label}
       </p>
-      <p className="mt-1 font-serif text-xl text-[#17353c]">{value}</p>
+      <p className="mt-1 text-xl text-pos-ink font-figure font-bold">{value}</p>
     </div>
   );
 }
@@ -3458,32 +3414,32 @@ function StaffFields({
           value={draft.password}
           onChange={(password) => setDraft({ ...draft, password })}
         />
-        <label className="md:col-span-2 text-sm font-semibold text-[#31484d]">
+        <label className="md:col-span-2 text-sm font-semibold text-pos-ink">
           Description / designation
           <textarea
             value={draft.description}
             onChange={(event) =>
               setDraft({ ...draft, description: event.target.value })
             }
-            className="mt-1.5 min-h-20 w-full rounded-xl border border-[#17363e]/15 px-3 py-2.5 font-normal outline-none ring-[#3a7d78] focus:ring-2"
+            className="mt-1.5 min-h-20 w-full rounded-xl border border-pos-line px-3 py-2.5 font-normal outline-none ring-pos-brand focus:ring-2"
           />
         </label>
       </div>
       <fieldset className="mt-5">
-        <legend className="text-sm font-semibold text-[#31484d]">
+        <legend className="text-sm font-semibold text-pos-ink">
           Operational roles
         </legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {(Object.keys(roleLabels) as Role[]).map((role) => (
             <label
               key={role}
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#17363e]/10 px-3 py-2.5 text-sm"
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-pos-line px-3 py-2.5 text-sm"
             >
               <input
                 checked={draft.roles.includes(role)}
                 onChange={() => onToggleRole(role)}
                 type="checkbox"
-                className="accent-[#39786f]"
+                className="accent-pos-brand"
               />
               <span>{roleLabels[role]}</span>
             </label>
@@ -3491,7 +3447,7 @@ function StaffFields({
         </div>
       </fieldset>
       {edit ? (
-        <p className="mt-3 flex items-center gap-2 text-xs text-[#718087]">
+        <p className="mt-3 flex items-center gap-2 text-xs text-pos-copy">
           <KeyRound className="h-3.5 w-3.5" />
           Setting a new password signs this staff member out of every active
           session.
@@ -3519,16 +3475,16 @@ function StaffCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{name}</p>
-          <p className="mt-0.5 text-xs text-[#a8c4bc]">
+          <p className="mt-0.5 text-xs text-pos-copy">
             @{user.username}
             {user.description ? ` · ${user.description}` : ""}
           </p>
         </div>
-        <span className="text-[10px] uppercase tracking-wider text-[#e6bc65]">
+        <span className="text-xs tracking-wider text-pos-warn">
           {user.enabled ? "Active" : "Disabled"}
         </span>
       </div>
-      <p className="mt-2 text-xs text-[#a8c4bc]">
+      <p className="mt-2 text-xs text-pos-copy">
         {user.roles.map((role) => roleLabels[role]).join(" · ")}
       </p>
       <div className="mt-3 flex gap-2">
@@ -3576,7 +3532,7 @@ function Field({
   maxLength?: number;
 }) {
   return (
-    <label className="text-sm font-semibold text-[#31484d]">
+    <label className="text-sm font-semibold text-pos-ink">
       {label}
       <input
         type={type}
@@ -3588,7 +3544,7 @@ function Field({
         autoComplete={autoComplete}
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1.5 w-full rounded-xl border border-[#17363e]/15 px-3 py-2.5 font-normal outline-none ring-[#3a7d78] disabled:bg-[#f5f7f3] focus:ring-2"
+        className="mt-1.5 w-full rounded-xl border border-pos-line px-3 py-2.5 font-normal outline-none ring-pos-brand disabled:bg-pos-soft focus:ring-2"
       />
     </label>
   );

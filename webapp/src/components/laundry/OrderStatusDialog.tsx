@@ -56,18 +56,18 @@ export function OrderStatusDialog({
             Mark {order?.orderNumber} as {next}?
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
-            <div className="space-y-2 text-sm text-[#526368]">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#17353c]">
-                <span className="rounded-full bg-[#eef1ee] px-2.5 py-1">{order?.state}</span>
-                <ChevronRight className="h-3.5 w-3.5 text-[#718087]" />
-                <span className="rounded-full bg-[#123039] px-2.5 py-1 text-white">{next}</span>
-                <span className="ml-auto font-medium text-[#718087]">
+            <div className="space-y-2 text-sm text-pos-copy">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-pos-ink">
+                <span className="rounded-full bg-pos-soft px-2.5 py-1">{order?.state}</span>
+                <ChevronRight className="h-3.5 w-3.5 text-pos-copy" />
+                <span className="rounded-full bg-pos-brand px-2.5 py-1 text-white">{next}</span>
+                <span className="ml-auto font-medium text-pos-copy">
                   {order?.customer.name} · {order ? formatMoney(order.grandTotal) : ""}
                 </span>
               </div>
               <p>{next ? WHAT_HAPPENS[next] : null}</p>
               {balanceDue && !error ? (
-                <p className="rounded-lg bg-[#fff6e1] px-3 py-2 text-xs font-semibold text-[#855815]">
+                <p className="rounded-lg bg-pos-warnwash px-3 py-2 text-xs font-semibold text-pos-warn">
                   This order still has a balance due — collect payment first, or deliver it with the balance left open.
                 </p>
               ) : null}
@@ -75,7 +75,7 @@ export function OrderStatusDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error ? (
-          <div role="alert" className="flex gap-2 rounded-lg bg-[#fdeceb] px-3 py-2.5 text-xs font-semibold text-[#a04b32]">
+          <div role="alert" className="flex gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-xs font-semibold text-pos-danger">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{message}</span>
           </div>
@@ -85,12 +85,12 @@ export function OrderStatusDialog({
             type="button"
             disabled={pending}
             onClick={onClose}
-            className="rounded-lg border border-[#263f44]/15 bg-white px-3 py-2 text-xs font-bold text-[#40565a] disabled:opacity-50"
+            className="rounded-lg border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-copy disabled:opacity-50"
           >
             {error ? "Close" : "Cancel"}
           </button>
           {stale ? (
-            <button type="button" onClick={onReload} className="rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white">
+            <button type="button" onClick={onReload} className="rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white">
               Reload orders
             </button>
           ) : code === "ASSEMBLY_INCOMPLETE" && !/missing/i.test(message) ? (
@@ -98,7 +98,7 @@ export function OrderStatusDialog({
               type="button"
               disabled={pending}
               onClick={() => onConfirm({ allowIncomplete: true })}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#9a6519] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Mark ready anyway
@@ -108,7 +108,7 @@ export function OrderStatusDialog({
               type="button"
               disabled={pending}
               onClick={() => onConfirm({ allowUnpaid: true })}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#9a6519] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Deliver, balance stays due
@@ -118,7 +118,7 @@ export function OrderStatusDialog({
               type="button"
               disabled={pending}
               onClick={() => onConfirm()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               {pending ? "Updating…" : `Yes, mark ${next}`}
@@ -128,7 +128,7 @@ export function OrderStatusDialog({
               type="button"
               disabled={pending}
               onClick={() => onConfirm()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123039] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Try again

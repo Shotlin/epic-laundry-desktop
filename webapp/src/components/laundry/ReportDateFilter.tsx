@@ -54,19 +54,19 @@ export default function ReportDateFilter({ from, to, onApply, onReset, periodOpt
   }
 
   return <div className="flex flex-wrap items-end gap-2" aria-label="Report date filter">
-    <label className="text-xs font-semibold text-[#617178]">Report by
-      <select value={period} onChange={(event) => choosePeriod(event.target.value as ReportPeriod)} className="mt-1 block h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 font-normal">
+    <label className="text-xs font-semibold text-pos-copy">Report by
+      <select value={period} onChange={(event) => choosePeriod(event.target.value as ReportPeriod)} className="mt-1 block h-9 rounded-lg border border-pos-line bg-pos-paper px-2 font-normal">
         {periodLabels.filter(([value]) => periodOptions.includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
     </label>
-    <label className="text-xs font-semibold text-[#617178]">From
-      <input type="date" max={draftTo || undefined} disabled={period !== 'custom'} value={draftFrom} onChange={(event) => setDraftFrom(event.target.value)} className="mt-1 block h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 font-normal disabled:cursor-not-allowed disabled:bg-[#f0f3f1]" />
+    <label className="text-xs font-semibold text-pos-copy">From
+      <input type="date" max={draftTo || undefined} disabled={period !== 'custom'} value={draftFrom} onChange={(event) => setDraftFrom(event.target.value)} className="mt-1 block h-9 rounded-lg border border-pos-line bg-pos-paper px-2 font-normal disabled:cursor-not-allowed disabled:bg-pos-soft" />
     </label>
-    <label className="text-xs font-semibold text-[#617178]">To
-      <input type="date" min={draftFrom || undefined} disabled={period !== 'custom'} value={draftTo} onChange={(event) => setDraftTo(event.target.value)} className="mt-1 block h-9 rounded-lg border border-[#263f44]/15 bg-white px-2 font-normal disabled:cursor-not-allowed disabled:bg-[#f0f3f1]" />
+    <label className="text-xs font-semibold text-pos-copy">To
+      <input type="date" min={draftFrom || undefined} disabled={period !== 'custom'} value={draftTo} onChange={(event) => setDraftTo(event.target.value)} className="mt-1 block h-9 rounded-lg border border-pos-line bg-pos-paper px-2 font-normal disabled:cursor-not-allowed disabled:bg-pos-soft" />
     </label>
     {draftFrom && draftTo && draftFrom > draftTo ? <p role="status" className="text-xs font-semibold text-rose-700">End date must be on or after the start date.</p> : null}
-    <button type="button" disabled={Boolean(draftFrom && draftTo && draftFrom > draftTo)} onClick={() => onApply({ from: draftFrom, to: draftTo })} className="h-9 rounded-lg bg-[#123039] px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{applyLabel}</button>
-    {showReset ? <button type="button" onClick={() => { if (selectedPeriod === undefined) setLocalPeriod('custom'); onSelectedPeriodChange?.('custom'); setDraftFrom(''); setDraftTo(''); onReset() }} className="h-9 rounded-lg border border-[#263f44]/15 bg-white px-3 text-xs font-bold text-[#315d57]">Reset</button> : null}
+    <button type="button" disabled={Boolean(draftFrom && draftTo && draftFrom > draftTo)} onClick={() => onApply({ from: draftFrom, to: draftTo })} className="h-9 rounded-lg bg-pos-brand px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{applyLabel}</button>
+    {showReset ? <button type="button" onClick={() => { if (selectedPeriod === undefined) setLocalPeriod('custom'); onSelectedPeriodChange?.('custom'); setDraftFrom(''); setDraftTo(''); onReset() }} className="h-9 rounded-lg border border-pos-line bg-pos-paper px-3 text-xs font-bold text-pos-ink">Reset</button> : null}
   </div>
 }

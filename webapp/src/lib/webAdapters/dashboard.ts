@@ -8,6 +8,8 @@
 // consults it when isWebOnly is true.
 import type { LaundryDashboard } from '../laundry'
 import { route, rupees, listOf, type Real } from './core'
+import { addDays, report } from './overview'
+import { localDateKey } from '@/lib/utils'
 import { laundryOrder, queueMatches, type RealOrder as RealCounterOrder } from './orders'
 
 type Get = Real['get']
@@ -17,10 +19,12 @@ type RealOrder = { status: string; total_amount?: string | number; created_at?: 
 const CLOSED = new Set(['DELIVERED', 'CANCELLED', 'REJECTED', 'EXPIRED'])
 
 async function dashboard(get: Get): Promise<LaundryDashboard> {
-  const [pos, ordersPage, counterPage] = await Promise.all([
+  const now = new Date()
+  const [pos, ordersPage, counterPage, week] = await Promise.all([
     get('/vendor/pos/dashboard'),
     get('/vendor-orders?page=1&limit=100').catch(() => [] as RealOrder[]),
     get('/vendor/counter/orders?limit=500').catch(() => [] as RealCounterOrder[]),
+    report(get, localDateKey(addDays(now, -6)), localDateKey(now)).catch(() => null),
   ])
   // The headline cards link to the counter's Orders page, so they count the counter's own orders (the same queues that
   // page applies). Orders that arrive from the LNDRY app are shown in the online sections below, never mixed in.
@@ -41,8 +45,26 @@ async function dashboard(get: Get): Promise<LaundryDashboard> {
     ? pos.topGarmentsLast7Days.map((row: { name: string; units: number; revenuePaise: number }) => ({ name: row.name, quantity: row.units, amount: rupees(row.revenuePaise) }))
     : []
 
+  const live = counter.filter((order) => order.state !== 'Delivered' && order.state !== 'Cancelled')
+  const dueOrders = live.filter((order) => String(order.expectedDeliveryDate).slice(0, 10) <= localDateKey(now)).sort((a, b) => String(a.expectedDeliveryDate).localeCompare(String(b.expectedDeliveryDate)))
+  const inState = (...states: string[]) => live.filter((order) => states.includes(order.state)).length
+  const tiles = pos?.home
+
   return {
     asOf,
+    home: {
+      sales: tiles ? rupees(tiles.todayRevenuePaise) : counterToday,
+      collected: rupees(tiles ? tiles.todayCollectionPaise : pos?.counterSalesToday?.collectedPaise),
+      due: tiles ? rupees(tiles.collectionDuePaise) : live.reduce((sum, order) => sum + Math.max(0, order.grandTotal - (order.amountPaid || 0)), 0),
+      unassignedPickups: tiles?.unassignedPickups ?? counterQueue('pickup-unassigned'),
+      unassignedDeliveries: tiles?.unassignedDeliveries ?? counterQueue('delivery-unassigned'),
+      express: tiles?.expressOrders ?? 0,
+      cashRegister: pos?.cashShift?.register || null,
+      qualityProblems: Number(pos?.openQualityClaims) || 0, returns: Number(pos?.pendingReturnCases) || 0, heldBills: Number(pos?.activeOrderHolds) || 0,
+      stages: { Booked: inState('Booked', 'Picked Up'), 'In Process': inState('In Process'), Ready: inState('Ready'), 'Out for Delivery': inState('Out for Delivery') },
+      dueOrders: dueOrders.slice(0, 40), dueCount: dueOrders.length,
+      week: week ? week.daily.map((day) => ({ date: day.date, sales: day.sales, collected: day.collected })) : null,
+    },
     kpis: {
       collection: pos?.counterSalesToday?.collectedPaise != null ? rupees(pos.counterSalesToday.collectedPaise) : counterToday,
       orderRequests: awaiting,

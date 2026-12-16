@@ -52,16 +52,15 @@ export default function LaundryMessageTemplates() {
     <div className="animate-in fade-in slide-in-from-bottom-2 space-y-5 duration-500">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#664cf0]">Customer updates</p>
-          <h1 className="mt-1 font-serif text-3xl font-semibold text-[#241a45]">WhatsApp message templates</h1>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-[#686479]">Review the message for each order stage. Changes are saved for this store; a message is never sent from this page.</p>
+          <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">WhatsApp messages</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-pos-copy">The words used for each step of an order. Nothing is sent from this page.</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#eeeaff] px-3 py-1.5 text-xs font-bold text-[#5740cb]"><MessageSquareText className="h-4 w-4" /> Settings only</span>
+        <span className="inline-flex items-center gap-2 rounded-full bg-pos-wash px-3 py-1.5 text-xs font-bold text-pos-link"><MessageSquareText className="h-4 w-4" /> Settings only</span>
       </header>
 
-      <section className="rounded-[22px] border border-[#ded9f7] bg-white p-4 shadow-[0_8px_28px_rgba(36,26,69,.04)] sm:p-5">
+      <section className="rounded-xl border border-pos-line bg-pos-paper p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <button type="button" aria-label="Previous message stage" onClick={() => selectOffset(-1)} className="grid h-9 w-9 place-items-center rounded-xl border border-[#e7e3f7] text-[#5544b5] hover:bg-[#f6f4ff]"><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" aria-label="Previous message stage" onClick={() => selectOffset(-1)} className="grid h-9 w-9 place-items-center rounded-xl border border-pos-line text-pos-link hover:bg-pos-wash"><ChevronLeft className="h-4 w-4" /></button>
           <div role="tablist" aria-label="Order message stage" className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1">
             {(templates.data || DEFAULTS).map((template) => (
               <button
@@ -78,46 +77,45 @@ export default function LaundryMessageTemplates() {
                   if (event.key === 'Home') { event.preventDefault(); setSelectedKey((templates.data || DEFAULTS)[0].key as Key) }
                   if (event.key === 'End') { event.preventDefault(); setSelectedKey((templates.data || DEFAULTS).at(-1)!.key as Key) }
                 }}
-                className={`min-w-max rounded-xl px-3 py-2.5 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#664cf0] ${selectedKey === template.key ? 'bg-[#241a45] text-white shadow-sm' : 'bg-[#f6f4ff] text-[#514b67] hover:bg-[#eeeaff]'}`}
+                className={`min-w-max rounded-xl px-3 py-2.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand ${selectedKey === template.key ? 'bg-pos-brand text-white shadow-sm' : 'bg-pos-wash text-pos-copy hover:bg-pos-wash'}`}
               >{template.label}</button>
             ))}
           </div>
-          <button type="button" aria-label="Next message stage" onClick={() => selectOffset(1)} className="grid h-9 w-9 place-items-center rounded-xl border border-[#e7e3f7] text-[#5544b5] hover:bg-[#f6f4ff]"><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" aria-label="Next message stage" onClick={() => selectOffset(1)} className="grid h-9 w-9 place-items-center rounded-xl border border-pos-line text-pos-link hover:bg-pos-wash"><ChevronRight className="h-4 w-4" /></button>
         </div>
 
-        <div id="message-template-panel" role="tabpanel" aria-labelledby={`message-tab-${selectedKey}`} className="mt-4 rounded-2xl border border-[#eeeaf8] bg-[#fbfaff] p-4 sm:p-5">
-          {templates.isLoading ? <p className="py-10 text-center text-sm text-[#686479]">Loading message templates…</p> : templates.isError || !selected ? <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Templates could not be loaded. Please retry.</p> : (
+        <div id="message-template-panel" role="tabpanel" aria-labelledby={`message-tab-${selectedKey}`} className="mt-4 rounded-xl border border-pos-line bg-pos-wash p-4 sm:p-5">
+          {templates.isLoading ? <p className="py-10 text-center text-sm text-pos-copy">Loading message templates…</p> : templates.isError || !selected ? <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Templates could not be loaded. Please retry.</p> : (
             <>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#77718a]">Message type</p>
-                  <h2 className="mt-1 font-serif text-2xl text-[#241a45]">{selected.label}</h2>
-                  <p className="mt-1 text-xs text-[#686479]">This template is used by the matching order stage when messaging is connected.</p>
+                  <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">{selected.label}</h2>
+                  <p className="mt-1 text-xs text-pos-copy">This template is used by the matching order stage when messaging is connected.</p>
                 </div>
-                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${selected.active ? 'bg-[#eaf5ed] text-[#2e6a60]' : 'bg-[#f0eef4] text-[#686479]'}`}>{selected.active ? 'Active' : 'Archived'}</span>
+                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${selected.active ? 'bg-pos-wash text-pos-ink' : 'bg-pos-wash text-pos-copy'}`}>{selected.active ? 'Active' : 'Archived'}</span>
               </div>
 
               {selected.active ? (
                 <>
-                  <div className="mt-4 whitespace-pre-wrap rounded-xl border border-[#e8e4f4] bg-white p-4 text-sm leading-6 text-[#454158]">{selected.body}</div>
-                  <p className="mt-2 text-xs text-[#77718a]">Preview only. Customer details and actual order values are not loaded here.</p>
+                  <div className="mt-4 whitespace-pre-wrap rounded-xl border border-pos-line bg-pos-paper p-4 text-sm leading-6 text-pos-copy">{selected.body}</div>
+                  <p className="mt-2 text-xs text-pos-copy">Preview only. Customer details and actual order values are not loaded here.</p>
                   {archivePrompt ? (
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
                       <span>Archive this stage template? You can restore it later.</span>
-                      <span className="flex gap-2"><button type="button" onClick={() => setArchivePrompt(false)} className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold">Keep template</button><button type="button" disabled={archive.isPending} onClick={() => archive.mutate(selected.key as Key)} className="rounded-lg bg-amber-800 px-3 py-2 text-xs font-bold text-white">{archive.isPending ? 'Archiving…' : 'Archive template'}</button></span>
+                      <span className="flex gap-2"><button type="button" onClick={() => setArchivePrompt(false)} className="rounded-lg border border-amber-300 bg-pos-paper px-3 py-2 text-xs font-bold">Keep template</button><button type="button" disabled={archive.isPending} onClick={() => archive.mutate(selected.key as Key)} className="rounded-lg bg-amber-800 px-3 py-2 text-xs font-bold text-white">{archive.isPending ? 'Archiving…' : 'Archive template'}</button></span>
                     </div>
                   ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => { persist.reset(); setEditing(true) }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#664cf0] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#5540d2]"><Pencil className="h-4 w-4" /> Edit</button>
-                    <button type="button" disabled={archive.isPending} onClick={() => setArchivePrompt(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#ded9f7] bg-white px-4 py-2.5 text-sm font-bold text-[#554b72] hover:bg-[#f6f4ff]"><Archive className="h-4 w-4" /> Archive</button>
-                    {selected.updatedAt ? <span className="self-center text-xs text-[#77718a]">Updated {new Date(selected.updatedAt).toLocaleString()}</span> : <span className="self-center text-xs text-[#77718a]">Default template</span>}
+                    <button type="button" onClick={() => { persist.reset(); setEditing(true) }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-pos-brand"><Pencil className="h-4 w-4" /> Edit</button>
+                    <button type="button" disabled={archive.isPending} onClick={() => setArchivePrompt(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-pos-line bg-pos-paper px-4 py-2.5 text-sm font-bold text-pos-copy hover:bg-pos-wash"><Archive className="h-4 w-4" /> Archive</button>
+                    {selected.updatedAt ? <span className="self-center text-xs text-pos-copy">Updated {new Date(selected.updatedAt).toLocaleString()}</span> : <span className="self-center text-xs text-pos-copy">Default template</span>}
                   </div>
                 </>
               ) : (
-                <div className="mt-4 rounded-xl border border-dashed border-[#d8d2ee] bg-white p-5">
-                  <p className="font-bold text-[#39344d]">This message is archived.</p>
-                  <p className="mt-1 text-sm text-[#686479]">Restore it to make it available to future messaging flows.</p>
-                  <button type="button" disabled={restore.isPending} onClick={() => restore.mutate(selected.key as Key)} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#664cf0] px-4 py-2.5 text-sm font-bold text-white"><RotateCcw className="h-4 w-4" />{restore.isPending ? 'Restoring…' : 'Restore template'}</button>
+                <div className="mt-4 rounded-xl border border-dashed border-pos-line bg-pos-paper p-5">
+                  <p className="font-bold text-pos-ink">This message is archived.</p>
+                  <p className="mt-1 text-sm text-pos-copy">Restore it to make it available to future messaging flows.</p>
+                  <button type="button" disabled={restore.isPending} onClick={() => restore.mutate(selected.key as Key)} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-bold text-white"><RotateCcw className="h-4 w-4" />{restore.isPending ? 'Restoring…' : 'Restore template'}</button>
                 </div>
               )}
             </>
@@ -148,35 +146,35 @@ function TemplateEditor({ template, saving, error, onClose, onSave }: { template
     requestAnimationFrame(() => { field.focus(); field.setSelectionRange(start + token.length, start + token.length) })
   }
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#17122b]/55 p-3 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <div ref={dialog.dialogRef} role="dialog" aria-modal="true" aria-labelledby="template-editor-title" tabIndex={-1} onKeyDown={dialog.onKeyDown} className="max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-[24px] bg-white p-5 shadow-2xl sm:p-6">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#17151f]/55 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <div ref={dialog.dialogRef} role="dialog" aria-modal="true" aria-labelledby="template-editor-title" tabIndex={-1} onKeyDown={dialog.onKeyDown} className="max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-pos-paper p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#664cf0]">Message template</p><h2 id="template-editor-title" className="mt-1 font-serif text-2xl text-[#241a45]">Edit {template.label}</h2></div>
-          <button ref={dialog.initialFocusRef} type="button" aria-label="Close template editor" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl text-[#686479] hover:bg-[#f5f2ff]"><X className="h-5 w-5" /></button>
+          <div><h2 id="template-editor-title" className="mt-1 text-lg text-pos-ink font-figure font-bold">Edit {template.label}</h2></div>
+          <button ref={dialog.initialFocusRef} type="button" aria-label="Close template editor" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl text-pos-copy hover:bg-pos-wash"><X className="h-5 w-5" /></button>
         </div>
-        <label className="mt-5 block text-xs font-bold text-[#514b67]">Message type<input value={template.label} readOnly aria-readonly="true" className="mt-1 h-10 w-full rounded-xl border border-[#e7e3f1] bg-[#f7f6fa] px-3 text-sm" /></label>
+        <label className="mt-5 block text-xs font-bold text-pos-copy">Message type<input value={template.label} readOnly aria-readonly="true" className="mt-1 h-10 w-full rounded-xl border border-pos-line bg-pos-wash px-3 text-sm" /></label>
         <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1fr]">
           <div>
-            <div className="flex items-end justify-between gap-2"><label htmlFor="message-template-body" className="text-xs font-bold text-[#514b67]">Message</label><span className="text-[11px] tabular-nums text-[#77718a]">{draft.length}/4000</span></div>
-            <textarea ref={fieldRef} id="message-template-body" aria-label="Message" value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} className="mt-1 min-h-64 w-full rounded-xl border border-[#dcd6ed] p-3 text-sm leading-6 text-[#39344d] outline-none focus:border-[#664cf0] focus:ring-2 focus:ring-[#664cf0]/15" />
-            <p className="mt-2 text-xs text-[#77718a]">Use a placeholder below where customer or order details should appear.</p>
+            <div className="flex items-end justify-between gap-2"><label htmlFor="message-template-body" className="text-xs font-bold text-pos-copy">Message</label><span className="text-xs tabular-nums text-pos-copy">{draft.length}/4000</span></div>
+            <textarea ref={fieldRef} id="message-template-body" aria-label="Message" value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} className="mt-1 min-h-64 w-full rounded-xl border border-pos-line p-3 text-sm leading-6 text-pos-ink outline-none focus:border-pos-brand focus:ring-2 focus:ring-pos-line" />
+            <p className="mt-2 text-xs text-pos-copy">Use a placeholder below where customer or order details should appear.</p>
           </div>
-          <div className="rounded-2xl border border-[#ece8f6] bg-[#fbfaff] p-4">
-            <h3 className="font-serif text-lg text-[#241a45]">Placeholders</h3>
-            <p className="mt-1 text-xs leading-5 text-[#686479]">Select one to insert it at the cursor.</p>
+          <div className="rounded-xl border border-pos-line bg-pos-wash p-4">
+            <h3 className="text-lg text-pos-ink font-figure font-bold">Placeholders</h3>
+            <p className="mt-1 text-xs leading-5 text-pos-copy">Select one to insert it at the cursor.</p>
             <div className="mt-3 flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
-              {PLACEHOLDERS.map((placeholder) => <button type="button" key={placeholder} onClick={() => insertPlaceholder(placeholder)} className="rounded-full border border-[#ded9f7] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#554b72] hover:border-[#9a8ce8] hover:bg-[#f6f4ff]">{'{' + placeholder + '}'}</button>)}
+              {PLACEHOLDERS.map((placeholder) => <button type="button" key={placeholder} onClick={() => insertPlaceholder(placeholder)} className="rounded-full border border-pos-line bg-pos-paper px-2.5 py-1.5 text-xs font-semibold text-pos-copy hover:border-pos-line hover:bg-pos-wash">{'{' + placeholder + '}'}</button>)}
             </div>
-            <h3 className="mt-5 font-serif text-lg text-[#241a45]">Preview</h3>
-            <p className="mt-1 text-xs text-[#686479]">Sample values only</p>
-            <div aria-label="Message preview" className="mt-3 min-h-28 whitespace-pre-wrap rounded-xl border border-[#ece8f6] bg-white p-3 text-sm leading-6 text-[#454158]">{rendered || 'Your message preview will appear here.'}</div>
+            <h3 className="mt-5 text-lg text-pos-ink font-figure font-bold">Preview</h3>
+            <p className="mt-1 text-xs text-pos-copy">Sample values only</p>
+            <div aria-label="Message preview" className="mt-3 min-h-28 whitespace-pre-wrap rounded-xl border border-pos-line bg-pos-paper p-3 text-sm leading-6 text-pos-copy">{rendered || 'Your message preview will appear here.'}</div>
           </div>
         </div>
         {unknown.length ? <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">Unknown placeholder{unknown.length === 1 ? '' : 's'}: {unknown.join(', ')}. Choose from the list before saving.</p> : null}
         {error ? <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error instanceof Error ? error.message : 'The template could not be saved.'}</p> : null}
-        <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-[#ece8f6] pt-4">
-          <button type="button" disabled={saving} onClick={onClose} className="min-h-10 rounded-xl border border-[#ddd7ee] px-4 py-2.5 text-sm font-bold text-[#514b67]">Cancel</button>
-          <button type="button" disabled={saving || !changed || !draft.trim() || Boolean(unknown.length)} onClick={() => onSave(draft)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#664cf0] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-[#b8b0dc]"><Save className="h-4 w-4" />{saving ? 'Saving…' : 'Save template'}</button>
+        <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-pos-line pt-4">
+          <button type="button" disabled={saving} onClick={onClose} className="min-h-10 rounded-xl border border-pos-line px-4 py-2.5 text-sm font-bold text-pos-copy">Cancel</button>
+          <button type="button" disabled={saving || !changed || !draft.trim() || Boolean(unknown.length)} onClick={() => onSave(draft)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-pos-brand"><Save className="h-4 w-4" />{saving ? 'Saving…' : 'Save template'}</button>
         </div>
       </div>
     </div>
