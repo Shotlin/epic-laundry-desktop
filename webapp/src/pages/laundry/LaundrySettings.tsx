@@ -1,8 +1,17 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Banknote,
   Building2,
   Boxes,
+  Hash,
+  MessageSquareText,
+  Package,
+  Percent,
+  Ruler,
+  Shirt,
+  Sparkles,
+  Upload,
   CheckCircle2,
   Circle,
   ChevronRight,
@@ -445,17 +454,37 @@ const settingsAreas = [
   },
 ] as const;
 
-function DirectoryTabLink({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-9 w-full items-center justify-between rounded-lg px-2 text-left text-xs font-bold text-pos-link hover:bg-pos-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand"
-    >
-      {label}<ChevronRight className="h-4 w-4 shrink-0" />
-    </button>
-  );
-}
+type SettingsAreaId = (typeof settingsAreas)[number]["id"];
+type MenuItem = { label: string; detail: string; icon: typeof Building2; to?: string; area?: SettingsAreaId };
+const settingsMenu: Array<{ title: string; color: string; items: MenuItem[] }> = [
+  { title: "Shop", color: "#6246ea", items: [
+    { label: "Store profile & UPI QR", detail: "Name, address, payment QR", icon: Building2, area: "workspace-setup" },
+    { label: "WhatsApp message templates", detail: "Words sent to customers", icon: MessageSquareText, to: "/laundry/message-templates" },
+    { label: "Users & payroll", detail: "Staff, roles and salary", icon: UsersRound, to: "/laundry/management" },
+    { label: "Store Users", detail: "Who can sign in", icon: UserRound, to: "/laundry/settings/store-users" },
+  ] },
+  { title: "Prices and items", color: "#e0790b", items: [
+    { label: "Garment pricing", detail: "Rate for every garment", icon: Tags, to: "/laundry/catalogue?view=pricing" },
+    { label: "Store Charges", detail: "Express, packing and more", icon: Banknote, to: "/laundry/settings/charges" },
+    { label: "Store Discounts", detail: "Offers you can apply", icon: Percent, to: "/laundry/settings/discounts" },
+    { label: "Garments", detail: "Your list of garments", icon: Shirt, to: "/laundry/catalogue?view=garments" },
+    { label: "Categories", detail: "Group garments", icon: Boxes, to: "/laundry/settings/categories" },
+    { label: "Services", detail: "Wash, iron, dry clean", icon: Sparkles, to: "/laundry/settings/services" },
+    { label: "Service Units", detail: "Piece, kg, pair", icon: Ruler, to: "/laundry/settings/service-units" },
+    { label: "Import catalog", detail: "From a spreadsheet", icon: Upload, to: "/laundry/import-catalogue" },
+  ] },
+  { title: "Orders and printing", color: "#0a7fd1", items: [
+    { label: "Tags & printers", detail: "Label size and printer", icon: Printer, area: "printing-setup" },
+    { label: "Print bills and tags", detail: "Reprint any order", icon: Tags, to: "/laundry/print-centre" },
+    { label: "Order No Series", detail: "Numbering of orders", icon: Hash, to: "/laundry/order-series" },
+    { label: "Store Packages", detail: "Prepaid care packages", icon: Package, to: "/laundry/settings/store-packages" },
+    { label: "Capacity, zones & racks", detail: "Work limits and shelves", icon: Warehouse, area: "operations-setup" },
+  ] },
+  { title: "Safety", color: "#12906a", items: [
+    { label: "Finance controls", detail: "Checks on your accounts", icon: ShieldCheck, area: "finance-controls" },
+    { label: "Data safety", detail: "Backups and recovery", icon: HardDrive, area: "data-safety" },
+  ] },
+];
 
 export default function LaundrySettings() {
   const queryClient = useQueryClient();
@@ -525,7 +554,6 @@ export default function LaundrySettings() {
     latest: string | null;
     rehearsal?: RecoveryRehearsalReport | null;
   } | null>(null);
-  type SettingsAreaId = (typeof settingsAreas)[number]["id"];
   const [activeArea, setActiveArea] = useState<SettingsAreaId>("workspace-setup");
   const openSettingsArea = (area: SettingsAreaId) => {
     setActiveArea(area);
@@ -1002,7 +1030,7 @@ export default function LaundrySettings() {
     );
   if (settings.isError || staff.isError)
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
+      <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-6 text-rose-800">
         Settings could not be loaded. Confirm that your account has owner
         permissions.
       </div>
@@ -1010,67 +1038,52 @@ export default function LaundrySettings() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-      <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">Settings</h1>
-      <p className="mt-1 text-sm text-pos-copy">Your shop, prices, staff and printing.</p>
+      <header className="flex flex-wrap items-center gap-3">
+        <div className="mr-auto min-w-0">
+          <h1 className="font-figure text-[24px] font-extrabold leading-tight tracking-tight">Settings</h1>
+          <p className="text-[13px] text-pos-copy">Your shop, prices, staff and printing.</p>
+        </div>
+        <a href="#setup-checks" className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold ${checklistDone === checklist.length ? "border-pos-line text-pos-good" : "border-pos-warn/40 bg-pos-warnwash text-pos-warn"}`}>
+          {checklistDone === checklist.length ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+          Setup {checklistDone}/{checklist.length}
+        </a>
+      </header>
       {notice ? (
         <p
           role="status"
-          className="mt-4 rounded-xl bg-pos-wash px-4 py-3 text-sm text-pos-ink"
+          className="mt-4 rounded-[10px] bg-pos-wash px-4 py-3 text-sm text-pos-ink"
         >
           {notice}
         </p>
       ) : null}
-      <section aria-labelledby="settings-directory-title" className="mt-5">
-        <div className="mb-3">
-          <h2 id="settings-directory-title" className="mt-1 text-xl text-pos-ink font-figure font-bold">Choose what you want to manage</h2>
-          <p className="mt-1 text-xs text-pos-copy">Settings are grouped by task. Changes are made on the next screen and require an explicit Save or Update.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-wash text-pos-link"><Building2 className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Store</h3></div>
-            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Business details, payment QR, users and branches.</p>
-            <div className="mt-3 space-y-1">
-              <DirectoryTabLink label="Store profile & UPI QR" onClick={() => openSettingsArea("workspace-setup")} />
-              <Link to="/laundry/message-templates" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">WhatsApp message templates<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/management" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Users & payroll<ChevronRight className="h-4 w-4" /></Link>
+      <section aria-labelledby="settings-directory-title" className="mt-4">
+        <h2 id="settings-directory-title" className="sr-only">Choose what you want to manage</h2>
+        <div className="space-y-4">
+          {settingsMenu.map((group) => (
+            <div key={group.title}>
+              <p className="mb-1.5 px-0.5 text-xs font-bold text-pos-copy">{group.title}</p>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const body = (
+                    <>
+                      <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: `color-mix(in srgb, ${group.color} 14%, transparent)`, color: group.color }}><Icon className="h-[18px] w-[18px]" strokeWidth={2.1} /></span>
+                      <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold text-pos-ink">{item.label}</span><span className="block truncate text-xs text-pos-copy">{item.detail}</span></span>
+                      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-pos-copy" />
+                    </>
+                  );
+                  const cls = `flex h-14 w-full items-center gap-3 rounded-[10px] border px-3 text-left transition-colors hover:bg-pos-soft focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-brand-300 ${item.area === activeArea ? "border-pos-brand bg-pos-wash" : "border-pos-line bg-pos-paper"}`;
+                  return item.to
+                    ? <Link key={item.label} to={item.to} aria-label={item.label} className={cls}>{body}</Link>
+                    : <button key={item.label} type="button" aria-label={item.label} onClick={() => item.area && openSettingsArea(item.area)} className={cls}>{body}</button>;
+                })}
+              </div>
             </div>
-          </section>
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-warnwash text-pos-warn"><Tags className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Pricing</h3></div>
-            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Garment rates, price rules and financial setup.</p>
-            <div className="mt-3 space-y-1">
-              <Link to="/laundry/catalogue?view=pricing" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Garment pricing<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/charges" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Charges<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/discounts" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Discounts<ChevronRight className="h-4 w-4" /></Link>
-            </div>
-          </section>
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-wash text-pos-link"><Boxes className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Catalog</h3></div>
-            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Garments, services, categories and spreadsheet imports.</p>
-            <div className="mt-3 space-y-1">
-              <Link to="/laundry/catalogue?view=garments" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Garments<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/categories" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Categories<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/services" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Services<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/service-units" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Service Units<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/import-catalogue" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Import catalog<ChevronRight className="h-4 w-4" /></Link>
-            </div>
-          </section>
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-4">
-            <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pos-wash text-pos-link"><Warehouse className="h-4 w-4" /></span><h3 className="text-sm font-bold text-pos-ink">Operations</h3></div>
-            <p className="mt-2 min-h-8 text-xs leading-4 text-pos-copy">Package setup, branch users, order numbers, capacity and printing.</p>
-            <div className="mt-3 space-y-1">
-              <Link to="/laundry/settings/store-users" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Users<ChevronRight className="h-4 w-4" /></Link>
-              <Link to="/laundry/settings/store-packages" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Store Packages<ChevronRight className="h-4 w-4" /></Link>
-              <DirectoryTabLink label="Capacity, zones & racks" onClick={() => openSettingsArea("operations-setup")} />
-              <DirectoryTabLink label="Tags & printers" onClick={() => openSettingsArea("printing-setup")} />
-              <Link to="/laundry/order-series" className="flex min-h-9 items-center justify-between rounded-lg px-2 text-xs font-bold text-pos-link hover:bg-pos-wash">Order No Series<ChevronRight className="h-4 w-4" /></Link>
-            </div>
-          </section>
+          ))}
         </div>
       </section>
-      <nav id="settings-areas" aria-label="Settings areas" className="mt-5 scroll-mt-4 rounded-xl border border-pos-line bg-pos-wash p-3">
-        <p className="px-1 pb-2 text-xs font-bold text-pos-copy">Choose a settings workspace</p>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Settings workspaces">
+      <nav id="settings-areas" aria-label="Settings areas" className="mt-5 scroll-mt-4">
+        <div className="pos-bare flex gap-1 overflow-x-auto rounded-[10px] bg-pos-soft p-1" role="tablist" aria-label="Settings workspaces">
           {settingsAreas.map(({ id, label, detail, icon: Icon }) => (
             <button
               key={id}
@@ -1079,92 +1092,40 @@ export default function LaundrySettings() {
               id={`settings-tab-${id}`}
               aria-selected={activeArea === id}
               aria-controls={`settings-panel-${id}`}
+              title={detail}
               onClick={() => setActiveArea(id)}
-              className={`group inline-flex min-w-[150px] flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left ring-1 ring-inset transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand ${activeArea === id ? "bg-pos-brand text-white ring-pos-brand shadow-sm" : "bg-pos-paper text-pos-ink ring-pos-line hover:ring-pos-brand"}`}
+              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-brand-300 ${activeArea === id ? "bg-pos-paper text-pos-link shadow-sm" : "text-pos-copy hover:text-pos-ink"}`}
             >
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${activeArea === id ? "bg-white/15 text-[#e3ddff]" : "bg-pos-wash text-pos-link"}`}>
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="min-w-0">
-                <span className={`block text-xs font-bold ${activeArea === id ? "text-white" : "text-pos-ink"}`}>{label}</span>
-                <span className={`block truncate text-xs ${activeArea === id ? "text-[#e3ddff]" : "text-pos-copy"}`}>{detail}</span>
-              </span>
+              <Icon className="h-4 w-4" />
+              {label}
+              <span className="sr-only"> {detail}</span>
             </button>
           ))}
         </div>
       </nav>
-      <section id="workspace-setup" className="mt-6 scroll-mt-24 rounded-xl border border-pos-line bg-pos-paper p-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl text-pos-ink font-figure font-bold">
-              Finish your workspace setup
-            </h2>
-            <p className="mt-1 text-xs text-pos-copy">
-              These checks are based on persisted settings and verified local
-              capabilities.
-            </p>
+      {checklistDone < checklist.length ? (
+        <section id="setup-checks" aria-label="Finish your setup" className="mt-4 scroll-mt-24 rounded-[10px] border border-pos-warn/30 bg-pos-warnwash p-3">
+          <p className="text-[13px] font-bold text-pos-warn">Finish your setup ({checklistDone}/{checklist.length})</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {checklist.filter((item) => !item.done).map((item) => item.to.startsWith("/")
+              ? <Link key={item.label} to={item.to} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-pos-paper px-3 text-[13px] font-semibold text-pos-ink">{item.label}<span className="text-xs font-normal text-pos-copy">{item.detail}</span><ChevronRight className="h-4 w-4 text-pos-copy" /></Link>
+              : <a key={item.label} href={item.to} onClick={() => setActiveArea("workspace-setup")} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-pos-paper px-3 text-[13px] font-semibold text-pos-ink">{item.label}<span className="text-xs font-normal text-pos-copy">{item.detail}</span><ChevronRight className="h-4 w-4 text-pos-copy" /></a>)}
           </div>
-          <span
-            className={`rounded-full px-3 py-1.5 text-xs font-bold ${checklistDone === checklist.length ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
-          >
-            {checklistDone}/{checklist.length} complete
-          </span>
-        </div>
-        <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-          {checklist.map((item) => (
-            <div
-              key={item.label}
-              className="flex items-start gap-2 rounded-xl border border-pos-line bg-pos-paper p-3"
-            >
-              {item.done ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pos-link" />
-              ) : (
-                <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#b7c0bc]" />
-              )}
-              <div className="min-w-0">
-                <p
-                  className={`text-xs font-bold ${item.done ? "text-pos-ink" : "text-pos-copy"}`}
-                >
-                  {item.label}
-                </p>
-                <p className="mt-0.5 text-xs leading-4 text-pos-copy">
-                  {item.detail}
-                </p>
-                {!item.done && item.to.startsWith("/") ? (
-                  <Link
-                    to={item.to}
-                    className="mt-1 inline-block text-xs font-bold text-pos-link hover:underline"
-                  >
-                    Open setup →
-                  </Link>
-                ) : null}
-                {!item.done && item.to.startsWith("#") ? (
-                  <a
-                    href={item.to}
-                    onClick={() => setActiveArea("workspace-setup")}
-                    className="mt-1 inline-block text-xs font-bold text-pos-link hover:underline"
-                  >
-                    Configure →
-                  </a>
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-      {activeArea === "workspace-setup" ? <div id="settings-panel-workspace-setup" role="tabpanel" aria-labelledby="settings-tab-workspace-setup" className="mt-6 grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0 space-y-6">
+        </section>
+      ) : <span id="setup-checks" />}
+      {activeArea === "workspace-setup" ? <div id="settings-panel-workspace-setup" role="tabpanel" aria-labelledby="settings-tab-workspace-setup" className="mt-4 grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="min-w-0 space-y-4">
           <form
             id="business-profile"
             onSubmit={(event) => { if (profileTab === "upi-qr") event.preventDefault(); else submit(event); }}
-            className="rounded-xl border border-pos-line bg-pos-paper p-6"
+            className="rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5"
           >
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-wash text-pos-link">
+              <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-pos-wash text-pos-link">
                 <Building2 className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-xl text-pos-ink font-figure font-bold">
+                <h2 className="text-base text-pos-ink font-figure font-bold">
                   Business profile
                 </h2>
                 <p className="text-xs text-pos-copy">
@@ -1197,27 +1158,27 @@ export default function LaundrySettings() {
                     if (event.key === "Home") { event.preventDefault(); setProfileTab("store-details"); }
                     if (event.key === "End") { event.preventDefault(); setProfileTab("upi-qr"); }
                   }}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand ${profileTab === id ? "bg-pos-wash text-pos-link" : "text-pos-copy hover:bg-pos-wash"}`}
+                  className={`rounded-[10px] px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-brand ${profileTab === id ? "bg-pos-wash text-pos-link" : "text-pos-copy hover:bg-pos-wash"}`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            {profileTab === "store-details" ? <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-store-details" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {profileTab === "store-details" ? <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-store-details" className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field
                 label="Store name"
                 value={form.businessName}
                 onChange={(businessName) => setForm({ ...form, businessName })}
                 required
               />
-              <label className="text-sm font-semibold text-pos-ink">
+              <label className="text-[13px] font-semibold text-pos-ink">
                 Current branch code
                 <input
                   aria-label="Current branch code"
                   readOnly
                   value={currentBranch?.code || "Managed in Branches"}
                   title="Branch identity is managed from the Branches workspace."
-                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-soft px-3 text-sm font-normal text-pos-copy"
+                  className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-soft px-3 text-sm font-normal text-pos-copy"
                 />
                 <span className="mt-1 block text-xs font-normal text-pos-copy">Change branch codes in the Branches section so existing records keep their identity.</span>
               </label>
@@ -1232,14 +1193,14 @@ export default function LaundrySettings() {
                 value={form.email}
                 onChange={(email) => setForm({ ...form, email })}
               />
-              <label className="text-sm font-semibold text-pos-ink">
+              <label className="text-[13px] font-semibold text-pos-ink">
                 Description
                 <textarea
                   aria-label="Store description"
                   maxLength={500}
                   value={form.description}
                   onChange={(event) => setForm({ ...form, description: event.target.value })}
-                  className="mt-1.5 min-h-20 w-full rounded-xl border border-pos-line px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
+                  className="mt-1.5 min-h-20 w-full rounded-lg border border-pos-field px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
                 />
                 <span className="mt-1 block text-right text-xs font-normal text-pos-copy">{form.description.length}/500</span>
               </label>
@@ -1250,8 +1211,8 @@ export default function LaundrySettings() {
                 placeholder="https://…"
                 onChange={(googleReviewUrl) => setForm({ ...form, googleReviewUrl })}
               />
-              <div className="rounded-xl border border-pos-line bg-pos-wash px-3 py-3">
-                <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-pos-ink">
+              <div className="rounded-[10px] border border-pos-line bg-pos-wash px-3 py-3">
+                <label className="flex cursor-pointer items-center gap-3 text-[13px] font-semibold text-pos-ink">
                   <input
                     type="checkbox"
                     aria-label="Allow tax"
@@ -1280,7 +1241,7 @@ export default function LaundrySettings() {
                       setForm({ ...form, gstin: gstin.toUpperCase() })
                     }
                   />
-                  <label className="flex cursor-pointer items-center gap-3 self-start rounded-xl border border-pos-line bg-pos-wash px-3 py-3 text-sm font-semibold text-pos-ink">
+                  <label className="flex cursor-pointer items-center gap-3 self-start rounded-[10px] border border-pos-line bg-pos-wash px-3 py-3 text-[13px] font-semibold text-pos-ink">
                     <input
                       type="checkbox"
                       aria-label="Tax Same As Company"
@@ -1292,7 +1253,7 @@ export default function LaundrySettings() {
                   </label>
                 </>
               ) : null}
-              <label className="text-sm font-semibold text-pos-ink">
+              <label className="text-[13px] font-semibold text-pos-ink">
                 Currency
                 <input
                   value={form.currency}
@@ -1303,17 +1264,17 @@ export default function LaundrySettings() {
                       currency: event.target.value.toUpperCase(),
                     })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
+                  className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 />
               </label>
-              <label className="text-sm font-semibold text-pos-ink">
+              <label className="text-[13px] font-semibold text-pos-ink">
                 Timezone
                 <select
                   value={form.timezone}
                   onChange={(event) =>
                     setForm({ ...form, timezone: event.target.value })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
+                  className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (India)</option>
                   <option value="Asia/Dhaka">Asia/Dhaka</option>
@@ -1321,14 +1282,14 @@ export default function LaundrySettings() {
                   <option value="UTC">UTC</option>
                 </select>
               </label>
-              <label className="text-sm font-semibold text-pos-ink">
+              <label className="text-[13px] font-semibold text-pos-ink">
                 Printer profile
                 <select
                   value={form.printerProfile}
                   onChange={(event) =>
                     setForm({ ...form, printerProfile: event.target.value })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
+                  className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 >
                   <option value="">Not configured</option>
                   <option value="system-default">
@@ -1344,7 +1305,7 @@ export default function LaundrySettings() {
                     ))}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-pos-ink">
+              <label className="text-[13px] font-semibold text-pos-ink">
                 After booking
                 <select
                   value={form.afterBooking}
@@ -1355,7 +1316,7 @@ export default function LaundrySettings() {
                         .value as Settings["afterBooking"],
                     })
                   }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
+                  className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
                 >
                   <option value="ask">Ask via the booking receipt</option>
                   <option value="open-print-centre">
@@ -1371,9 +1332,9 @@ export default function LaundrySettings() {
                   the operator must verify the physical output.
                 </span>
               </label>
-              <div className="md:col-span-2 rounded-xl border border-dashed border-pos-line bg-pos-paper p-4">
+              <div className="md:col-span-2 rounded-[10px] border border-dashed border-pos-line bg-pos-paper p-4">
                 <div className="flex items-center gap-4">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-pos-line bg-pos-paper text-pos-link">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-pos-line bg-pos-paper text-pos-link">
                     {form.logoDataUrl ? (
                       <img
                         src={form.logoDataUrl}
@@ -1384,7 +1345,7 @@ export default function LaundrySettings() {
                       <Building2 className="h-6 w-6" />
                     )}
                   </span>
-                  <label className="min-w-0 cursor-pointer text-sm font-semibold text-pos-ink">
+                  <label className="min-w-0 cursor-pointer text-[13px] font-semibold text-pos-ink">
                     <span className="block">Business logo</span>
                     <span className="mt-0.5 block text-xs font-normal text-pos-copy">
                       PNG, JPEG, WebP or SVG · stored locally with this branch.
@@ -1407,7 +1368,7 @@ export default function LaundrySettings() {
                   ) : null}
                 </div>
               </div>
-            </div> : profileTab === "address-details" ? <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-address-details" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            </div> : profileTab === "address-details" ? <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-address-details" className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field
                 label="Address 1"
                 value={form.addressLine1}
@@ -1444,24 +1405,24 @@ export default function LaundrySettings() {
                 maxLength={120}
                 onChange={(value) => updateAddressPart("landmark", value)}
               />
-              <label className="md:col-span-2 text-sm font-semibold text-pos-ink">
+              <label className="md:col-span-2 text-[13px] font-semibold text-pos-ink">
                 Terms &amp; Conditions
                 <textarea
                   aria-label="Terms and Conditions"
                   maxLength={4000}
                   value={form.termsAndConditions}
                   onChange={(event) => setForm({ ...form, termsAndConditions: event.target.value })}
-                  className="mt-1.5 min-h-28 w-full rounded-xl border border-pos-line px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
+                  className="mt-1.5 min-h-28 w-full rounded-lg border border-pos-field px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
                 />
                 <span className="mt-1 block text-right text-xs font-normal text-pos-copy">{form.termsAndConditions.length}/4,000 · Printed on customer receipts.</span>
               </label>
-            </div> : <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-upi-qr" className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+            </div> : <div id="store-profile-panel" role="tabpanel" aria-labelledby="store-profile-tab-upi-qr" className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
               <div className="space-y-5">
                 <div>
                   <h3 className="text-sm font-bold text-pos-ink">UPI / Invoice QR</h3>
                   <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">Enter this branch’s UPI ID, generate a preview, then choose Update to use it on printed invoices.</p>
                 </div>
-                <label className="block text-sm font-semibold text-pos-ink">
+                <label className="block text-[13px] font-semibold text-pos-ink">
                   UPI ID
                   <input
                     aria-label="UPI ID"
@@ -1469,12 +1430,12 @@ export default function LaundrySettings() {
                     value={form.upiId}
                     onChange={(event) => { setForm({ ...form, upiId: event.target.value }); setQrError(""); }}
                     placeholder="store@bank"
-                    className="mt-1.5 h-11 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
+                    className="mt-1.5 h-11 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-pos-brand"
                   />
                   <span className="mt-1 block text-xs font-normal text-pos-copy">Use the UPI ID customers should pay. The QR is generated on this device.</span>
                 </label>
-                {draftUpiId && !validDraftUpi ? <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">Enter a valid UPI ID with a name and payment handle separated by @.</p> : null}
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-pos-line bg-pos-wash p-4 text-sm font-semibold text-pos-ink">
+                {draftUpiId && !validDraftUpi ? <p role="alert" className="rounded-[10px] bg-rose-50 px-3 py-2 text-xs text-rose-700">Enter a valid UPI ID with a name and payment handle separated by @.</p> : null}
+                <label className="flex cursor-pointer items-center gap-3 rounded-[10px] border border-pos-line bg-pos-wash p-4 text-[13px] font-semibold text-pos-ink">
                   <input
                     type="checkbox"
                     aria-label="Show UPI QR on printed documents"
@@ -1487,35 +1448,35 @@ export default function LaundrySettings() {
                     <span className="mt-0.5 block text-xs font-normal text-pos-copy">The invoice QR uses the UPI ID entered above.</span>
                   </span>
                 </label>
-                {qrError ? <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{qrError}</p> : null}
-                {saveQrSettings.error ? <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{saveQrSettings.error instanceof Error ? saveQrSettings.error.message : "Could not update UPI / invoice QR settings."}</p> : null}
+                {qrError ? <p role="alert" className="rounded-[10px] bg-rose-50 px-3 py-2 text-xs text-rose-700">{qrError}</p> : null}
+                {saveQrSettings.error ? <p role="alert" className="rounded-[10px] bg-rose-50 px-3 py-2 text-xs text-rose-700">{saveQrSettings.error instanceof Error ? saveQrSettings.error.message : "Could not update UPI / invoice QR settings."}</p> : null}
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={() => void generateQrPreview()} disabled={!validDraftUpi} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-pos-line bg-pos-paper px-4 py-2 text-sm font-bold text-pos-link hover:bg-pos-wash disabled:cursor-not-allowed disabled:opacity-50"><QrCode className="h-4 w-4" />Generate QR</button>
-                  <button type="button" onClick={() => saveQrSettings.mutate()} disabled={!qrCanUpdate || saveQrSettings.isPending} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-pos-brand px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" />{saveQrSettings.isPending ? "Updating…" : "Update"}</button>
+                  <button type="button" onClick={() => void generateQrPreview()} disabled={!validDraftUpi} className="inline-flex min-h-10 items-center gap-2 rounded-[10px] border border-pos-line bg-pos-paper px-4 py-2 text-sm font-bold text-pos-link hover:bg-pos-wash disabled:cursor-not-allowed disabled:opacity-50"><QrCode className="h-4 w-4" />Generate QR</button>
+                  <button type="button" onClick={() => saveQrSettings.mutate()} disabled={!qrCanUpdate || saveQrSettings.isPending} className="inline-flex min-h-10 items-center gap-2 rounded-[10px] bg-pos-brand px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-4 w-4" />{saveQrSettings.isPending ? "Updating…" : "Update"}</button>
                   <span className="text-xs text-pos-copy">Make a valid change to enable Update.</span>
                 </div>
               </div>
-              <aside className="rounded-xl border border-pos-line bg-pos-wash p-4 text-center">
+              <aside className="rounded-[10px] border border-pos-line bg-pos-wash p-4 text-center">
                 <p className="text-xs font-bold text-pos-link">Invoice QR preview</p>
-                {qrPreviewMatchesDraft ? <><img src={qrPreview} alt={`UPI QR for ${form.businessName || "Epic Laundry"}`} className="mx-auto mt-3 h-40 w-40 rounded-xl border border-pos-line bg-pos-paper p-2" /><p className="mt-2 text-xs leading-5 text-pos-copy">{form.qrOnPrint ? "Ready to use on printed invoices after Update." : "Preview only. Turn on the print switch to include it on documents."}</p></> : <div className="mt-4 grid min-h-52 place-items-center rounded-xl border border-dashed border-pos-line bg-pos-paper px-4 text-xs leading-5 text-pos-copy">{qrPreview ? "UPI or store details changed. Generate a fresh preview." : "Enter a valid UPI ID, then select Generate QR."}</div>}
+                {qrPreviewMatchesDraft ? <><img src={qrPreview} alt={`UPI QR for ${form.businessName || "Epic Laundry"}`} className="mx-auto mt-3 h-40 w-40 rounded-[10px] border border-pos-line bg-pos-paper p-2" /><p className="mt-2 text-xs leading-5 text-pos-copy">{form.qrOnPrint ? "Ready to use on printed invoices after Update." : "Preview only. Turn on the print switch to include it on documents."}</p></> : <div className="mt-4 grid min-h-52 place-items-center rounded-[10px] border border-dashed border-pos-line bg-pos-paper px-4 text-xs leading-5 text-pos-copy">{qrPreview ? "UPI or store details changed. Generate a fresh preview." : "Enter a valid UPI ID, then select Generate QR."}</div>}
               </aside>
             </div>}
             {profileTab !== "upi-qr" ? <button
               type="submit"
               disabled={save.isPending}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {save.isPending ? "Saving…" : "Save store profile"}
             </button> : null}
           </form>
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-6">
+          <section className="rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-warnwash text-pos-warn">
+              <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-pos-warnwash text-pos-warn">
                 <UserRound className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-xl text-pos-ink font-figure font-bold">
+                <h2 className="text-base text-pos-ink font-figure font-bold">
                   {editing ? `Edit ${editing.username}` : "Add staff access"}
                 </h2>
                 <p className="text-xs text-pos-copy">
@@ -1541,7 +1502,7 @@ export default function LaundrySettings() {
                     updateStaff.isPending ||
                     resetPassword.isPending
                   }
-                  className="inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-[10px] bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {editing ? (
                     <Pencil className="h-4 w-4" />
@@ -1557,7 +1518,7 @@ export default function LaundrySettings() {
                       setEditing(null);
                       setDraft(blankStaff);
                     }}
-                    className="rounded-xl border border-pos-line px-4 py-2.5 text-sm font-semibold text-pos-ink"
+                    className="rounded-[10px] border border-pos-line px-4 py-2.5 text-[13px] font-semibold text-pos-ink"
                   >
                     Cancel
                   </button>
@@ -1566,8 +1527,8 @@ export default function LaundrySettings() {
             </form>
           </section>
         </div>
-        <aside className="space-y-6">
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-6 text-pos-copy">
+        <aside className="space-y-4">
+          <section className="rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5 text-pos-copy">
             <div className="flex items-center gap-3">
               <ShieldCheck className="h-5 w-5 text-pos-warn" />
               <div>
@@ -1598,7 +1559,7 @@ export default function LaundrySettings() {
               Epic never returns or persists staff passwords after submission.
             </div>
           </section>
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
+          <section className="rounded-[10px] border border-pos-line bg-pos-paper p-5">
             <div className="flex items-center gap-2 text-pos-ink">
               <MapPinned className="h-5 w-5 text-pos-link" />
               <div>
@@ -1623,7 +1584,7 @@ export default function LaundrySettings() {
               />
               <button
                 disabled={createBranch.isPending}
-                className="inline-flex items-center gap-2 rounded-xl bg-pos-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-pos-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
                 {createBranch.isPending ? "Creating…" : "Create branch"}
@@ -1638,7 +1599,7 @@ export default function LaundrySettings() {
               ))}
             </div>
           </section>
-          <section className="rounded-xl border border-pos-line bg-pos-wash p-5">
+          <section className="rounded-[10px] border border-pos-line bg-pos-wash p-5">
             <div className="flex items-center gap-2 text-pos-ink">
               <HardDrive className="h-5 w-5 text-pos-link" />
               <div>
@@ -1684,7 +1645,7 @@ export default function LaundrySettings() {
               </p>
             ) : null}
           </section>
-          <section className="rounded-xl border border-pos-line bg-pos-paper p-5">
+          <section className="rounded-[10px] border border-pos-line bg-pos-paper p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg text-pos-ink font-figure font-bold">
@@ -1711,14 +1672,14 @@ export default function LaundrySettings() {
           </section>
         </aside>
       </div> : null}
-      {activeArea === "operations-setup" ? <div id="settings-panel-operations-setup" role="tabpanel" aria-labelledby="settings-tab-operations-setup" className="mt-6 space-y-6">
-      <section id="operations-setup" className="scroll-mt-24 rounded-xl border border-pos-line bg-pos-paper p-6">
+      {activeArea === "operations-setup" ? <div id="settings-panel-operations-setup" role="tabpanel" aria-labelledby="settings-tab-operations-setup" className="mt-4 space-y-4">
+      <section id="operations-setup" className="scroll-mt-24 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-pos-wash text-pos-link">
+          <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-pos-wash text-pos-link">
             <HardDrive className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-xl text-pos-ink font-figure font-bold">
+            <h2 className="text-base text-pos-ink font-figure font-bold">
               Production station capacity
             </h2>
             <p className="text-xs text-pos-copy">
@@ -1731,7 +1692,7 @@ export default function LaundrySettings() {
           {stationLabels.map((station) => (
             <label
               key={station}
-              className="text-sm font-semibold text-pos-ink"
+              className="text-[13px] font-semibold text-pos-ink"
             >
               {station}
               <input
@@ -1755,7 +1716,7 @@ export default function LaundrySettings() {
                     },
                   })
                 }
-                className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 font-normal outline-none focus:ring-2 focus:ring-pos-brand"
+                className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 font-normal outline-none focus:ring-2 focus:ring-pos-brand"
               />
               <span className="mt-1 block text-xs font-normal text-pos-copy">
                 Open tasks before warning
@@ -1767,7 +1728,7 @@ export default function LaundrySettings() {
           type="button"
           disabled={save.isPending}
           onClick={() => save.mutate()}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl border border-pos-line px-4 py-2.5 text-sm font-semibold text-pos-link disabled:opacity-60"
+          className="mt-5 inline-flex items-center gap-2 rounded-[10px] border border-pos-line px-4 py-2.5 text-sm font-semibold text-pos-link disabled:opacity-60"
         >
           <Save className="h-4 w-4" />
           Save station targets
@@ -1776,11 +1737,11 @@ export default function LaundrySettings() {
       <ServiceZoneMaster />
       <RackProfileMaster />
       </div> : null}
-      {activeArea === "finance-controls" ? <div id="settings-panel-finance-controls" role="tabpanel" aria-labelledby="settings-tab-finance-controls" className="mt-6 space-y-6">
-      <section id="finance-controls" className="scroll-mt-24 rounded-xl border border-pos-line bg-pos-paper p-6">
+      {activeArea === "finance-controls" ? <div id="settings-panel-finance-controls" role="tabpanel" aria-labelledby="settings-tab-finance-controls" className="mt-4 space-y-4">
+      <section id="finance-controls" className="scroll-mt-24 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+            <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
               Financial normalization
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -1839,7 +1800,7 @@ export default function LaundrySettings() {
               />
             </div>
             {normalization.data.latestCertifiedRun ? (
-              <p className="mt-4 rounded-xl bg-pos-wash px-3 py-2 text-xs text-pos-ink">
+              <p className="mt-4 rounded-[10px] bg-pos-wash px-3 py-2 text-xs text-pos-ink">
                 Last certified run {normalization.data.latestCertifiedRun.id} ·{" "}
                 {new Date(
                   normalization.data.latestCertifiedRun.createdAt,
@@ -1852,7 +1813,7 @@ export default function LaundrySettings() {
             ) : null}
             {normalization.data.issues.length ||
             normalization.data.conflictDetails.length ? (
-              <p className="mt-4 rounded-xl bg-pos-warnwash px-3 py-2 text-xs text-pos-warn">
+              <p className="mt-4 rounded-[10px] bg-pos-warnwash px-3 py-2 text-xs text-pos-warn">
                 Resolve the listed source or mirror issues before applying this
                 migration.
               </p>
@@ -1877,7 +1838,7 @@ export default function LaundrySettings() {
                   )
                     applyNormalization.mutate();
                 }}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-pos-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
                 {applyNormalization.isPending
@@ -1900,7 +1861,7 @@ export default function LaundrySettings() {
       <EntityNormalizationPanel />
       <GarmentBackfillPanel />
       </div> : null}
-      {activeArea === "printing-setup" ? <div id="settings-panel-printing-setup" role="tabpanel" aria-labelledby="settings-tab-printing-setup" className="mt-6 space-y-6">
+      {activeArea === "printing-setup" ? <div id="settings-panel-printing-setup" role="tabpanel" aria-labelledby="settings-tab-printing-setup" className="mt-4 space-y-4">
         <div id="printer-connection" className="scroll-mt-24">
           <LabelPrinterPanel
             labelSize={(() => {
@@ -1925,13 +1886,13 @@ export default function LaundrySettings() {
           />
         </div>
       </div> : null}
-      {activeArea === "data-safety" ? <div id="settings-panel-data-safety" role="tabpanel" aria-labelledby="settings-tab-data-safety" className="mt-6 space-y-6">
+      {activeArea === "data-safety" ? <div id="settings-panel-data-safety" role="tabpanel" aria-labelledby="settings-tab-data-safety" className="mt-4 space-y-4">
         <div id="data-safety" className="scroll-mt-24">
           <RecoveryRehearsal />
         </div>
         <HardwareStatusPanel />
       {backupHealth ? (
-        <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-4">
+        <section className="mt-5 rounded-[10px] border border-pos-line bg-pos-paper p-4">
           <p className="text-xs font-bold text-pos-link">
             Recovery monitor
           </p>
@@ -1999,10 +1960,10 @@ function PrinterProfileManager({
       ),
     );
   return (
-    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-6">
+    <section className="mt-5 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Printer profiles
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -2025,7 +1986,7 @@ function PrinterProfileManager({
           {profiles.map((profile) => (
             <div
               key={profile.id}
-              className="rounded-xl border border-pos-line bg-pos-paper p-3"
+              className="rounded-[10px] border border-pos-line bg-pos-paper p-3"
             >
               <div className="grid gap-2 sm:grid-cols-[1.2fr_120px_150px_100px_auto]">
                 <input
@@ -2143,7 +2104,7 @@ function PrinterProfileManager({
           ))}
         </div>
       ) : (
-        <p className="mt-4 rounded-xl bg-pos-soft p-3 text-xs text-pos-copy">
+        <p className="mt-4 rounded-[10px] bg-pos-soft p-3 text-xs text-pos-copy">
           No custom profiles saved. The system-dialog option remains available
           as an explicitly unverified fallback.
         </p>
@@ -2230,10 +2191,10 @@ function TagTemplateConfiguratorV2({
     ["showSpecialCare", "Special-care marker"],
   ];
   return (
-    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-6">
+    <section className="mt-5 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Tag template configurator
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -2249,7 +2210,7 @@ function TagTemplateConfiguratorV2({
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div className="space-y-4">
-          <label className="block text-sm font-semibold text-pos-ink">
+          <label className="block text-[13px] font-semibold text-pos-ink">
             Preset
             <select
               value={value.preset}
@@ -2268,7 +2229,7 @@ function TagTemplateConfiguratorV2({
                   printDpi: format ? format.dpi : value.printDpi,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
+              className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
             >
               {presets.map((preset) => (
                 <option key={preset.id} value={preset.id}>
@@ -2364,18 +2325,18 @@ function TagTemplateConfiguratorV2({
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="text-sm font-semibold text-pos-ink">
+            <div className="text-[13px] font-semibold text-pos-ink">
               Code
-              <p className="mt-1.5 flex h-10 items-center rounded-xl bg-pos-soft px-3 text-sm font-medium text-pos-copy">
+              <p className="mt-1.5 flex h-10 items-center rounded-[10px] bg-pos-soft px-3 text-sm font-medium text-pos-copy">
                 Code 128 barcode + human-readable tag code
               </p>
             </div>
-            <label className="block text-sm font-semibold text-pos-ink">
+            <label className="block text-[13px] font-semibold text-pos-ink">
               Printer resolution
               <select
                 value={value.printDpi}
                 onChange={(event) => update({ printDpi: Number(event.target.value) })}
-                className="mt-1.5 h-10 w-full rounded-xl border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
+                className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line bg-pos-paper px-3 text-sm outline-none focus:ring-2 focus:ring-pos-brand"
               >
                 {PRINTER_DPI_OPTIONS.map((dpi) => (
                   <option key={dpi} value={dpi}>
@@ -2389,7 +2350,7 @@ function TagTemplateConfiguratorV2({
             </label>
           </div>
           <fieldset>
-            <legend className="text-sm font-semibold text-pos-ink">
+            <legend className="text-[13px] font-semibold text-pos-ink">
               Printed fields
             </legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -2431,7 +2392,7 @@ function TagTemplateConfiguratorV2({
             </button>
           </div>
         </div>
-        <div className="rounded-xl border border-dashed border-pos-field bg-pos-paper p-4">
+        <div className="rounded-[10px] border border-dashed border-pos-field bg-pos-paper p-4">
           <p className="text-xs font-bold text-pos-link">
             Live preview
           </p>
@@ -2524,7 +2485,7 @@ function RecoveryRehearsal() {
     }
   }
   return (
-    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5">
+    <section className="mt-5 rounded-[10px] border border-pos-line bg-pos-paper p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
@@ -2541,7 +2502,7 @@ function RecoveryRehearsal() {
           type="button"
           onClick={() => void verify()}
           disabled={pending}
-          className="rounded-xl border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-link disabled:opacity-50"
+          className="rounded-[10px] border border-pos-line bg-pos-paper px-3 py-2 text-xs font-bold text-pos-link disabled:opacity-50"
         >
           {pending ? "Verifying…" : "Verify latest snapshot"}
         </button>
@@ -2594,7 +2555,7 @@ function RecoveryRehearsal() {
             </div>
           </div>
           <div
-            className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${report.freshDatabase?.ok && report.freshDatabase.isolatedDatabase ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
+            className={`mt-3 rounded-[10px] px-3 py-2 text-xs font-semibold ${report.freshDatabase?.ok && report.freshDatabase.isolatedDatabase ? "bg-pos-wash text-pos-ink" : "bg-pos-warnwash text-pos-warn"}`}
           >
             {report.freshDatabase?.ok && report.freshDatabase.isolatedDatabase
               ? `Fresh-database rehearsal passed · ${Object.values(report.freshDatabase.counts).reduce((sum, value) => sum + value, 0)} durable records restored in isolation`
@@ -2624,7 +2585,7 @@ function CompatibilityAuditPanel({
   loading: boolean;
 }) {
   return (
-    <section className="mt-5 rounded-xl border border-pos-line bg-pos-paper p-5">
+    <section className="mt-5 rounded-[10px] border border-pos-line bg-pos-paper p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">
@@ -2781,10 +2742,10 @@ function EntityNormalizationPanel() {
     },
   ];
   return (
-    <section className="mt-5 rounded-xl border border-pos-field bg-pos-paper p-6">
+    <section className="mt-5 rounded-[10px] border border-pos-field bg-pos-paper p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Customer & order projections
           </h2>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-pos-copy">
@@ -2805,7 +2766,7 @@ function EntityNormalizationPanel() {
           return (
             <div
               key={key}
-              className="rounded-xl border border-pos-field bg-pos-paper p-4"
+              className="rounded-[10px] border border-pos-field bg-pos-paper p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -2884,7 +2845,7 @@ function EntityNormalizationPanel() {
       {message ? (
         <p
           role="status"
-          className="mt-4 rounded-xl bg-pos-wash px-3 py-2 text-xs font-semibold text-pos-ink"
+          className="mt-4 rounded-[10px] bg-pos-wash px-3 py-2 text-xs font-semibold text-pos-ink"
         >
           {message}
         </p>
@@ -2935,13 +2896,13 @@ function ServiceZoneMaster() {
     create.mutate();
   }
   return (
-    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-6">
+    <section className="mt-4 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-pos-wash text-pos-link">
           <MapPinned className="h-5 w-5" />
         </span>
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Service zones
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -2978,7 +2939,7 @@ function ServiceZoneMaster() {
         />
         <button
           disabled={create.isPending || !draft.name.trim()}
-          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-pos-brand px-3 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-pos-brand px-3 text-sm font-semibold text-white disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           {create.isPending ? "Adding…" : "Add zone"}
@@ -2996,7 +2957,7 @@ function ServiceZoneMaster() {
           zones.data.map((zone) => (
             <div
               key={zone.id}
-              className="flex items-start justify-between gap-3 rounded-xl border border-pos-line bg-pos-paper p-3"
+              className="flex items-start justify-between gap-3 rounded-[10px] border border-pos-line bg-pos-paper p-3"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-pos-ink">
@@ -3073,13 +3034,13 @@ function RackProfileMaster() {
     create.mutate();
   }
   return (
-    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-6">
+    <section className="mt-4 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-pos-wash text-pos-link">
           <Warehouse className="h-5 w-5" />
         </span>
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Rack & bin profiles
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -3106,7 +3067,7 @@ function RackProfileMaster() {
           placeholder="A01"
           onChange={(code) => setDraft({ ...draft, code })}
         />
-        <label className="text-sm font-semibold text-pos-ink">
+        <label className="text-[13px] font-semibold text-pos-ink">
           Capacity
           <input
             required
@@ -3117,7 +3078,7 @@ function RackProfileMaster() {
             onChange={(event) =>
               setDraft({ ...draft, capacity: event.target.value })
             }
-            className="mt-1.5 h-10 w-full rounded-xl border border-pos-line px-3 font-normal outline-none focus:ring-2 focus:ring-pos-brand"
+            className="mt-1.5 h-10 w-full rounded-[10px] border border-pos-line px-3 font-normal outline-none focus:ring-2 focus:ring-pos-brand"
           />
           <span className="mt-1 block text-xs font-normal text-pos-copy">
             Physical garment slots
@@ -3125,7 +3086,7 @@ function RackProfileMaster() {
         </label>
         <button
           disabled={create.isPending || !draft.name.trim()}
-          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-pos-brand px-3 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-pos-brand px-3 text-sm font-semibold text-white disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           {create.isPending ? "Adding…" : "Add rack"}
@@ -3143,7 +3104,7 @@ function RackProfileMaster() {
           profiles.data.map((profile) => (
             <div
               key={profile.id}
-              className="flex items-start justify-between gap-3 rounded-xl border border-pos-line bg-pos-paper p-3"
+              className="flex items-start justify-between gap-3 rounded-[10px] border border-pos-line bg-pos-paper p-3"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-pos-ink">
@@ -3231,10 +3192,10 @@ function GarmentBackfillPanel() {
     }
   }
   return (
-    <section className="mt-6 rounded-xl border border-pos-field bg-pos-paper p-6">
+    <section className="mt-4 rounded-[10px] border border-pos-field bg-pos-paper p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Historic garment-unit backfill
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -3251,7 +3212,7 @@ function GarmentBackfillPanel() {
             apply.isPending ||
             Boolean(preview.data?.issueCount)
           }
-          className="rounded-xl bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-[10px] bg-pos-brand px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {apply.isPending ? "Migrating…" : "Apply reviewed backfill"}
         </button>
@@ -3279,7 +3240,7 @@ function GarmentBackfillPanel() {
         </div>
       ) : null}
       {preview.data?.issueCount ? (
-        <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+        <p className="mt-3 rounded-[10px] bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
           Resolve {preview.data.issueCount} validation issue
           {preview.data.issueCount === 1 ? "" : "s"} before applying. No partial
           migration will occur.
@@ -3300,10 +3261,10 @@ function HardwareStatusPanel() {
     queryFn: () => apiGet<HardwareStatus[]>("/ops/hardware-status"),
   });
   return (
-    <section className="mt-6 rounded-xl border border-pos-line bg-pos-paper p-6">
+    <section className="mt-4 rounded-[10px] border border-pos-line bg-pos-paper p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="mt-1 text-xl text-pos-ink font-figure font-bold">
+          <h2 className="mt-1 text-base text-pos-ink font-figure font-bold">
             Device health evidence
           </h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-pos-copy">
@@ -3322,7 +3283,7 @@ function HardwareStatusPanel() {
           hardware.data?.map((item) => (
             <div
               key={item.kind}
-              className="rounded-xl border border-pos-line bg-pos-paper p-3"
+              className="rounded-[10px] border border-pos-line bg-pos-paper p-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-bold capitalize text-pos-ink">
@@ -3352,11 +3313,11 @@ function HardwareStatusPanel() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-pos-paper p-3">
+    <div className="rounded-[10px] bg-pos-paper p-3">
       <p className="text-xs font-bold text-pos-copy">
         {label}
       </p>
-      <p className="mt-1 text-xl text-pos-ink font-figure font-bold">{value}</p>
+      <p className="mt-1 text-base text-pos-ink font-figure font-bold">{value}</p>
     </div>
   );
 }
@@ -3414,19 +3375,19 @@ function StaffFields({
           value={draft.password}
           onChange={(password) => setDraft({ ...draft, password })}
         />
-        <label className="md:col-span-2 text-sm font-semibold text-pos-ink">
+        <label className="md:col-span-2 text-[13px] font-semibold text-pos-ink">
           Description / designation
           <textarea
             value={draft.description}
             onChange={(event) =>
               setDraft({ ...draft, description: event.target.value })
             }
-            className="mt-1.5 min-h-20 w-full rounded-xl border border-pos-line px-3 py-2.5 font-normal outline-none ring-pos-brand focus:ring-2"
+            className="mt-1.5 min-h-20 w-full rounded-lg border border-pos-field px-3 py-2 font-normal outline-none ring-pos-brand focus:ring-2"
           />
         </label>
       </div>
       <fieldset className="mt-5">
-        <legend className="text-sm font-semibold text-pos-ink">
+        <legend className="text-[13px] font-semibold text-pos-ink">
           Operational roles
         </legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -3471,7 +3432,7 @@ function StaffCard({
   const name =
     [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username;
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+    <div className="rounded-[10px] border border-white/10 bg-white/5 p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{name}</p>
@@ -3532,7 +3493,7 @@ function Field({
   maxLength?: number;
 }) {
   return (
-    <label className="text-sm font-semibold text-pos-ink">
+    <label className="text-[13px] font-semibold text-pos-ink">
       {label}
       <input
         type={type}
@@ -3544,7 +3505,7 @@ function Field({
         autoComplete={autoComplete}
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1.5 w-full rounded-xl border border-pos-line px-3 py-2.5 font-normal outline-none ring-pos-brand disabled:bg-pos-soft focus:ring-2"
+        className="mt-1.5 w-full rounded-lg border border-pos-field px-3 py-2 font-normal outline-none ring-pos-brand disabled:bg-pos-soft focus:ring-2"
       />
     </label>
   );

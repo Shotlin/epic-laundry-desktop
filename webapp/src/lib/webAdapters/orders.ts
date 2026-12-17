@@ -19,7 +19,7 @@ export const modeToWire = (label: string) => {
 }
 
 export type RealOrder = {
-  id: string; orderNumber: string; customer: { id: string; name: string; phone: string }
+  id: string; trackToken?: string; orderNumber: string; customer: { id: string; name: string; phone: string }
   items: Array<{ garmentId?: string; serviceId?: string; garmentTypeId?: string | null; vendorServiceId?: string | null; name: string; serviceName: string; categoryName?: string | null; unit: string; qty: number; ratePaise: number; amountPaise: number }>
   subtotalPaise: number; chargesPaise: number; discountsPaise: number; taxRateBps: number; taxPaise: number; totalPaise: number
   priceBreakdown?: { charges?: any[]; discounts?: any[]; tax?: any } | null
@@ -32,6 +32,7 @@ export type RealOrder = {
 export function laundryOrder(order: RealOrder): LaundryOrder {
   return {
     id: order.id,
+    trackToken: order.trackToken,
     orderNumber: order.orderNumber,
     invoiceNumber: order.orderNumber,
     customer: { id: order.customer.id, name: order.customer.name, phone: order.customer.phone },

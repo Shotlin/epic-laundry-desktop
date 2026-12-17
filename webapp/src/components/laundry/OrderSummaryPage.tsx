@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Check, FileText, Loader2, MessageCircle, Pencil, Phone, Plus, Printer, Shirt, Tag, User, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Ban, CalendarClock, CalendarDays, Check, CheckCircle2, Copy, CreditCard, FileText, Link2, Loader2, MapPin, MessageCircle, Pencil, Phone, PackageCheck, Plus, Printer, Send, Shirt, Tag, Truck, User, WashingMachine, X, type LucideIcon } from 'lucide-react'
 import { apiGet, apiPost, operatorErrorMessage } from '@/lib/api'
 import { garmentImage } from '@/lib/garmentVisual'
 import { detailsFor, parseOrderNotes } from '@/lib/orderNotes'
@@ -11,14 +11,25 @@ import { OrderStatusDialog, type StatusMove, type StatusOverride } from '@/compo
 import { summaryRows } from '@/lib/priceBreakdown'
 import { type LaundryCatalogue, type LaundryOrder, type LaundryPaymentSummary } from '@/lib/laundry'
 import { cn, formatMoney } from '@/lib/utils'
+import { trackUrl, useMessageKit, whatsappLink } from '@/lib/trackLink'
 import { canUseUi } from '@/lib/permissions'
 import { isWebOnly, sessionFromStoredCloud } from '@/lib/cloudAuth'
 
 type Detail = LaundryOrder & { timeline?: Array<{ id: string; ts: string; action: string }>; notes?: string; receipt?: Receipt; tags?: TagData[]; containerTags?: TagData[] }
 
+// One colour per kind of action or fact, so a glance is enough. Tints are mixed from the colour, so they work in the dark theme too.
+const C = { violet: '#6246ea', blue: '#0a7fd1', green: '#12906a', orange: '#e0790b', red: '#d6362b', pink: '#d1388f', teal: '#0e8f9c' }
+const tint = (color: string, amount = 16) => `color-mix(in srgb, ${color} ${amount}%, transparent)`
+const STEPS: Array<{ state: string[]; label: string; icon: LucideIcon; color: string }> = [
+  { state: ['Booked', 'Picked Up'], label: 'Booked', icon: Shirt, color: C.violet },
+  { state: ['In Process'], label: 'Washing', icon: WashingMachine, color: C.blue },
+  { state: ['Ready'], label: 'Ready', icon: PackageCheck, color: C.green },
+  { state: ['Out for Delivery'], label: 'On the way', icon: Truck, color: C.orange },
+  { state: ['Delivered'], label: 'Given', icon: BadgeCheck, color: '#1a8f3c' },
+]
+const FACT_LOOK: Record<string, [LucideIcon, string]> = { Booked: [CalendarDays, C.violet], Due: [CalendarClock, C.orange], Delivery: [Truck, C.blue], Address: [MapPin, C.pink], Payment: [CreditCard, C.green], 'Order from': [Shirt, C.teal], 'Pickup captain': [Truck, C.blue], 'Delivery captain': [Truck, C.orange] }
+const Tile = ({ icon: Icon, color, size = 'md' }: { icon: LucideIcon; color: string; size?: 'md' | 'lg' }) => <span aria-hidden="true" className={cn('grid shrink-0 place-items-center rounded-2xl', size === 'lg' ? 'h-14 w-14' : 'h-11 w-11')} style={{ background: tint(color), color }}><Icon className={size === 'lg' ? 'h-7 w-7' : 'h-6 w-6'} strokeWidth={2.2} /></span>
 const day = (value?: string) => { const date = new Date(`${String(value || '').slice(0, 10)}T00:00:00`); return Number.isNaN(date.getTime()) ? value || '' : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) }
-/** wa.me needs the country code; a bare 10-digit number is an Indian mobile. */
-const whatsapp = (phone: string) => { const digits = phone.replace(/\D/g, ''); return digits.length === 10 ? `91${digits}` : digits }
 
 /** One order, opened inside the Orders section. Right after booking it also says so and offers the prints. */
 export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { id: string; backTo?: string }) {
@@ -43,6 +54,9 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
   const [reference, setReference] = useState('')
   const [payError, setPayError] = useState('')
   const [cancelling, setCancelling] = useState(false)
+  const [offerSend, setOfferSend] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const kit = useMessageKit()
   const [reason, setReason] = useState('')
   const order = detail.data
   const notes = useMemo(() => parseOrderNotes(order?.notes), [order?.notes])
@@ -51,7 +65,7 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
   const refresh = () => { for (const key of ['laundry-orders', 'laundry-order', 'laundry-dashboard', 'laundry-dispatch', 'laundry-order-payments']) client.invalidateQueries({ queryKey: [key] }) }
   const transition = useMutation({
     mutationFn: ({ move: m, override }: { move: StatusMove; override?: StatusOverride }) => apiPost<LaundryOrder>(`/laundry/orders/${m.order.id}/transition`, { state: m.next, expectedVersion: m.order.version, ...override }),
-    onSuccess: (updated) => { setMove(null); setNotice(`Done. This order is now: ${STATUS[updated.state]?.words || updated.state}.`); refresh() },
+    onSuccess: (updated) => { setMove(null); setNotice(`Done. This order is now: ${STATUS[updated.state]?.words || updated.state}.`); setOfferSend(updated.state !== 'Cancelled'); refresh() },
   })
   const collect = useMutation({
     mutationFn: () => apiPost(`/laundry/orders/${id}/payments`, { amount: Number(amount), mode, reference }),
@@ -80,7 +94,11 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
   const quantity = (item: LaundryOrder['items'][number]) => item.unit === 'Kilogram' ? `${item.qty} kg` : item.unit === 'Piece' ? String(item.qty) : `${item.qty} ${item.unit.toLowerCase()}`
   const editLink = `/laundry/new-order?edit=${encodeURIComponent(order.id)}&returnTo=${encodeURIComponent(`/laundry/orders/${order.id}`)}`
   const printLink = `/laundry/print-centre?order=${encodeURIComponent(order.id)}`
-  const message = encodeURIComponent(`Hi ${order.customer.name}, your laundry order ${order.orderNumber} is ${plain.words.toLowerCase()}.${closed ? '' : ` Due ${day(order.expectedDeliveryDate)}.`}${order.state !== 'Cancelled' && outstanding > 0 ? ` Balance ${formatMoney(outstanding)}.` : ''}`)
+  const waHref = whatsappLink(order, kit)
+  const link = trackUrl(order.trackToken)
+  async function copyLink() { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setNotice(`Copy this link: ${link}`) } }
+  const stepAt = Math.max(0, STEPS.findIndex((step) => step.state.includes(order.state)))
+  const stateColor = order.state === 'Cancelled' ? C.red : STEPS[stepAt].color
   const facts = [
     ['Booked', day(order.orderDate)], ['Due', day(order.expectedDeliveryDate) || 'Not set'],
     ['Delivery', (order.fulfillmentMode || 'Store').replace(' Order', '')], ['Address', [order.deliveryAddress, order.serviceZone].filter(Boolean).join(', ') || 'At the store'],
@@ -99,29 +117,52 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
   const startPaying = () => { setPaying(true); setPayError(''); setAmount(String(outstanding)) }
 
   return <div className={shell}>
-    <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-pos-line bg-pos-paper px-3 py-2.5 xl:px-4">
-      <button type="button" onClick={() => navigate(backTo)} aria-label="Back to all orders" title="All orders" className="pos-btn w-11 px-0"><ArrowLeft className="h-4 w-4" /></button>
-      <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">{order.orderNumber}</h1>
-      <span title={plain.hint} className={cn('shrink-0 rounded-lg px-3 py-1.5 font-bold', plain.tone)}>{plain.words}</span>
-      <div className="pos-bare flex w-full gap-2 overflow-x-auto md:ml-auto md:w-auto">
-        {garmentsOpen ? <Link to={editLink} className="pos-btn border-pos-brand text-pos-link"><Pencil className="h-4 w-4" />Edit order</Link> : canEdit && !closed ? <Link to={editLink} className="pos-btn"><Pencil className="h-4 w-4" />Edit date, address</Link> : null}
-        <button type="button" disabled={Boolean(printing)} onClick={() => void print('receipt')} className="pos-btn">{printing === 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Print bill</button>
-        <button type="button" disabled={Boolean(printing) || (Boolean(order.receipt) && !tagCount)} onClick={printTags} className="pos-btn">{printing && printing !== 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tag className="h-4 w-4" />}Print tags</button>
-        {canEdit && !closed ? <button type="button" onClick={() => setCancelling(true)} className="pos-btn text-pos-danger">Cancel order</button> : null}
+    <header className="sticky top-0 z-20 shrink-0 border-b border-pos-line bg-pos-paper px-3 py-3 xl:px-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => navigate(backTo)} aria-label="Back to all orders" title="All orders" className="grid h-12 w-12 place-items-center rounded-2xl border border-pos-line hover:bg-pos-wash"><ArrowLeft className="h-6 w-6" /></button>
+        <h1 className="font-figure text-[32px] font-extrabold leading-tight tracking-tight">{order.orderNumber}</h1>
+        <span title={plain.hint} className="shrink-0 rounded-xl px-4 py-2 text-[15px] font-extrabold" style={{ background: tint(stateColor, 18), color: stateColor }}>{plain.words}</span>
+      </div>
+      <div className="pos-bare mt-3 flex gap-2.5 overflow-x-auto pb-0.5">
+        {garmentsOpen ? <ActionLink to={editLink} icon={Pencil} color={C.violet}>Edit order</ActionLink> : canEdit && !closed ? <ActionLink to={editLink} icon={Pencil} color={C.violet}>Edit date, address</ActionLink> : null}
+        <ActionButton onClick={() => void print('receipt')} disabled={Boolean(printing)} icon={FileText} color={C.blue} busy={printing === 'receipt'}>Print bill</ActionButton>
+        <ActionButton onClick={printTags} disabled={Boolean(printing) || (Boolean(order.receipt) && !tagCount)} icon={Tag} color={C.teal} busy={Boolean(printing) && printing !== 'receipt'}>Print tags</ActionButton>
+        {link ? <ActionButton onClick={() => void copyLink()} icon={copied ? Check : Link2} color={C.pink}>{copied ? 'Link copied' : 'Copy status link'}</ActionButton> : null}
+        {canEdit && !closed ? <ActionButton onClick={() => setCancelling(true)} icon={Ban} color={C.red}>Cancel order</ActionButton> : null}
       </div>
     </header>
+    <section aria-label="Order progress" className="shrink-0 border-b border-pos-line px-4 py-4" style={{ background: tint(stateColor, 7) }}>
+      {order.state === 'Cancelled' ? <p className="flex items-center gap-3 text-lg font-extrabold" style={{ color: C.red }}><Tile icon={Ban} color={C.red} size="lg" />This order was cancelled</p>
+        : <ol className="mx-auto flex max-w-3xl items-start">{STEPS.map((step, index) => {
+          const done = index <= stepAt; const now = index === stepAt
+          return <li key={step.label} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center" aria-current={now ? 'step' : undefined}>
+            <span className="relative flex w-full items-center justify-center">
+              {index > 0 ? <span className="absolute right-1/2 top-1/2 h-1.5 w-1/2 -translate-y-1/2 rounded-full" style={{ background: index <= stepAt ? STEPS[index - 1].color : 'var(--pos-line)' }} /> : null}
+              {index < STEPS.length - 1 ? <span className="absolute left-1/2 top-1/2 h-1.5 w-1/2 -translate-y-1/2 rounded-full" style={{ background: index < stepAt ? step.color : 'var(--pos-line)' }} /> : null}
+              <span className="relative grid h-14 w-14 place-items-center rounded-2xl text-white" style={{ background: done ? step.color : 'var(--pos-soft)', color: done ? '#fff' : 'var(--pos-copy)', boxShadow: now ? `0 0 0 5px ${tint(step.color, 30)}` : undefined }}>{done && !now ? <Check className="h-7 w-7" strokeWidth={3.2} /> : <step.icon className="h-7 w-7" strokeWidth={2.2} />}</span>
+            </span>
+            <span className={cn('text-[13px] leading-tight sm:text-[15px]', now ? 'font-extrabold' : 'font-semibold text-pos-copy')} style={now ? { color: step.color } : undefined}>{step.label}</span>
+          </li>
+        })}</ol>}
+    </section>
     {justBooked ? <section aria-label="Order booked" className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-pos-line bg-pos-goodwash px-4 py-3">
       <p role="status" className="mr-auto flex items-center gap-2.5 text-base font-bold text-pos-good"><span className="grid h-7 w-7 place-items-center rounded-full bg-pos-good text-pos-paper"><Check className="h-4 w-4" strokeWidth={3.4} /></span>Order booked</p>
       {tagCount ? <button type="button" autoFocus disabled={Boolean(printing)} onClick={printTags} className="pos-fill h-12 px-5 text-[15px]">{printing && printing !== 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}Print {tagCount} {tagCount === 1 ? 'tag' : 'tags'}</button> : null}
       {order.tags?.length && order.containerTags?.length ? <button type="button" disabled={Boolean(printing)} onClick={() => void print('bag-tags')} className="pos-btn h-12">Bag tags</button> : null}
+      {waHref ? <a href={waHref} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#1ea952] px-4 text-[15px] font-bold text-white"><Send className="h-5 w-5" />Send on WhatsApp</a> : null}
       <Link to="/laundry/new-order" className="pos-btn h-12 px-4 text-[15px]">Next customer<ArrowRight className="h-4 w-4" /></Link>
+    </section> : null}
+    {offerSend && waHref ? <section aria-label="Tell the customer" className="flex shrink-0 flex-wrap items-center gap-3 border-b border-pos-line px-4 py-3" style={{ background: tint('#1ea952', 12) }}>
+      <Tile icon={MessageCircle} color="#1ea952" /><p className="mr-auto min-w-[200px] flex-1 font-bold">Tell {order.customer.name || 'the customer'} what happened. The message has the status link.</p>
+      <a href={waHref} target="_blank" rel="noreferrer" onClick={() => setOfferSend(false)} className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#1ea952] px-5 text-[15px] font-bold text-white"><Send className="h-5 w-5" />Send on WhatsApp</a>
+      <button type="button" onClick={() => setOfferSend(false)} className="pos-btn h-12">Not now</button>
     </section> : null}
     {notice ? <div role="status" className="flex min-h-10 shrink-0 items-center gap-3 border-b border-pos-line bg-pos-wash px-4 text-[13px] font-semibold"><span className="flex-1">{notice}</span><button type="button" aria-label="Dismiss" onClick={() => setNotice('')} className="grid h-9 w-9 place-items-center"><X className="h-4 w-4" /></button></div> : null}
     {cancelling ? <form onSubmit={(event) => { event.preventDefault(); if (reason.trim().length >= 3) cancel.mutate() }} className="flex shrink-0 flex-wrap items-center gap-2 border-b border-pos-line bg-pos-warnwash px-4 py-2.5"><label className="flex min-w-[220px] flex-1 items-center gap-3 font-semibold text-pos-warn"><span className="hidden sm:inline">Why cancel?</span><input autoFocus aria-label="Reason for cancelling" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Write the reason" className="pos-field flex-1 font-normal" /></label><button type="submit" disabled={reason.trim().length < 3 || cancel.isPending} className="pos-fill bg-[#b3261e] hover:bg-[#8f1e17]">{cancel.isPending ? 'Cancelling…' : 'Cancel this order'}</button><button type="button" onClick={() => setCancelling(false)} className="pos-btn">Keep it</button></form> : null}
 
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <main className="flex min-w-0 flex-1 flex-col lg:min-h-0">
-        <dl className="grid shrink-0 grid-cols-2 gap-x-4 gap-y-2.5 border-b border-pos-line px-4 py-3 sm:grid-cols-3 xl:flex xl:flex-wrap xl:gap-x-8">{facts.map(([label, value]) => <div key={label} className="min-w-0 xl:max-w-[280px]"><dt className="text-xs text-pos-copy">{label}</dt><dd title={value} className="truncate font-semibold">{value}</dd></div>)}</dl>
+        <dl className="grid shrink-0 grid-cols-1 gap-2.5 border-b border-pos-line px-4 py-3 min-[480px]:grid-cols-2 xl:grid-cols-3">{facts.map(([label, value]) => { const [Icon, color] = FACT_LOOK[label] || [Shirt, C.violet]; return <div key={label} className="flex min-w-0 items-center gap-3 rounded-2xl border border-pos-line p-2.5"><Tile icon={Icon} color={color} /><div className="min-w-0"><dt className="text-xs font-semibold text-pos-copy">{label}</dt><dd title={value} className="truncate text-[15px] font-bold">{value}</dd></div></div> })}</dl>
         <div className="flex h-11 shrink-0 items-center gap-3 border-b border-pos-line px-4 text-[13px] font-semibold text-pos-copy"><span className="flex-1">{order.items.length} {order.items.length === 1 ? 'item' : 'items'}{pieces ? `, ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}` : ''}</span><span className="hidden w-20 text-right sm:block">Quantity</span><span className="hidden w-20 text-right sm:block">Price</span><span className="w-20 text-right">Total</span>{garmentsOpen ? <span className="w-11" /> : null}</div>
         <div className="pos-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
           {order.items.map((item, index) => {
@@ -129,7 +170,7 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
             const picture = garmentImage(garment || { name: item.garmentName }); const line = detailsFor(notes.lines, item.garmentName, item.qty)
             const extra = [line?.alias, line?.color, line?.brand, line?.packaging ? `Packing: ${line.packaging}` : '', line?.defects ? `Damage: ${line.defects}` : '', line?.remarks].filter(Boolean).join(', ')
             return <div key={`${item.garment}:${item.service}:${index}`} className="flex items-center gap-3 border-b border-pos-line px-4 py-2.5 tabular-nums">
-              {picture ? <img src={picture} alt="" className="h-14 w-14 shrink-0 object-contain" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-pos-wash text-pos-link"><Shirt className="h-6 w-6" /></span>}
+              {picture ? <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl p-1" style={{ background: tint(C.violet, 10) }}><img src={picture} alt="" className="h-full w-full object-contain" /></span> : <Tile icon={Shirt} color={C.violet} size="lg" />}
               <div className="min-w-0 flex-1"><p className="text-base font-semibold leading-tight">{item.garmentName}</p><p className="text-[13px] text-pos-copy">{item.serviceName}{line?.pieceCount ? `, ${line.pieceCount} pieces` : ''}<span className="sm:hidden">, {quantity(item)} × {formatMoney(item.rate)}</span></p>
                 {extra ? <p className="text-[13px]">{extra}</p> : null}
                 {line?.inside.length || line?.stains?.length ? <p className="mt-1 flex flex-wrap gap-1">{line.inside.map((piece) => <span key={piece.name} className="rounded-md bg-pos-soft px-2 py-0.5 text-xs font-semibold">{piece.name} × {piece.count}</span>)}{line.stains?.length ? <span className="rounded-md bg-pos-warnwash px-2 py-0.5 text-xs font-semibold text-pos-warn">Stain {line.stains.join(', ')}</span> : null}</p> : null}</div>
@@ -144,12 +185,17 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
       </main>
 
       <aside aria-label="Customer, progress and payment" className="flex shrink-0 flex-col border-pos-line pb-[176px] short:pb-[84px] lg:min-h-0 lg:pb-0 lg:w-[330px] lg:border-l 2xl:w-[384px]">
-        <div className="flex shrink-0 items-center gap-1.5 border-b border-t border-pos-line px-4 py-2.5 lg:border-t-0"><div className="min-w-0 flex-1"><p className="truncate text-[17px] font-bold leading-tight">{order.customer.name || 'Customer'}</p><p className="tabular-nums text-pos-copy">{order.customer.phone}</p></div>
-          {order.customer.phone ? <><a href={`tel:${order.customer.phone}`} aria-label="Call the customer" title="Call" className="pos-btn w-11 px-0"><Phone className="h-4 w-4" /></a><a href={`https://wa.me/${whatsapp(order.customer.phone)}?text=${message}`} target="_blank" rel="noreferrer" aria-label="Write to the customer on WhatsApp" title="WhatsApp" className="pos-btn w-11 px-0"><MessageCircle className="h-4 w-4" /></a></> : null}
-          {order.customer.id ? <Link to={`/laundry/customers/${order.customer.id}`} aria-label="Customer profile" title="Profile" className="pos-btn w-11 px-0"><User className="h-4 w-4" /></Link> : null}</div>
+        <div className="shrink-0 border-b border-t border-pos-line px-4 py-3 lg:border-t-0">
+          <div className="flex items-center gap-3"><span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-2xl font-extrabold text-white" style={{ background: `linear-gradient(135deg, ${C.violet}, ${C.pink})` }}>{(order.customer.name || '?').trim().charAt(0).toUpperCase()}</span><div className="min-w-0 flex-1"><p className="truncate text-xl font-extrabold leading-tight">{order.customer.name || 'Customer'}</p><p className="text-base tabular-nums text-pos-copy">{order.customer.phone}</p></div></div>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {order.customer.phone ? <><RoundAction href={`tel:${order.customer.phone}`} label="Call" aria="Call the customer" icon={Phone} color={C.blue} /><RoundAction href={waHref} external label="WhatsApp" aria="Write to the customer on WhatsApp" icon={MessageCircle} color="#1ea952" /></> : null}
+            {order.customer.id ? <RoundAction to={`/laundry/customers/${order.customer.id}`} label="Profile" aria="Customer profile" icon={User} color={C.violet} /> : null}
+            {link ? <RoundAction onClick={() => void copyLink()} label={copied ? 'Copied' : 'Link'} aria="Copy the status link" icon={copied ? Check : Copy} color={C.pink} /> : null}
+          </div>
+        </div>
         <dl className="flex flex-col gap-1 border-b border-pos-line px-4 py-3 tabular-nums lg:hidden">{totals}</dl>
         <div className="pos-scroll px-4 py-3.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-          <ol>{(order.timeline || []).slice().reverse().map((event, index, all) => <li key={event.id} className="flex gap-3"><span className="flex flex-col items-center"><span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full', index ? 'border-2 border-pos-field text-transparent' : 'bg-pos-brand text-white')}><Check className="h-3 w-3" strokeWidth={4} /></span>{index < all.length - 1 ? <span className="w-0.5 flex-1 bg-pos-line" /> : null}</span><div className="min-w-0 pb-3.5"><p className={cn('leading-snug', index ? 'text-pos-copy' : 'font-semibold')}>{event.action}</p><p className="text-xs text-pos-copy">{new Date(event.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p></div></li>)}</ol>
+          <ol>{(order.timeline || []).slice().reverse().map((event, index, all) => <li key={event.id} className="flex gap-3"><span className="flex flex-col items-center"><span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full', index ? 'border-2 border-pos-field text-transparent' : 'text-white')} style={index ? undefined : { background: stateColor }}><Check className="h-3 w-3" strokeWidth={4} /></span>{index < all.length - 1 ? <span className="w-0.5 flex-1 bg-pos-line" /> : null}</span><div className="min-w-0 pb-3.5"><p className={cn('leading-snug', index ? 'text-pos-copy' : 'font-semibold')}>{event.action}</p><p className="text-xs text-pos-copy">{new Date(event.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p></div></li>)}</ol>
         </div>
         <div className="fixed inset-x-0 bottom-[62px] z-20 flex md:bottom-0 md:left-[84px] shrink-0 flex-col gap-2 border-t border-pos-line bg-pos-paper px-4 pb-4 pt-3 tabular-nums short:flex-row short:items-center short:gap-4 short:pb-3 short:[&>*]:flex-1 lg:static">
           <dl className="hidden flex-col gap-1 lg:flex">{totals}</dl>
@@ -160,8 +206,8 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
             {Number(amount) > outstanding ? <p role="alert" className="text-[13px] text-pos-danger">The balance is only {formatMoney(outstanding)}.</p> : null}{payError ? <p role="alert" className="text-[13px] text-pos-danger">{payError}</p> : null}
             <div className="flex gap-2"><button type="button" onClick={() => setPaying(false)} className="pos-btn h-12 flex-1">Close</button><button type="submit" disabled={!(Number(amount) > 0) || Number(amount) > outstanding || collect.isPending} className="pos-fill h-12 flex-[2] text-[15px]">{collect.isPending ? 'Saving…' : 'Save payment'}</button></div>
           </form> : !closed ? <div className="flex flex-col gap-2.5 short:!flex-[2] short:flex-row short:[&>*]:flex-1">
-            <div className="flex gap-2">{canPay && outstanding > 0 && payments.data ? <button type="button" onClick={startPaying} className="pos-btn h-12 flex-1 border-pos-brand text-[15px] text-pos-link">Collect payment</button> : null}{canMove && order.state === 'Ready' ? <button type="button" onClick={() => setMove({ order, next: 'Out for Delivery' })} className="pos-btn h-12 flex-1 text-[15px]">Send for delivery</button> : null}</div>
-            {canMove && step ? <button type="button" onClick={() => setMove({ order, next: step.state })} className="pos-main w-full">{step.words}</button> : null}
+            <div className="flex gap-2">{canPay && outstanding > 0 && payments.data ? <button type="button" onClick={startPaying} className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-base font-extrabold text-white" style={{ background: C.green }}><CreditCard className="h-6 w-6" />Collect payment</button> : null}{canMove && order.state === 'Ready' ? <button type="button" onClick={() => setMove({ order, next: 'Out for Delivery' })} className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-base font-extrabold text-white" style={{ background: C.orange }}><Truck className="h-6 w-6" />Send for delivery</button> : null}</div>
+            {canMove && step ? <button type="button" onClick={() => setMove({ order, next: step.state })} className="inline-flex h-16 w-full items-center justify-center gap-2.5 rounded-2xl text-lg font-extrabold text-white shadow-lg transition-transform active:scale-[0.98]" style={{ background: STEPS[Math.min(stepAt + 1, STEPS.length - 1)].color }}><ArrowRight className="h-6 w-6" />{step.words}</button> : null}
           </div> : null}
         </div>
       </aside>
@@ -173,4 +219,20 @@ export default function OrderSummaryPage({ id, backTo = '/laundry/orders' }: { i
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return <div className={cn('flex justify-between gap-3', strong ? 'font-bold' : 'text-pos-copy')}><dt className="truncate">{label}</dt><dd className="shrink-0">{value}</dd></div>
+}
+
+const actionBase = 'inline-flex h-14 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl border border-pos-line bg-pos-paper pl-2 pr-4 text-[15px] font-bold hover:bg-pos-soft focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-50'
+function ActionButton({ icon, color, busy, children, ...rest }: { icon: LucideIcon; color: string; busy?: boolean; children: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" {...rest} className={actionBase}>{busy ? <span className="grid h-10 w-10 place-items-center"><Loader2 className="h-5 w-5 animate-spin" /></span> : <MiniTile icon={icon} color={color} />}{children}</button>
+}
+function ActionLink({ to, icon, color, children }: { to: string; icon: LucideIcon; color: string; children: string }) {
+  return <Link to={to} className={actionBase}><MiniTile icon={icon} color={color} />{children}</Link>
+}
+const MiniTile = ({ icon: Icon, color }: { icon: LucideIcon; color: string }) => <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: tint(color, 18), color }}><Icon className="h-5 w-5" strokeWidth={2.4} /></span>
+function RoundAction({ icon: Icon, color, label, aria, to, href, external, onClick }: { icon: LucideIcon; color: string; label: string; aria: string; to?: string; href?: string; external?: boolean; onClick?: () => void }) {
+  const face = <><span className="grid h-14 w-14 place-items-center rounded-2xl text-white" style={{ background: color }}><Icon className="h-7 w-7" strokeWidth={2.2} /></span><span className="text-xs font-bold">{label}</span></>
+  const cls = 'flex flex-col items-center gap-1 rounded-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-300'
+  if (to) return <Link to={to} aria-label={aria} className={cls}>{face}</Link>
+  if (href) return <a href={href} aria-label={aria} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className={cls}>{face}</a>
+  return <button type="button" aria-label={aria} onClick={onClick} className={cls}>{face}</button>
 }
