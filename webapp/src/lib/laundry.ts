@@ -80,6 +80,8 @@ export type LaundryCatalogue = {
 
 export type LaundryOrder = {
   id: string;
+  /** Signed token for the customer's status link; absent on the local desktop server. */
+  trackToken?: string;
   orderNumber: string;
   invoiceNumber?: string;
   customer: { id?: string; name: string; phone: string };

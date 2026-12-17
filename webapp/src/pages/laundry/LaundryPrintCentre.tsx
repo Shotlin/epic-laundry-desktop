@@ -266,14 +266,14 @@ export default function LaundryPrintCentre() {
 
 function PageHeading() {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">Print bills and tags</h1>
-        <p className="mt-1 text-sm text-pos-copy">Find an order, then print its tags or bill.</p>
+        <h1 className="font-figure text-[24px] font-extrabold leading-tight tracking-tight">Print bills and tags</h1>
+        <p className="text-[13px] text-pos-copy">Find an order, then print its tags or bill.</p>
       </div>
-      <div className="rounded-xl border border-pos-line bg-pos-wash px-4 py-3 text-xs font-semibold text-pos-ink">
-        <Tag className="mr-2 inline h-4 w-4" />
-        Code 128 barcodes · mini-printer ready
+      <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-pos-line px-3 text-[13px] font-semibold text-pos-ink">
+        <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-md" style={{ background: "color-mix(in srgb, #0a7fd1 14%, transparent)", color: "#0a7fd1" }}><Tag className="h-3.5 w-3.5" /></span>
+        Barcode tags for label printers
       </div>
     </div>
   );
@@ -309,32 +309,32 @@ function OrderList({
   onSelect: (id: string) => void;
 }) {
   return (
-    <section className="flex min-h-[calc(100vh-220px)] flex-col overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
-      <header className="border-b border-pos-line bg-pos-paper px-5 py-5 md:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className="flex min-h-[calc(100vh-220px)] flex-col overflow-hidden rounded-[10px] border border-pos-line bg-pos-paper">
+      <header className="border-b border-pos-line bg-pos-paper px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="mt-1 text-lg text-pos-ink font-figure font-bold">Choose an order to open its live worksheet</h2>
-            <p className="mt-1 text-sm text-pos-copy">The queue stays visible here. Invoices, physical tags, documents, and print history open from the right.</p>
+            <h2 className="text-base text-pos-ink font-figure font-bold">Choose an order</h2>
+            <p className="text-[13px] text-pos-copy">Its bill, tags and print history open on the right.</p>
           </div>
-          <span className="rounded-full bg-pos-wash px-3 py-1.5 text-xs font-bold text-pos-link">{orders.length} workset{orders.length === 1 ? "" : "s"}</span>
+          <span className="rounded-md bg-pos-soft px-2.5 py-1 text-xs font-bold text-pos-copy">{orders.length} order{orders.length === 1 ? "" : "s"}</span>
         </div>
-        <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pos-copy" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search order, invoice, customer, phone or active tag"
-              className="h-11 w-full rounded-xl border border-pos-line bg-pos-paper pl-9 pr-3 text-sm outline-none focus:border-pos-brand focus:ring-2 focus:ring-pos-brand"
+              className="h-11 w-full rounded-[10px] border border-pos-line bg-pos-paper pl-9 pr-3 text-[15px] outline-none focus:border-pos-brand"
             />
           </div>
-          <div className="flex flex-wrap gap-1 text-xs font-bold text-pos-copy">
+          <div className="flex flex-wrap gap-0.5 rounded-[10px] bg-pos-soft p-1 text-[13px] font-semibold text-pos-copy">
             {(["today", "ready", "unprinted", "partial", "reprints", "completed", "all"] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setFilter(value)}
-                className={`rounded-full px-2.5 py-1.5 ${filter === value ? "bg-pos-wash text-pos-ink" : "hover:bg-pos-soft"}`}
+                className={`h-8 rounded-lg px-3 ${filter === value ? "bg-pos-paper text-pos-link shadow-sm" : "hover:text-pos-ink"}`}
               >
                 {value === "today" ? "Today" : value === "ready" ? "Ready" : value === "unprinted" ? "Unprinted" : value === "partial" ? "Partial" : value === "reprints" ? "Reprints" : value === "completed" ? "Completed" : "All"}
               </button>
@@ -352,7 +352,7 @@ function OrderList({
               key={row.id}
               type="button"
               onClick={() => onSelect(row.id)}
-              className={`group w-full rounded-xl border p-4 text-left transition ${selected === row.id ? "border-pos-brand bg-pos-wash ring-1 ring-inset ring-pos-brand" : "border-pos-line bg-pos-paper hover:border-pos-line"}`}
+              className={`group w-full rounded-[10px] border p-4 text-left transition ${selected === row.id ? "border-pos-brand bg-pos-wash ring-1 ring-inset ring-pos-brand" : "border-pos-line bg-pos-paper hover:border-pos-line"}`}
             >
               <span className="flex items-start justify-between gap-3">
                 <span className="min-w-0"><span className="block truncate text-sm font-bold text-pos-ink">
@@ -571,7 +571,7 @@ function DocumentWorkspace({
         ))}
       </nav>
       {notice ? (
-        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-pos-brand bg-pos-wash px-3 py-2.5 text-xs font-semibold text-pos-ink">
+        <div className="mt-4 flex items-start justify-between gap-3 rounded-[10px] border border-pos-brand bg-pos-wash px-3 py-2.5 text-xs font-semibold text-pos-ink">
           <span>
             <Check className="mr-1.5 inline h-4 w-4" />
             {notice}
@@ -632,7 +632,7 @@ function TagBatch({
     <>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xl text-pos-ink font-figure font-bold">
+          <p className="text-base text-pos-ink font-figure font-bold">
             {container ? "Bag / container tag batch" : "Garment tag batch"}
           </p>
           <p className="text-xs text-pos-copy">
@@ -700,7 +700,7 @@ function TagBatch({
         })}
       </div>
       {!tags.length ? (
-        <div className="mt-5 rounded-xl border border-dashed border-pos-field px-6 py-14 text-center text-sm text-pos-copy">
+        <div className="mt-5 rounded-[10px] border border-dashed border-pos-field px-6 py-14 text-center text-sm text-pos-copy">
           {container
             ? "No explicit bag/container tags were created for this order. Add a bag count when booking a weight or bulk line."
             : "This order has no physical garment tags. Weight-based items do not fabricate piece tags."}
@@ -718,7 +718,7 @@ function InvoicePreview({
 }) {
   return (
     <div
-      className={`mx-auto mt-6 rounded-xl border border-dashed border-pos-field bg-pos-paper p-5 ${compact ? "max-w-sm" : "max-w-xl"}`}
+      className={`mx-auto mt-6 rounded-[10px] border border-dashed border-pos-field bg-pos-paper p-5 ${compact ? "max-w-sm" : "max-w-xl"}`}
     >
       <div className="flex items-start justify-between border-b border-pos-line pb-4">
         <div>
@@ -774,7 +774,7 @@ function InvoicePreview({
 }
 function PrintHistory({ jobs }: { jobs: PrintJob[] }) {
   return (
-    <div className="mt-5 overflow-hidden rounded-xl border border-pos-line bg-pos-paper">
+    <div className="mt-5 overflow-hidden rounded-[10px] border border-pos-line bg-pos-paper">
       <div className="grid grid-cols-[1fr_110px_110px] gap-3 border-b border-pos-line bg-pos-paper px-4 py-3 text-xs font-bold text-pos-copy">
         <span>Document</span>
         <span>Status</span>
