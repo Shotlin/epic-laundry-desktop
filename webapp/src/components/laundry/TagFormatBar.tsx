@@ -158,7 +158,7 @@ export function TagFormatBar({
       </div>
       <p className="mt-2.5 text-xs leading-4 text-pos-copy">
         {mini
-          ? "Each tag prints as its own label, in order — press Print once and the whole batch runs. In the print dialog choose your label printer and this paper size, at 100% scale."
+          ? `Each tag prints as its own label, in order. If the browser print dialog opens: Destination = your TSC printer, then under More settings set Paper size to ${format.widthMm} × ${format.heightMm} mm (add it once in the printer's Preferences → Paper/Stock if it is missing), Margins = None, Scale = 100%, Headers and footers off. A larger paper size makes the driver split one tag across two labels.`
           : `Tags print ${format.columns * format.rows} to an A4 sheet. In the print dialog use 100% / actual size so the barcode keeps its exact width.`}
         {known?.hint ? ` ${known.hint}` : ""}
         {info && info.dropped.length ? ` Not shown at this size: ${info.dropped.join(", ")}.` : ""}

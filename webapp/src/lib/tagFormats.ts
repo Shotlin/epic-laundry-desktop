@@ -99,11 +99,19 @@ const OVERRIDE_KEY = "epic-tag-format-v1";
 
 export type TagFormatOverride = { preset?: string; printDpi?: number };
 
+/**
+ * A counter computer with no saved label size. The saved shop template defaults to an A4 6-up sheet, and
+ * sending that A4 grid to a roll-label printer (TSC TE244) makes the driver cut the page across several
+ * labels, so the website starts on the small roll label instead. Choosing any size in the Print Centre
+ * replaces this. The desktop shell keeps its own behaviour.
+ */
+const WEBSITE_DEFAULT: TagFormatOverride = { preset: "thermal-50x25", printDpi: 203 };
+
 export function readTagFormatOverride(): TagFormatOverride | null {
   if (typeof window === "undefined") return null;
   try {
     const parsed = JSON.parse(window.localStorage.getItem(OVERRIDE_KEY) || "null");
-    if (!parsed) return null;
+    if (!parsed) return window.epic ? null : WEBSITE_DEFAULT;
     const preset = findTagFormat(parsed.preset)?.id;
     const printDpi = PRINTER_DPI_OPTIONS.includes(parsed.printDpi) ? parsed.printDpi : undefined;
     return preset || printDpi ? { preset, printDpi } : null;

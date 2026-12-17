@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckSquare, Download, Filter, Loader2, Plus, RefreshCw, Search, X } from 'lucide-react'
+import { CheckSquare, Download, Filter, Loader2, Plus, RefreshCw, Search, Send, X } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import OrderSummaryPage from '@/components/laundry/OrderSummaryPage'
 import { OrderStatusDialog, type StatusMove, type StatusOverride } from '@/components/laundry/OrderStatusDialog'
@@ -11,6 +11,7 @@ import { isWebOnly, sessionFromStoredCloud } from '@/lib/cloudAuth'
 import type { LaundryOrder, LaundryState } from '@/lib/laundry'
 import { canUseUi } from '@/lib/permissions'
 import { cn, formatMoney, localDateKey } from '@/lib/utils'
+import { useMessageKit, whatsappLink } from '@/lib/trackLink'
 
 type OrderPage = { items: LaundryOrder[]; total: number; page: number; pageSize: number; totalPages: number }
 type Tab = 'open' | 'booked' | 'washing' | 'ready' | 'out' | 'due' | 'given' | 'all'
@@ -45,6 +46,8 @@ export default function LaundryOrders() {
   const [selected, setSelected] = useState<string[]>([])
   const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null)
   const [notice, setNotice] = useState('')
+  const [tell, setTell] = useState<LaundryOrder | null>(null)
+  const kit = useMessageKit()
   const [move, setMove] = useState<StatusMove | null>(null)
   const [exporting, setExporting] = useState(false)
   const session = useQuery({ queryKey: ['auth-session'], queryFn: () => isWebOnly ? Promise.resolve(sessionFromStoredCloud()) : apiGet<{ user: { roles: string[] } | null }>('/auth/session') })
@@ -66,7 +69,7 @@ export default function LaundryOrders() {
   const send = (order: LaundryOrder, state: LaundryState, override?: StatusOverride) => apiPost<LaundryOrder>(`/laundry/orders/${order.id}/transition`, { state, expectedVersion: order.version, ...override })
   const transition = useMutation({
     mutationFn: ({ move: wanted, override }: { move: StatusMove; override?: StatusOverride }) => send(wanted.order, wanted.next, override),
-    onSuccess: (updated, { move: done }) => { setMove(null); setNotice(`${done.order.orderNumber}: ${STATUS[updated.state]?.words || updated.state}`); refresh() },
+    onSuccess: (updated, { move: done }) => { setMove(null); setNotice(`${done.order.orderNumber}: ${STATUS[updated.state]?.words || updated.state}`); setTell(updated.state === 'Cancelled' ? null : { ...done.order, ...updated }); refresh() },
   })
 
   const picked = rows.filter((order) => selected.includes(order.id))
@@ -112,7 +115,7 @@ export default function LaundryOrders() {
         </div>
       </header>
       <div role="tablist" aria-label="Orders by progress" className={cn('pos-bare flex shrink-0 gap-1 overflow-x-auto border-b border-pos-line px-4 pb-2.5', !id && 'md:px-5')}>{TABS.map((item) => <button key={item.id} type="button" role="tab" aria-selected={!term && tab === item.id} onClick={() => { setSearch(''); patchParams({ tab: item.id === 'open' ? '' : item.id, search: '' }) }} className={cn('flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold', !term && tab === item.id ? 'bg-pos-ink text-pos-paper' : 'text-pos-copy hover:bg-pos-soft')}>{item.label}<span className={cn('tabular-nums', !term && tab === item.id ? 'opacity-75' : 'font-normal')}>{counts[item.id]}</span></button>)}</div>
-      {notice ? <div role="status" className="flex min-h-10 shrink-0 items-center gap-2 border-b border-pos-line bg-pos-wash pl-4 pr-1 text-[13px] font-semibold"><span className="flex-1">{notice}</span><button type="button" aria-label="Dismiss" onClick={() => setNotice('')} className="grid h-9 w-9 place-items-center"><X className="h-4 w-4" /></button></div> : null}
+      {notice ? <div role="status" className="flex min-h-10 shrink-0 items-center gap-2 border-b border-pos-line bg-pos-wash pl-4 pr-1 text-[13px] font-semibold"><span className="flex-1">{notice}</span>{tell && whatsappLink(tell, kit) ? <a href={whatsappLink(tell, kit)} target="_blank" rel="noreferrer" onClick={() => setTell(null)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1ea952] px-3 text-[13px] font-bold text-white"><Send className="h-4 w-4" />Tell customer</a> : null}<button type="button" aria-label="Dismiss" onClick={() => { setNotice(''); setTell(null) }} className="grid h-9 w-9 place-items-center"><X className="h-4 w-4" /></button></div> : null}
 
       <div className="pos-scroll min-h-0 flex-1 overflow-y-auto">
         {!id && rows.length ? <div className="sticky top-0 z-10 hidden h-10 items-center gap-4 border-b border-pos-line bg-pos-paper px-5 text-[13px] font-semibold text-pos-copy lg:flex"><span className="w-[110px]">Order</span><span className="flex-1">Customer</span><span className="hidden flex-1 xl:block">Garments</span><span className="w-[92px]">Due</span><span className="w-[124px]">Progress</span><span className="w-[90px] text-right">Total</span><span className="w-[96px] text-right">To collect</span>{canMove ? <span className="w-[146px]" /> : null}</div> : null}

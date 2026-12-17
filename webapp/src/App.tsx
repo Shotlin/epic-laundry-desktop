@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api";
 import { isWebOnly, sessionFromStoredCloud } from "@/lib/cloudAuth";
 import NotOnWeb from "@/components/laundry/NotOnWeb";
+const TrackOrder = lazy(() => import("@/pages/public/TrackOrder"));
 
 // Operational pages are independently loaded. A counter opening the dashboard
 // should not pay the startup cost of reports, statutory controls, imports, or
@@ -61,6 +62,15 @@ const LaundryWebFinance = lazy(() => import("@/pages/laundry/LaundryWebFinance")
 const LaundryWebStatutory = lazy(() => import("@/pages/laundry/LaundryWebStatutory"));
 
 export function App() {
+  // The customer's status link must open for anyone, with no sign-in and none of the counter screens.
+  const location = useLocation();
+  if (location.pathname.startsWith("/track/")) {
+    return (
+      <Suspense fallback={<RouteLoading />}>
+        <Routes><Route path="/track/:token" element={<TrackOrder />} /></Routes>
+      </Suspense>
+    );
+  }
   return (
     <AuthGate>
     <Suspense fallback={<RouteLoading />}>
