@@ -18,7 +18,7 @@ import { isWebOnly, sessionFromStoredCloud } from '@/lib/cloudAuth'
 type Detail = LaundryOrder & { timeline?: Array<{ id: string; ts: string; action: string }>; notes?: string; receipt?: Receipt; tags?: TagData[]; containerTags?: TagData[] }
 
 // One colour per kind of action or fact, so a glance is enough. Tints are mixed from the colour, so they work in the dark theme too.
-const C = { violet: '#6246ea', blue: '#0a7fd1', green: '#12906a', orange: '#e0790b', red: '#d6362b', pink: '#d1388f', teal: '#0e8f9c' }
+const C = { violet: '#3048ff', blue: '#0a7fd1', green: '#12906a', orange: '#e0790b', red: '#d6362b', pink: '#d1388f', teal: '#0e8f9c' }
 const tint = (color: string, amount = 16) => `color-mix(in srgb, ${color} ${amount}%, transparent)`
 const STEPS: Array<{ state: string[]; label: string; icon: LucideIcon; color: string }> = [
   { state: ['Booked', 'Picked Up'], label: 'Booked', icon: Shirt, color: C.violet },

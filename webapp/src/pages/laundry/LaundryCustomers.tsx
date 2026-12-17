@@ -625,7 +625,7 @@ function CustomerWorkCard({ id }: { id: string }) {
           cancel={() => setEditing(null)}
         />
       ) : null}
-      <header className="mt-4 rounded-xl bg-[#17151f] p-6 text-[#eef4ef]">
+      <header className="mt-4 rounded-xl bg-[#0e0d0c] p-6 text-[#eef4ef]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="font-figure text-[28px] font-extrabold leading-tight tracking-tight">{data.customer.name}</h1>
@@ -1630,7 +1630,7 @@ function CustomerOrderJourney({ statuses }: { statuses: Record<string, number> }
     "In Process": "bg-pos-brand",
     Ready: "bg-pos-brand",
     "Out for Delivery": "bg-pos-brand",
-    Delivered: "bg-[#17151f]",
+    Delivered: "bg-[#0e0d0c]",
     Cancelled: "bg-pos-brand",
   };
   return (
@@ -1803,7 +1803,7 @@ function LifecycleMetric({
 }) {
   const styles = {
     new: "text-brand-700",
-    repeat: "text-indigo-700",
+    repeat: "text-blue-700",
     risk: "text-amber-700",
     lapsed: "text-rose-700",
     none: "text-slate-600",

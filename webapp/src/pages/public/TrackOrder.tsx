@@ -5,7 +5,7 @@ import { fetchTrack, type TrackView } from '@/lib/trackLink'
 
 type Step = { key: string; label: string; says: string; icon: LucideIcon; color: string }
 const STEPS: Step[] = [
-  { key: 'BOOKED', label: 'Booked', says: 'We have received your order', icon: Shirt, color: '#6246ea' },
+  { key: 'BOOKED', label: 'Booked', says: 'We have received your order', icon: Shirt, color: '#3048ff' },
   { key: 'IN_PROCESS', label: 'Washing', says: 'Your clothes are being cleaned', icon: WashingMachine, color: '#0a7fd1' },
   { key: 'READY', label: 'Ready', says: 'Clean, packed and ready for you', icon: PackageCheck, color: '#12906a' },
   { key: 'OUT_FOR_DELIVERY', label: 'On the way', says: 'Our captain is bringing it to you', icon: Truck, color: '#d9790b' },
@@ -21,11 +21,11 @@ const qtyOf = (item: TrackView['items'][number]) => /kilo/i.test(item.unit) || i
 export default function TrackOrder() {
   const { token = '' } = useParams()
   const track = useQuery({ queryKey: ['public-track', token], queryFn: () => fetchTrack(token), retry: false, refetchInterval: 60_000 })
-  const shell = 'min-h-dvh bg-[#f4f2fb] font-pos text-[#17151f]'
-  if (track.isLoading) return <main className={`${shell} grid place-items-center`}><Loader2 className="h-9 w-9 animate-spin text-[#6246ea]" /></main>
+  const shell = 'min-h-dvh bg-[#f2f4fb] font-pos text-[#0e0d0c]'
+  if (track.isLoading) return <main className={`${shell} grid place-items-center`}><Loader2 className="h-9 w-9 animate-spin text-[#3048ff]" /></main>
   if (track.isError || !track.data) {
     const gone = (track.error as { status?: number } | null)?.status === 404
-    return <main className={`${shell} grid place-items-center p-6 text-center`}><div className="max-w-sm"><span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-[#ffe5e2] text-[#b3261e]"><ShieldX className="h-10 w-10" /></span><h1 className="mt-5 font-figure text-2xl font-extrabold">{gone ? 'This link is not valid' : 'Could not load your order'}</h1><p className="mt-2 text-[#5a5668]">{gone ? 'Please check the link we sent you, or ask the store to send it again.' : 'Check your internet and try again.'}</p>{!gone ? <button type="button" onClick={() => void track.refetch()} className="mt-5 h-12 rounded-xl bg-[#6246ea] px-6 font-bold text-white">Try again</button> : null}</div></main>
+    return <main className={`${shell} grid place-items-center p-6 text-center`}><div className="max-w-sm"><span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-[#ffe5e2] text-[#b3261e]"><ShieldX className="h-10 w-10" /></span><h1 className="mt-5 font-figure text-2xl font-extrabold">{gone ? 'This link is not valid' : 'Could not load your order'}</h1><p className="mt-2 text-[#5a5668]">{gone ? 'Please check the link we sent you, or ask the store to send it again.' : 'Check your internet and try again.'}</p>{!gone ? <button type="button" onClick={() => void track.refetch()} className="mt-5 h-12 rounded-xl bg-[#3048ff] px-6 font-bold text-white">Try again</button> : null}</div></main>
   }
   const order = track.data
   const cancelled = order.status === 'CANCELLED'
@@ -36,7 +36,7 @@ export default function TrackOrder() {
   const colour = cancelled ? '#b3261e' : current.color
   return <main className={shell}>
     <div className="mx-auto w-full max-w-xl px-4 pb-10 pt-5">
-      <header className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[#6246ea] shadow-sm"><Sparkles className="h-6 w-6" /></span><div className="min-w-0"><p className="truncate text-lg font-extrabold leading-tight">{order.store.name}</p><p className="text-[13px] text-[#5a5668]">Track your laundry order</p></div></header>
+      <header className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[#3048ff] shadow-sm"><Sparkles className="h-6 w-6" /></span><div className="min-w-0"><p className="truncate text-lg font-extrabold leading-tight">{order.store.name}</p><p className="text-[13px] text-[#5a5668]">Track your laundry order</p></div></header>
 
       <section className="mt-5 overflow-hidden rounded-3xl text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${colour}, ${colour}cc)` }}>
         <div className="flex items-center gap-4 p-5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/20"><Icon className="h-9 w-9" strokeWidth={2.2} /></span><div className="min-w-0"><p className="text-[13px] font-semibold opacity-90">Order {order.orderNumber}</p><h1 className="font-figure text-[30px] font-extrabold leading-tight">{cancelled ? 'Cancelled' : current.label}</h1><p className="text-[15px] opacity-95">{cancelled ? 'This order was cancelled. Please contact the store.' : current.says}</p></div></div>
@@ -48,7 +48,7 @@ export default function TrackOrder() {
         <ol>{STEPS.map((step, index) => {
           const done = !cancelled && index <= at; const now = !cancelled && index === at; const time = done ? when(step.key) : ''
           return <li key={step.key} className="flex gap-4">
-            <span className="flex flex-col items-center"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white" style={{ background: done ? step.color : '#e9e6f2', color: done ? '#fff' : '#9a95ab', boxShadow: now ? `0 0 0 5px ${step.color}33` : undefined }}>{done && !now ? <CheckCircle2 className="h-6 w-6" /> : <step.icon className="h-6 w-6" />}</span>{index < STEPS.length - 1 ? <span className="my-1 w-1 flex-1 rounded-full" style={{ background: !cancelled && index < at ? step.color : '#e9e6f2', minHeight: 18 }} /> : null}</span>
+            <span className="flex flex-col items-center"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white" style={{ background: done ? step.color : '#efede9', color: done ? '#fff' : '#9a95ab', boxShadow: now ? `0 0 0 5px ${step.color}33` : undefined }}>{done && !now ? <CheckCircle2 className="h-6 w-6" /> : <step.icon className="h-6 w-6" />}</span>{index < STEPS.length - 1 ? <span className="my-1 w-1 flex-1 rounded-full" style={{ background: !cancelled && index < at ? step.color : '#efede9', minHeight: 18 }} /> : null}</span>
             <div className="pb-5 pt-1"><p className="text-[17px] font-extrabold leading-tight" style={{ color: done ? step.color : '#9a95ab' }}>{step.label}{now ? <span className="ml-2 rounded-full px-2 py-0.5 align-middle text-[11px] font-bold text-white" style={{ background: step.color }}>Now</span> : null}</p><p className="text-[14px] text-[#5a5668]">{done ? (time ? timeOf(time) : step.says) : step.says}</p></div>
           </li>
         })}</ol>
@@ -57,7 +57,7 @@ export default function TrackOrder() {
 
       <section className="mt-4 rounded-3xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 flex items-center gap-2 text-base font-extrabold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#e8f3ff] text-[#0a7fd1]"><Shirt className="h-5 w-5" /></span>Your clothes</h2>
-        <ul className="divide-y divide-[#eeecf5]">{order.items.map((item, index) => <li key={index} className="flex items-center justify-between gap-3 py-2.5"><span className="min-w-0"><span className="block truncate font-bold">{item.name}</span><span className="block text-[13px] text-[#5a5668]">{item.serviceName}</span></span><span className="shrink-0 rounded-lg bg-[#f1eefe] px-3 py-1 font-bold text-[#4f35d2]">{qtyOf(item)}</span></li>)}</ul>
+        <ul className="divide-y divide-[#f3f1ee]">{order.items.map((item, index) => <li key={index} className="flex items-center justify-between gap-3 py-2.5"><span className="min-w-0"><span className="block truncate font-bold">{item.name}</span><span className="block text-[13px] text-[#5a5668]">{item.serviceName}</span></span><span className="shrink-0 rounded-lg bg-[#eaeeff] px-3 py-1 font-bold text-[#2236d6]">{qtyOf(item)}</span></li>)}</ul>
       </section>
 
       {!cancelled ? <section className="mt-4 grid grid-cols-2 gap-3">

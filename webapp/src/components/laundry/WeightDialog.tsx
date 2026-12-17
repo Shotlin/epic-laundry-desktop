@@ -44,7 +44,7 @@ export default function WeightDialog({ title, subtitle, unitLabel, image, rate, 
     if (!valid) return
     onSave({ qty: Math.round(parsed * 1000) / 1000, pieceCount: total > 0 ? Math.round(total) : undefined, rateOverride: override, alias: alias.trim() || undefined, breakdown: counted ? breakdown : undefined, stains: stains.length ? stains : undefined, remarks: remarks.trim() || undefined })
   }
-  return <div className="fixed inset-0 z-[60] grid bg-[#17151f]/50 font-pos text-pos-ink sm:place-items-center sm:p-5">
+  return <div className="fixed inset-0 z-[60] grid bg-[#0e0d0c]/50 font-pos text-pos-ink sm:place-items-center sm:p-5">
     <section ref={focus.dialogRef} onKeyDown={focus.onKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Weight and garment details" className="h-[100dvh] w-full overflow-hidden bg-pos-paper outline-none sm:h-full sm:max-h-[620px] sm:max-w-[980px] sm:rounded-2xl">
       <form onSubmit={submit} className="flex h-full flex-col">
         <div className="pos-scroll flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">

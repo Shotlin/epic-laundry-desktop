@@ -722,7 +722,7 @@ function InvoicePreview({
     >
       <div className="flex items-start justify-between border-b border-pos-line pb-4">
         <div>
-          <p className="text-xl text-pos-ink font-figure font-bold">Epic Laundry</p>
+          <p className="text-xl text-pos-ink font-figure font-bold">Shotlin Laundry POS</p>
           <p className="mt-1 text-xs text-pos-copy">
             {order.fulfillmentMode} · Due {order.expectedDeliveryDate}
           </p>

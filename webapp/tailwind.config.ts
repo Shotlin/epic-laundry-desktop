@@ -34,9 +34,10 @@ const config: Config = {
           4: "hsl(var(--chart-4))", 5: "hsl(var(--chart-5))",
         },
         brand: {
-          50: "#F0EDFF", 100: "#E3DDFF", 200: "#CFC4FF", 300: "#B6A8FF", 400: "#8D79FF",
-          500: "#664CF0", 600: "#5138CF", 700: "#3E289F", 800: "#2C1C70", 900: "#1D124B",
+          50: "#EBEEFF", 100: "#D9DEFF", 200: "#B8C1FF", 300: "#94A1FF", 400: "#6B7DFF",
+          500: "#3048FF", 600: "#2236D6", 700: "#1A2AA8", 800: "#131F7A", 900: "#0C1450",
         },
+        signal: { DEFAULT: "#FF6A1A", soft: "#FFF0E6", strong: "#E5530A" },
         // Counter screens. Values live in index.css so light and dark switch together.
         pos: {
           ink: "var(--pos-ink)", copy: "var(--pos-copy)", line: "var(--pos-line)", field: "var(--pos-field)",

@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
+import { ShotlinLoader } from "@/components/brand/Shotlin";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { LaundryShell } from "@/components/laundry/LaundryShell";
 import { AuthGate } from "@/components/auth/AuthGate";
@@ -134,7 +135,7 @@ export function App() {
 }
 
 function RouteLoading() {
-  return <div className="grid min-h-72 place-items-center text-sm text-muted-foreground">Opening workspace…</div>;
+  return <ShotlinLoader className="min-h-72" label="Opening workspace…" />;
 }
 
 function LaundryLanding() {
@@ -156,7 +157,7 @@ function LaundryLanding() {
 function PermissionGate({ permission, children }: { permission: UiPermission; children: ReactNode }) {
   const session = useQuery({ queryKey: ['auth-session'], queryFn: () => isWebOnly ? Promise.resolve(sessionFromStoredCloud()) : apiGet<{ user: { roles: string[] } | null }>('/auth/session') })
   if (session.isLoading) return <div className="grid h-72 place-items-center text-sm text-muted-foreground">Checking your workspace access…</div>
-  if (!canUseUi(session.data?.user?.roles, permission)) return <section className="mx-auto mt-16 max-w-lg rounded-2xl border border-amber-200 bg-amber-50 p-7 text-center text-amber-950"><h1 className="font-serif text-2xl">This workspace is not assigned to your role.</h1><p className="mt-2 text-sm leading-6">Ask an owner to update your branch access if you need this part of Epic Laundry.</p></section>
+  if (!canUseUi(session.data?.user?.roles, permission)) return <section className="mx-auto mt-16 max-w-lg rounded-2xl border border-amber-200 bg-amber-50 p-7 text-center text-amber-950"><h1 className="font-serif text-2xl">This workspace is not assigned to your role.</h1><p className="mt-2 text-sm leading-6">Ask an owner to update your branch access if you need this part of Shotlin Laundry POS.</p></section>
   return <>{children}</>
 }
 

@@ -36,7 +36,7 @@ function OrderNoSeriesDialog({ saving, error, onClose, onSave }: { saving: boole
   const [prefix, setPrefix] = useState('')
   const dialog = useDialogFocus<HTMLDivElement, HTMLButtonElement>(onClose)
   const canSave = Boolean(name.trim() && prefix.trim()) && !saving
-  return <div className="fixed inset-0 z-50 grid place-items-center bg-[#17151f]/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+  return <div className="fixed inset-0 z-50 grid place-items-center bg-[#0e0d0c]/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <div ref={dialog.dialogRef} role="dialog" aria-modal="true" aria-labelledby="order-series-title" tabIndex={-1} onKeyDown={dialog.onKeyDown} className="w-full max-w-lg rounded-xl bg-pos-paper p-5 shadow-2xl sm:p-6">
       <div className="flex items-start justify-between gap-3"><div><h2 id="order-series-title" className="mt-1 text-lg text-pos-ink font-figure font-bold">Add Order No Series</h2></div><button ref={dialog.initialFocusRef} type="button" aria-label="Close series form" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg text-pos-copy hover:bg-pos-wash"><X className="h-4 w-4" /></button></div>
       <form className="mt-5 space-y-4" onSubmit={(event) => { event.preventDefault(); if (canSave) onSave({ name: name.trim(), prefix: prefix.trim() }) }}>

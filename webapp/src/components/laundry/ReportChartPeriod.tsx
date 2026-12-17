@@ -47,7 +47,7 @@ export default function ReportChartPeriod({ onChange }: { onChange: (range: Char
         {(['Week', 'Month', 'Quarter', 'Year', 'Custom'] as const).map((value) => <option key={value} value={value}>{value}</option>)}
       </select>
     </label>
-    {customOpen ? <div className="fixed inset-0 z-[80] grid place-items-center bg-[#17151f]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCustom() }}>
+    {customOpen ? <div className="fixed inset-0 z-[80] grid place-items-center bg-[#0e0d0c]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCustom() }}>
       <section role="dialog" aria-modal="true" aria-labelledby="chart-custom-range-title" className="w-full max-w-lg rounded-xl border border-pos-line bg-pos-paper p-5 shadow-2xl">
         <h2 id="chart-custom-range-title" className="mt-1 text-xl text-pos-ink font-figure font-bold">Select custom date range</h2>
         <p className="mt-1 text-xs text-pos-copy">Pick the dates to show in the chart.</p>

@@ -457,7 +457,7 @@ const settingsAreas = [
 type SettingsAreaId = (typeof settingsAreas)[number]["id"];
 type MenuItem = { label: string; detail: string; icon: typeof Building2; to?: string; area?: SettingsAreaId };
 const settingsMenu: Array<{ title: string; color: string; items: MenuItem[] }> = [
-  { title: "Shop", color: "#6246ea", items: [
+  { title: "Shop", color: "#3048ff", items: [
     { label: "Store profile & UPI QR", detail: "Name, address, payment QR", icon: Building2, area: "workspace-setup" },
     { label: "WhatsApp message templates", detail: "Words sent to customers", icon: MessageSquareText, to: "/laundry/message-templates" },
     { label: "Users & payroll", detail: "Staff, roles and salary", icon: UsersRound, to: "/laundry/management" },
@@ -622,13 +622,13 @@ export default function LaundrySettings() {
   const validDraftUpi = /^[A-Za-z0-9][A-Za-z0-9._-]{1,127}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,62}[A-Za-z0-9])?$/.test(draftUpiId);
   const qrSettingsChanged = draftUpiId !== savedUpiId || form.qrOnPrint !== savedQrOnPrint;
   const qrCanUpdate = qrSettingsChanged && (draftUpiId ? validDraftUpi : !form.qrOnPrint);
-  const currentQrDraftKey = `${draftUpiId}\u0000${form.businessName.trim() || "Epic Laundry"}`;
+  const currentQrDraftKey = `${draftUpiId}\u0000${form.businessName.trim() || "Shotlin Laundry POS"}`;
   const qrPreviewMatchesDraft = Boolean(qrPreview && qrPreviewDraftKey === currentQrDraftKey);
 
   async function generateQrPreview() {
     if (!validDraftUpi) return;
     setQrError("");
-    const payload = `upi://pay?pa=${encodeURIComponent(draftUpiId)}&pn=${encodeURIComponent(form.businessName || "Epic Laundry")}&cu=INR`;
+    const payload = `upi://pay?pa=${encodeURIComponent(draftUpiId)}&pn=${encodeURIComponent(form.businessName || "Shotlin Laundry POS")}&cu=INR`;
     try {
       const dataUrl = await QRCode.toDataURL(payload, {
         width: 220,
@@ -826,7 +826,7 @@ export default function LaundrySettings() {
   async function backup() {
     if (!window.epic) {
       setNotice(
-        "Backups are available from the Epic Laundry desktop File menu.",
+        "Backups are available from the Shotlin Laundry POS desktop File menu.",
       );
       return;
     }
@@ -846,7 +846,7 @@ export default function LaundrySettings() {
   async function restore() {
     if (!window.epic) {
       setNotice(
-        "Restore is available from the Epic Laundry desktop File menu.",
+        "Restore is available from the Shotlin Laundry POS desktop File menu.",
       );
       return;
     }
@@ -870,7 +870,7 @@ export default function LaundrySettings() {
   async function encryptedBackup() {
     if (!window.epic?.encryptedBackup) {
       setNotice(
-        "Encrypted backups are available in the Epic Laundry desktop application.",
+        "Encrypted backups are available in the Shotlin Laundry POS desktop application.",
       );
       return;
     }
@@ -890,7 +890,7 @@ export default function LaundrySettings() {
   async function encryptedRestore() {
     if (!window.epic?.encryptedRestore)
       throw new Error(
-        "Encrypted restore is available in the Epic Laundry desktop application.",
+        "Encrypted restore is available in the Shotlin Laundry POS desktop application.",
       );
     const passphrase = window.prompt(
       "Enter the encrypted backup passphrase. It cannot be recovered if lost.",
@@ -901,7 +901,7 @@ export default function LaundrySettings() {
   async function chooseBackupLocation() {
     if (!window.epic?.chooseBackupLocation) {
       setNotice(
-        "A backup destination can be selected from the Epic Laundry desktop application.",
+        "A backup destination can be selected from the Shotlin Laundry POS desktop application.",
       );
       return;
     }
@@ -1458,7 +1458,7 @@ export default function LaundrySettings() {
               </div>
               <aside className="rounded-[10px] border border-pos-line bg-pos-wash p-4 text-center">
                 <p className="text-xs font-bold text-pos-link">Invoice QR preview</p>
-                {qrPreviewMatchesDraft ? <><img src={qrPreview} alt={`UPI QR for ${form.businessName || "Epic Laundry"}`} className="mx-auto mt-3 h-40 w-40 rounded-[10px] border border-pos-line bg-pos-paper p-2" /><p className="mt-2 text-xs leading-5 text-pos-copy">{form.qrOnPrint ? "Ready to use on printed invoices after Update." : "Preview only. Turn on the print switch to include it on documents."}</p></> : <div className="mt-4 grid min-h-52 place-items-center rounded-[10px] border border-dashed border-pos-line bg-pos-paper px-4 text-xs leading-5 text-pos-copy">{qrPreview ? "UPI or store details changed. Generate a fresh preview." : "Enter a valid UPI ID, then select Generate QR."}</div>}
+                {qrPreviewMatchesDraft ? <><img src={qrPreview} alt={`UPI QR for ${form.businessName || "Shotlin Laundry POS"}`} className="mx-auto mt-3 h-40 w-40 rounded-[10px] border border-pos-line bg-pos-paper p-2" /><p className="mt-2 text-xs leading-5 text-pos-copy">{form.qrOnPrint ? "Ready to use on printed invoices after Update." : "Preview only. Turn on the print switch to include it on documents."}</p></> : <div className="mt-4 grid min-h-52 place-items-center rounded-[10px] border border-dashed border-pos-line bg-pos-paper px-4 text-xs leading-5 text-pos-copy">{qrPreview ? "UPI or store details changed. Generate a fresh preview." : "Enter a valid UPI ID, then select Generate QR."}</div>}
               </aside>
             </div>}
             {profileTab !== "upi-qr" ? <button
@@ -2399,7 +2399,7 @@ function TagTemplateConfiguratorV2({
           <div className="mt-3">
             <TagLabelPreview
               tag={SAMPLE_TAG}
-              settings={{ businessName: businessName || "Epic Laundry", tagTemplate: value }}
+              settings={{ businessName: businessName || "Shotlin Laundry POS", tagTemplate: value }}
               selected={false}
               onToggle={() => undefined}
             />
@@ -2462,7 +2462,7 @@ function RecoveryRehearsal() {
   async function verify() {
     if (!window.epic?.verifyLatestBackup) {
       setMessage(
-        "Recovery verification is available in the Epic Laundry desktop application.",
+        "Recovery verification is available in the Shotlin Laundry POS desktop application.",
       );
       return;
     }

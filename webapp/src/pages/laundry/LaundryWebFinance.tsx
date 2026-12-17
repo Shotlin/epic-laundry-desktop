@@ -103,7 +103,7 @@ export default function LaundryWebFinance() {
                 <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fontSize: 10, fill: '#718087' }} axisLine={false} tickLine={false} minTickGap={24} />
                 <YAxis tickFormatter={compact} tick={{ fontSize: 10, fill: '#718087' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<MoneyTooltip />} />
-                {showPos ? <Bar dataKey="pos" name="POS net sales" stackId="s" fill="#664cf0" /> : null}
+                {showPos ? <Bar dataKey="pos" name="POS net sales" stackId="s" fill="#3048ff" /> : null}
                 {showOnline ? <Bar dataKey="online" name="LNDRY online net sales" stackId="s" fill="#2d7b72" radius={[4, 4, 0, 0]} /> : null}
                 <Line type="monotone" dataKey="collectedPaise" name="Collected" stroke="#d88a22" strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey="expensesPaise" name="Expenses" stroke="#d46259" strokeWidth={2} dot={false} strokeDasharray="5 4" />
@@ -112,7 +112,7 @@ export default function LaundryWebFinance() {
           </div>
           <div className="sr-only">{`${chartRows.length}-day trend: ${m(s.netSalesPaise)} net sales, ${m(s.collectedPaise)} collected, ${m(s.expensesPaise)} expenses.`}</div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-pos-copy">
-            {showPos ? <Dot color="#664cf0" text="POS net sales" /> : null}{showOnline ? <Dot color="#2d7b72" text="LNDRY online net sales" /> : null}<Dot color="#d88a22" text="Collected" /><Dot color="#d46259" text="Expenses" />
+            {showPos ? <Dot color="#3048ff" text="POS net sales" /> : null}{showOnline ? <Dot color="#2d7b72" text="LNDRY online net sales" /> : null}<Dot color="#d88a22" text="Collected" /><Dot color="#d46259" text="Expenses" />
           </div>
         </Panel>
 

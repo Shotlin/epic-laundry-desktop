@@ -98,7 +98,7 @@ export async function buildTagsPdf(tags: LabelTag[], settings?: PrintSettings, l
       drawLabel(doc, layout, 0, 0);
     });
   }
-  doc.setProperties({ title, subject: `${layouts.length} tag${layouts.length === 1 ? "" : "s"} · Code 128`, creator: "Epic Laundry" });
+  doc.setProperties({ title, subject: `${layouts.length} tag${layouts.length === 1 ? "" : "s"} · Code 128`, creator: "Shotlin Laundry POS" });
   return doc;
 }
 

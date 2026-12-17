@@ -5,7 +5,7 @@ import { formatINR } from "@/lib/utils"
 
 interface Slice { mode: string; count: number; value: number }
 const COLORS: Record<string, string> = {
-  Cash: "#1A7A3C", UPI: "#3B82F6", Card: "#8B5CF6", Credit: "#F59E0B", Bank: "#10B981",
+  Cash: "#1A7A3C", UPI: "#3B82F6", Card: "#3048ff", Credit: "#F59E0B", Bank: "#10B981",
 }
 
 export function PaymentMix({ data, loading }: { data?: Slice[]; loading?: boolean }) {

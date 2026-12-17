@@ -3,7 +3,7 @@ import { ArrowLeft, CheckCircle2, KeyRound, MonitorPlay, ShieldCheck, Sparkles }
 import { apiGet, apiPost, operatorErrorMessage } from '@/lib/api'
 import { sendOtp, loginWithOtp, readStoredSession, clearStoredSession, CloudAuthError, isWebOnly } from '@/lib/cloudAuth'
 import PhoneLogin from '@/components/auth/PhoneLogin'
-import { lndryBrand } from '@/assets/generated/manifest'
+import { ShotlinLoader, ShotlinMark } from '@/components/brand/Shotlin'
 
 // When running as a plain website (no Electron `window.epic` bridge), there
 // is no local desktop server to ask about workspace mode / bootstrap status
@@ -87,7 +87,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   async function chooseWorkspace(mode: WorkspaceMode) {
     if (mode === workspace) return
-    if (!window.epic?.selectWorkspace) { setError('Workspace switching is available in the Epic Laundry desktop application.'); return }
+    if (!window.epic?.selectWorkspace) { setError('Workspace switching is available in the Shotlin Laundry POS desktop application.'); return }
     setSaving(true); setError('')
     try { await window.epic.selectWorkspace(mode) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not change workspace.') } finally { setSaving(false) }
   }
@@ -135,7 +135,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (state === 'ready') return <>{children}</>
-  if (state === 'loading') return <main className="grid min-h-screen place-items-center bg-pos-warnwash text-pos-ink"><p className="rounded-xl border border-pos-line bg-white px-5 py-3 text-sm shadow-sm">Opening your secure local workspace…</p></main>
+  if (state === 'loading') return <main className="grid min-h-screen place-items-center bg-pos-paper text-pos-ink"><ShotlinLoader label="Opening Shotlin Laundry POS…" /></main>
   if (state === 'cloud-login') return <PhoneLogin
     phone={cloudPhone} setPhone={setCloudPhone} otp={cloudOtp} setOtp={(value) => { setCloudOtp(value); setError('') }} otpSent={cloudOtpSent} devOtp={cloudDevOtp} error={error} saving={saving} onSubmit={submit}
     onResend={async () => { setError(''); setSaving(true); try { await requestCode() } catch (cause) { setError(operatorErrorMessage(cause, 'The code could not be sent. Try again.')) } finally { setSaving(false) } }}
@@ -147,7 +147,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const demo = workspace === 'demo'
   return <main className="grid min-h-screen place-items-center bg-pos-warnwash p-5 text-pos-ink">
     <section className="w-full max-w-xl rounded-xl border border-pos-line bg-white p-7">
-      <div className="mb-7 flex items-start justify-between gap-4"><div className="flex items-start gap-4"><span className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl bg-white shadow-sm"><img src={lndryBrand.mark} alt="Lndry" className="h-full w-full object-cover" /></span><div><h1 className="mt-1 text-lg font-figure font-bold">{bootstrap ? 'Set up your workspace' : 'Welcome back'}</h1></div></div><ModeBadge demo={demo} /></div>
+      <div className="mb-7 flex items-start justify-between gap-4"><div className="flex items-start gap-4"><span className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl bg-white shadow-sm"><ShotlinMark className="h-full w-full" title="Shotlin Laundry POS" /></span><div><h1 className="mt-1 text-lg font-figure font-bold">{bootstrap ? 'Set up your workspace' : 'Welcome back'}</h1></div></div><ModeBadge demo={demo} /></div>
       {bootstrap ? <p className="mb-5 text-sm leading-6 text-pos-copy">{demo ? 'You are creating an isolated training workspace. It includes clearly marked sample activity and can be reset without touching your live records.' : 'You are creating a live production workspace. No example customers, orders, captains, payments or expenses will be added.'}</p> : <p className="mb-6 text-sm leading-6 text-pos-copy">Sign in to open your authorised counter workspace.</p>}
       {bootstrap ? <div className="mb-6 grid gap-2 sm:grid-cols-3"><Step active={setupStep === 1} done={setupStep > 1} label="Business" /><Step active={setupStep === 2} done={setupStep > 2} label="Owner access" /><Step active={setupStep === 3} label="Operations" /></div> : null}
       {bootstrap ? <WorkspaceChoice active={workspace} disabled={saving} onChoose={chooseWorkspace} /> : null}

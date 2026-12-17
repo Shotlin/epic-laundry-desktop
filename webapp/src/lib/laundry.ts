@@ -297,7 +297,7 @@ export const nextLaundryState: Partial<Record<LaundryState, LaundryState>> = {
 export const stateTone: Record<LaundryState, string> = {
   Booked: "bg-sky-100 text-sky-800 ring-sky-200",
   "Picked Up": "bg-amber-100 text-amber-800 ring-amber-200",
-  "In Process": "bg-violet-100 text-violet-800 ring-violet-200",
+  "In Process": "bg-blue-100 text-blue-800 ring-blue-200",
   Ready: "bg-emerald-100 text-emerald-800 ring-emerald-200",
   "Out for Delivery": "bg-orange-100 text-orange-800 ring-orange-200",
   Delivered: "bg-slate-200 text-slate-700 ring-slate-300",

@@ -337,7 +337,7 @@ export function labelToSvg(layout: TagLabelLayout, options: { sizeInMm?: boolean
 
 export function tagLabelContext(settings?: PrintSettings, logoDataUrl?: string): LabelContext {
   return {
-    brand: settings?.businessName?.trim() || "Epic Laundry",
+    brand: settings?.businessName?.trim() || "Shotlin Laundry POS",
     template: settings?.tagTemplate,
     logoDataUrl,
     format: resolveTagFormat(settings?.tagTemplate),

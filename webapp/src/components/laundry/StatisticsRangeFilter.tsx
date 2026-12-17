@@ -44,7 +44,7 @@ export default function StatisticsRangeFilter({ label, period, options, range, o
       </label>
       <span className="text-xs font-medium text-pos-copy">{range.from} – {range.to}</span>
     </div>
-    {customOpen ? <div className="fixed inset-0 z-[80] grid place-items-center bg-[#17151f]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCustom() }}>
+    {customOpen ? <div className="fixed inset-0 z-[80] grid place-items-center bg-[#0e0d0c]/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCustom() }}>
       <section role="dialog" aria-modal="true" aria-labelledby="statistics-custom-range-title" className="w-full max-w-lg rounded-xl border border-pos-line bg-pos-paper p-5 shadow-2xl">
         <p className="text-xs font-bold text-pos-link">{label}</p>
         <h2 id="statistics-custom-range-title" className="mt-1 text-xl text-pos-ink font-figure font-bold">Select custom date range</h2>

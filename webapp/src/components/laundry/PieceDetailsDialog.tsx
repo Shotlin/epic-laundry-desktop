@@ -32,7 +32,7 @@ export default function PieceDetailsDialog({ title, subtitle, unitLabel, image, 
     const clean = Object.fromEntries(Object.entries(details).map(([key, value]) => [key, value.trim() || undefined]))
     onSave({ qty: count, rateOverride: override, ...clean, stains: stains.length ? stains : undefined })
   }
-  return <div className="fixed inset-0 z-[60] grid items-end bg-[#17151f]/50 font-pos text-pos-ink sm:place-items-center sm:p-5">
+  return <div className="fixed inset-0 z-[60] grid items-end bg-[#0e0d0c]/50 font-pos text-pos-ink sm:place-items-center sm:p-5">
     <section ref={focus.dialogRef} onKeyDown={focus.onKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Garment details" className="max-h-[100dvh] w-full overflow-hidden rounded-t-2xl bg-pos-paper outline-none sm:max-w-[640px] sm:rounded-2xl">
       <form onSubmit={submit} className="flex max-h-[100dvh] flex-col sm:max-h-[calc(100dvh-40px)]">
         <div className="pos-scroll flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-4 sm:p-5">

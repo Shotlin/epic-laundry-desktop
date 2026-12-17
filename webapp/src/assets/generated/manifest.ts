@@ -4,7 +4,7 @@
  */
 export const lndryBrand = {
   name: 'Lndry',
-  accent: '#664CF0',
+  accent: '#3048ff',
   officialMark: '/ui/app/brand/lndry-logo-source.png',
   mark: '/ui/app/brand/lndry-mark.png',
   markTight: '/ui/app/brand/lndry-mark-tight.png',
@@ -48,7 +48,7 @@ export const generatedVisualManifest = {
   brand: lndryBrand,
   garments: garmentVisuals,
   services: {
-    // Original Epic Laundry service artwork, generated for the visual booking desk.
+    // Original Shotlin Laundry POS service artwork, generated for the visual booking desk.
     // Functional service meaning continues to use the local catalogue and Lucide glyphs.
     washFold: '/ui/app/services/lndry-service-wash-fold-v1.webp',
     steamPress: '/ui/app/services/lndry-service-steam-press-v1.webp',

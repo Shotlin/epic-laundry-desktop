@@ -13,10 +13,10 @@ export type ReportPdfInput = {
 
 const PT_PER_MM = 72 / 25.4
 const LATIN1 = /^[\u0020-\u00ff]*$/
-const VIOLET = '#664cf0'
-const INK = '#241a45'
+const VIOLET = '#3048ff'
+const INK = '#1a1814'
 const MUTED = '#625c75'
-const LINE = '#e5e0f2'
+const LINE = '#e0e3f2'
 
 function wrapCanvasText(text: string, maxWidth: number, context: CanvasRenderingContext2D) {
   const output: string[] = []
@@ -94,7 +94,7 @@ function drawPageHeading(doc: jsPDF, input: ReportPdfInput, page: number, margin
   doc.text(input.context, margin, margin + 13)
   doc.text(`Showing page ${input.page} of ${input.totalPages} · ${input.totalRows} matching rows`, margin, margin + 18)
   if (input.summary) {
-    doc.setFillColor('#f0edff')
+    doc.setFillColor('#ebeeff')
     doc.roundedRect(margin, margin + 21, contentWidth, 10, 2, 2, 'F')
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(8)
@@ -158,7 +158,7 @@ export async function buildReportPdf(input: ReportPdfInput) {
       ;({ y, footerY } = renderHeader(pageNumber))
     }
     if (rowIndex % 2 === 1) {
-      doc.setFillColor('#faf9fd')
+      doc.setFillColor('#f9fafd')
       doc.rect(margin, y, contentWidth, row.height, 'F')
     }
     row.cells.forEach((cell, columnIndex) => {
@@ -179,9 +179,9 @@ export async function buildReportPdf(input: ReportPdfInput) {
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7)
     doc.setTextColor(MUTED)
-    doc.text(`Epic Laundry · Page ${index} of ${doc.getNumberOfPages()}`, pageWidth - margin, pageHeight - 5, { align: 'right' })
+    doc.text(`Shotlin Laundry POS · Page ${index} of ${doc.getNumberOfPages()}`, pageWidth - margin, pageHeight - 5, { align: 'right' })
   }
-  doc.setProperties({ title: input.title, subject: input.context, creator: 'Epic Laundry' })
+  doc.setProperties({ title: input.title, subject: input.context, creator: 'Shotlin Laundry POS' })
   return doc
 }
 

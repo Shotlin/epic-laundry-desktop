@@ -168,7 +168,7 @@ export default function LaundryReturns() {
       </article> })}</div> : <VisualEmptyState kind="quality" title="No return requests yet" detail="A request appears here with its order, reason and evidence after you review and submit it." />}
     </section>
 
-    {showReview && selectedOrder ? <div className="fixed inset-0 z-50 grid place-items-center bg-[#17151f]/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeReview() }}>
+    {showReview && selectedOrder ? <div className="fixed inset-0 z-50 grid place-items-center bg-[#0e0d0c]/55 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeReview() }}>
         <section role="dialog" aria-modal="true" aria-labelledby="return-review-title" aria-describedby="return-review-detail" className="w-full max-w-lg rounded-xl border border-pos-line bg-pos-paper p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3"><div><h2 id="return-review-title" className="mt-1 text-lg text-pos-ink font-figure font-bold">Review return request</h2></div><button type="button" aria-label="Close review" onClick={() => setShowReview(false)} className="rounded-lg p-2 text-pos-copy hover:bg-pos-soft"><X className="h-4 w-4" aria-hidden="true" /></button></div>
         <p id="return-review-detail" className="mt-2 text-sm leading-6 text-pos-copy">This saves a request for staff review. It does not refund the customer or change the order balance.</p>

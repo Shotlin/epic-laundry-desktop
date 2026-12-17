@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
-import { lndryBrand } from '@/assets/generated/manifest'
+import { ArrowLeft, ArrowRight, Loader2, Printer, ReceiptText, ScanLine, Shirt } from 'lucide-react'
+import { ShotlinCharacter, ShotlinLogo } from '@/components/brand/Shotlin'
 import { cn } from '@/lib/utils'
 
 const CODE_LENGTH = 6
@@ -31,7 +31,7 @@ export default function PhoneLogin({ phone, setPhone, otp, setOtp, otpSent, devO
 
   return <main className="grid min-h-[100dvh] bg-pos-paper font-pos text-pos-ink lg:grid-cols-[minmax(440px,1fr)_1.25fr]">
     <div className="flex flex-col px-5 py-6 sm:px-10">
-      <img src={lndryBrand.horizontal} alt="Lndry" className="w-[116px]" />
+      <ShotlinLogo size="md" />
       <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-10">
         <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-5">
           {!otpSent ? <>
@@ -55,12 +55,27 @@ export default function PhoneLogin({ phone, setPhone, otp, setOtp, otpSent, devO
             <p className="text-sm text-pos-copy">{wait > 0 ? <>Send again in <span className="tabular-nums">{wait}</span> seconds</> : <button type="button" disabled={saving} onClick={() => { setWait(RESEND_AFTER); setOtp(''); tried.current = ''; void onResend() }} className="h-11 font-semibold text-pos-link underline-offset-2 hover:underline">Send the code again</button>}</p>
           </>}
         </form>
+        <p className="mt-8 text-xs text-pos-copy">A product of <a href="https://shotlin.in" target="_blank" rel="noreferrer" className="font-bold text-pos-link hover:underline">Shotlin</a> · shotlin.in</p>
         {onOpenDemo ? <button type="button" disabled={saving} onClick={onOpenDemo} className="mt-6 h-11 w-fit text-sm font-semibold text-pos-link">Open the demo workspace</button> : null}
       </div>
     </div>
-    <div aria-hidden="true" className="relative hidden overflow-hidden bg-[#6246ea] lg:block">
-      <p className="px-12 pt-[9vh] font-figure text-[clamp(36px,3.6vw,56px)] font-extrabold leading-[1.04] tracking-tight text-white">Bill, tag and track<br />every garment.</p>
-      <img src="/ui/app/illustrations/lndry-pos-preview-v1.webp" alt="" className="absolute left-12 top-[calc(9vh+170px)] w-[1000px] max-w-none rounded-xl border-2 border-[#17151f] shadow-[6px_8px_0_#17151f]" />
+    <div aria-hidden="true" className="relative hidden overflow-hidden bg-[#3048ff] lg:block">
+      <div className="absolute inset-0 opacity-[.16]" style={{ backgroundImage: 'radial-gradient(#fff 1.4px, transparent 1.4px)', backgroundSize: '26px 26px' }} />
+      <div className="absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full bg-[#ff6a1a]" />
+      <div className="absolute -bottom-32 -left-20 h-[320px] w-[320px] rounded-full bg-[#2236d6]" />
+      <div className="relative flex h-full flex-col justify-between px-12 pb-10 pt-[9vh]">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#0e0d0c] bg-white px-3.5 py-1.5 text-[12px] font-extrabold uppercase tracking-[.14em] text-[#0e0d0c] shadow-[3px_3px_0_#0e0d0c]">Shotlin Laundry POS</span>
+          <p className="mt-6 font-figure text-[clamp(36px,3.6vw,56px)] font-extrabold leading-[1.04] tracking-tight text-white">Bill, tag and track<br />every garment.</p>
+          <p className="mt-4 max-w-[430px] text-[17px] leading-7 text-white/85">One counter for booking, tags, payments and delivery. Built by Shotlin for busy laundry shops.</p>
+        </div>
+        <div className="grid grid-cols-[auto_1fr] items-end gap-8">
+          <ShotlinCharacter className="scale-[1.15]" />
+          <div className="mb-6 grid max-w-[420px] grid-cols-2 gap-3">
+            {[[Shirt, 'Book orders', '#ff6a1a'], [ScanLine, 'Scan tags', '#0e0d0c'], [Printer, 'Print labels', '#2236d6'], [ReceiptText, 'Take payment', '#12906a']].map(([Icon, label, color]) => { const I = Icon as typeof Shirt; return <span key={label as string} className="flex items-center gap-3 rounded-[12px] border-2 border-[#0e0d0c] bg-white px-3 py-3 text-[15px] font-bold text-[#0e0d0c] shadow-[4px_4px_0_#0e0d0c]"><span className="grid h-9 w-9 place-items-center rounded-[9px] text-white" style={{ background: color as string }}><I className="h-5 w-5" /></span>{label as string}</span> })}
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 }

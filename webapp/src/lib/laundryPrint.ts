@@ -151,7 +151,7 @@ export async function buildLaundryPrintHtml(
   settings?: PrintSettings,
   requestedTags?: PrintTag[],
 ) {
-  const businessName = settings?.businessName?.trim() || "Epic Laundry";
+  const businessName = settings?.businessName?.trim() || "Shotlin Laundry POS";
   const logo = await imageDataUrl(
     settings?.logoDataUrl?.startsWith("data:image/")
       ? settings.logoDataUrl
@@ -216,7 +216,7 @@ export async function buildLaundryCorrectionPrintHtml(
   correction: PrintCorrection,
   settings?: PrintSettings,
 ) {
-  const businessName = settings?.businessName?.trim() || "Epic Laundry";
+  const businessName = settings?.businessName?.trim() || "Shotlin Laundry POS";
   const logo = await imageDataUrl(
     settings?.logoDataUrl?.startsWith("data:image/")
       ? settings.logoDataUrl
@@ -225,7 +225,7 @@ export async function buildLaundryCorrectionPrintHtml(
   const logoMarkup = logo
     ? `<img src="${logo}" alt="${escapeHtml(businessName)}" class="brand-mark">`
     : `<span class="brand-fallback">EL</span>`;
-  const body = `<header>${logoMarkup}<div><strong>${escapeHtml(businessName)}</strong><small>Customer quality correction</small></div></header><div class="eyebrow">Customer care document</div><h1>${escapeHtml(correction.decision)} resolution</h1><div class="line-items"><div><span>Document</span><strong>${escapeHtml(correction.id)}</strong></div><div><span>Order</span><strong>${escapeHtml(correction.orderId)}</strong></div><div><span>Garment unit</span><strong>${escapeHtml(correction.garmentUnitId)}</strong></div><div><span>Issued</span><strong>${escapeHtml(new Date(correction.issuedAt).toLocaleString("en-IN"))}</strong></div></div><blockquote>${escapeHtml(correction.customerMessage)}</blockquote><p class="muted">This printed copy is a customer-safe communication. The original quality claim remains immutable in the Epic Laundry audit trail.</p>`;
+  const body = `<header>${logoMarkup}<div><strong>${escapeHtml(businessName)}</strong><small>Customer quality correction</small></div></header><div class="eyebrow">Customer care document</div><h1>${escapeHtml(correction.decision)} resolution</h1><div class="line-items"><div><span>Document</span><strong>${escapeHtml(correction.id)}</strong></div><div><span>Order</span><strong>${escapeHtml(correction.orderId)}</strong></div><div><span>Garment unit</span><strong>${escapeHtml(correction.garmentUnitId)}</strong></div><div><span>Issued</span><strong>${escapeHtml(new Date(correction.issuedAt).toLocaleString("en-IN"))}</strong></div></div><blockquote>${escapeHtml(correction.customerMessage)}</blockquote><p class="muted">This printed copy is a customer-safe communication. The original quality claim remains immutable in the Shotlin Laundry POS audit trail.</p>`;
   return documentHtml("Customer correction", body, "correction-page");
 }
 
@@ -235,7 +235,7 @@ function documentHtml(
   pageClass: string,
   extraCss = "",
 ) {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)} · Epic Laundry</title><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)} · Shotlin Laundry POS</title><style>
     @page{size:A4;margin:8mm}*{box-sizing:border-box}body{font-family:"Segoe UI",Arial,sans-serif;color:#17353c;margin:0;background:#fff}.${pageClass}{max-width:194mm;margin:0 auto;padding:2mm}.eyebrow{margin-top:8mm;color:#3a7d78;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:23px;line-height:1.1;margin:3mm 0 1.5mm}.muted{color:#718087;font-size:11px;margin:0}header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #c7d7d0;padding-bottom:4mm}header strong{display:block;font-size:20px;letter-spacing:-.02em}header small{display:block;color:#718087;font-size:9px;margin-top:2px}.brand-mark,.brand-fallback{width:34px;height:34px;object-fit:contain}.brand-fallback{display:grid;place-items:center;border-radius:9px;background:#123039;color:#f2c66d;font-weight:900}.line-items{margin-top:9mm;border-top:1px solid #d8e2dd}.line-items>div,.totals>div{display:flex;justify-content:space-between;gap:12px;padding:3mm 0;border-bottom:1px solid #e8eeeb;font-size:12px}.line-items small{display:block;color:#718087;font-size:10px;margin-top:1px}.totals{margin-top:6mm}.totals .grand{border-top:1.5px solid #123039;border-bottom:0;font-size:16px;padding-top:4mm}blockquote{margin:10mm 0;padding:5mm;border-left:1.5mm solid #e6bc65;background:#f7faf7;line-height:1.6;font-size:14px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}${extraCss}
   </style></head><body><div class="${pageClass}">${body}</div></body></html>`;
 }

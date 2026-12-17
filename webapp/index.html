@@ -3,11 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/ui/app/brand/lndry-mark.png" />
-    <title>Epic Laundry — Counter Desk</title>
+    <meta name="theme-color" content="#3048ff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Shotlin Laundry POS</title>
+    <style>
+      #boot{position:fixed;inset:0;display:grid;place-items:center;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0e0d0c}
+      #boot .w{display:flex;flex-direction:column;align-items:center;gap:14px}
+      #boot svg{width:132px;height:142px;animation:b 1.4s ease-in-out infinite}
+      #boot .s{width:92px;height:10px;border-radius:99px;background:rgba(14,13,12,.15);animation:sh 1.4s ease-in-out infinite}
+      #boot p{margin:0;font-weight:800;font-size:15px}
+      #boot .d{animation:sp 2.4s linear infinite;transform-origin:80px 96px}
+      @keyframes b{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+      @keyframes sp{to{transform:rotate(360deg)}}
+      @keyframes sh{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.7)}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot" role="status" aria-live="polite"><div class="w">
+      <svg viewBox="0 0 160 170" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F82FF"/><stop offset=".55" stop-color="#3048FF"/><stop offset="1" stop-color="#1C2FC2"/></linearGradient><radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6F86FF"/><stop offset="1" stop-color="#101A66"/></radialGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA05C"/><stop offset="1" stop-color="#FF5A0F"/></linearGradient><clipPath id="c"><circle cx="80" cy="96" r="38"/></clipPath></defs><rect x="30" y="152" width="22" height="12" rx="6" fill="#0E0D0C"/><rect x="108" y="152" width="22" height="12" rx="6" fill="#0E0D0C"/><rect x="14" y="10" width="132" height="148" rx="30" fill="url(#a)" stroke="#0E0D0C" stroke-width="5"/><circle cx="42" cy="36" r="6" fill="#FF6A1A" stroke="#0E0D0C" stroke-width="3"/><circle cx="60" cy="36" r="6" fill="#fff" stroke="#0E0D0C" stroke-width="3"/><rect x="96" y="30" width="38" height="12" rx="6" fill="#0E0D0C" opacity=".85"/><circle cx="80" cy="96" r="48" fill="#fff" stroke="#0E0D0C" stroke-width="5"/><circle cx="80" cy="96" r="38" fill="url(#g)"/><g clip-path="url(#c)"><g class="d"><path d="M30 98C48 76 64 80 80 96S112 114 130 90V150H30Z" fill="url(#w)"/></g></g><ellipse cx="67" cy="88" rx="5" ry="6.5" fill="#fff"/><ellipse cx="93" cy="88" rx="5" ry="6.5" fill="#fff"/><circle cx="68.5" cy="89" r="2.6" fill="#0E0D0C"/><circle cx="94.5" cy="89" r="2.6" fill="#0E0D0C"/><path d="M71 103q9 8 18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+      <div class="s"></div><p>Opening Shotlin Laundry POS…</p></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

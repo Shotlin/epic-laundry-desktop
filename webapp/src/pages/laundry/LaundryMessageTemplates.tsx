@@ -14,10 +14,10 @@ const DEFAULTS: MessageTemplate[] = [
 ]
 const PLACEHOLDERS = ['Brand', 'CustomerName', 'CustomerPhone', 'OrderNo', 'InvoiceNo', 'OrderDate', 'DeliveryDate', 'TotalGarments', 'TotalAmount', 'Paid', 'Balance', 'OverallPendingAmount', 'Remarks', 'StainDetails', 'PackageDetails', 'InvoiceUrl', 'ImageDownloadPage', 'TrackOrderUrl', 'ReviewSection', 'TeamName']
 const PREVIEW_VALUES: Record<string, string> = {
-  Brand: 'Epic Laundry', CustomerName: 'Alex', CustomerPhone: 'Customer phone', OrderNo: 'EL-1042', InvoiceNo: 'INV-1042',
+  Brand: 'Shotlin Laundry POS', CustomerName: 'Alex', CustomerPhone: 'Customer phone', OrderNo: 'EL-1042', InvoiceNo: 'INV-1042',
   OrderDate: '29 Sep 2026', DeliveryDate: '2 Oct 2026', TotalGarments: '4', TotalAmount: '₹480', Paid: '₹200', Balance: '₹280',
   OverallPendingAmount: '₹280', Remarks: 'Care instructions', StainDetails: '', PackageDetails: '', InvoiceUrl: 'Invoice link',
-  ImageDownloadPage: 'Photo link', TrackOrderUrl: 'Tracking link', ReviewSection: '', TeamName: 'Epic Laundry',
+  ImageDownloadPage: 'Photo link', TrackOrderUrl: 'Tracking link', ReviewSection: '', TeamName: 'Shotlin Laundry POS',
 }
 
 export default function LaundryMessageTemplates() {
@@ -146,7 +146,7 @@ function TemplateEditor({ template, saving, error, onClose, onSave }: { template
     requestAnimationFrame(() => { field.focus(); field.setSelectionRange(start + token.length, start + token.length) })
   }
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#17151f]/55 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#0e0d0c]/55 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <div ref={dialog.dialogRef} role="dialog" aria-modal="true" aria-labelledby="template-editor-title" tabIndex={-1} onKeyDown={dialog.onKeyDown} className="max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-pos-paper p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div><h2 id="template-editor-title" className="mt-1 text-lg text-pos-ink font-figure font-bold">Edit {template.label}</h2></div>

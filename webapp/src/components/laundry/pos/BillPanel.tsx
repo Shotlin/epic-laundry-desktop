@@ -33,7 +33,7 @@ export default function BillPanel(props: {
   const noteCount = (props.notes.trim() ? 1 : 0) + (props.photoPath ? 1 : 0)
   const money = 'flex h-11 min-w-0 flex-1 flex-col justify-center rounded-[9px] border border-pos-line px-2 text-left leading-tight hover:bg-pos-wash'
   return <>
-    {props.open ? <button type="button" aria-label="Close bill" onClick={props.onClose} className="fixed inset-y-0 left-0 z-30 hidden w-full bg-[#17151f]/50 md:block lg:hidden" /> : null}
+    {props.open ? <button type="button" aria-label="Close bill" onClick={props.onClose} className="fixed inset-y-0 left-0 z-30 hidden w-full bg-[#0e0d0c]/50 md:block lg:hidden" /> : null}
     <aside aria-label="Bill" className={cn('fixed inset-y-0 right-0 z-40 w-full flex-col overflow-y-auto border-l border-pos-line bg-pos-paper md:w-[420px] lg:static lg:z-auto lg:flex lg:w-[348px] lg:shrink-0 xl:w-[384px]', props.open ? 'flex' : 'hidden')}>
       <div className="flex h-[46px] shrink-0 items-center gap-1 pl-4 pr-2">
         <strong className="flex-1 font-bold">{lines.length ? `${lines.length} ${lines.length === 1 ? 'item' : 'items'}` : 'Bill'}</strong>

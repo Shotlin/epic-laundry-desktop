@@ -4,30 +4,28 @@
 
 @layer base {
   :root {
-    /* Lndry command system — derived from the violet logo mark (#664CF0).
-       These are semantic tokens, not a second visual system. */
-    --background: 255 28% 97%;
-    --foreground: 252 35% 16%;
+    /* Shotlin Laundry POS: Shotlin blue (#3048FF) led, orange (#FF6A1A) as the signal colour, warm paper and ink. */
+    --background: 36 20% 96%;
+    --foreground: 30 8% 6%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 30 8% 6%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 251 84% 62%;              /* Lndry violet #664CF0 */
+    --popover-foreground: 30 8% 6%;
+    --primary: 233 100% 59%;             /* Shotlin blue #3048FF */
     --primary-foreground: 0 0% 100%;
-    --secondary: 258 34% 94%;
-    --secondary-foreground: 252 35% 16%;
-    --muted: 258 30% 94%;
-    --muted-foreground: 250 12% 43%;
-    --accent: 252 94% 94%;
-    --accent-foreground: 251 64% 45%;
+    --secondary: 36 18% 93%;
+    --secondary-foreground: 30 8% 6%;
+    --muted: 36 18% 93%;
+    --muted-foreground: 32 7% 43%;
+    --accent: 228 100% 96%;
+    --accent-foreground: 233 70% 42%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 252 20% 88%;
-    --input: 252 20% 88%;
-    --ring: 251 84% 62%;
-    /* Chart palette — violet-led, with semantic comparison colours. */
-    --chart-1: 251 84% 62%;
-    --chart-2: 276 73% 62%;
+    --border: 36 14% 87%;
+    --input: 36 14% 87%;
+    --ring: 233 100% 59%;
+    --chart-1: 233 100% 59%;
+    --chart-2: 22 100% 55%;
     --chart-3: 212 88% 52%;
     --chart-4: 158 58% 38%;
     --chart-5: 37 92% 52%;
@@ -37,32 +35,33 @@
     --danger: #DC2626; --danger-bg: #FEF2F2;
     --info: #2563EB; --info-bg: #EFF6FF;
 
-    /* Dark navy command rail (ERP desk aesthetic) */
-    --rail: 252 38% 15%;
-    --rail-foreground: 260 35% 95%;
-    --rail-muted: 254 18% 67%;
-    --rail-active: 251 84% 62%;
-    --rail-hover: 252 34% 22%;
+    --rail: 230 30% 8%;
+    --rail-foreground: 36 20% 95%;
+    --rail-muted: 230 12% 62%;
+    --rail-active: 233 100% 59%;
+    --rail-hover: 230 26% 16%;
 
-    --lndry-ink: #241a45;
-    --lndry-ink-soft: #352a63;
-    --lndry-brand: #664cf0;
-    --lndry-brand-strong: #5138cf;
-    --lndry-brand-wash: #f0edff;
-    --lndry-brand-mist: #e3ddff;
-    --lndry-canvas: #f8f7fc;
-    --lndry-paper: #fffefe;
-    --lndry-line: #e5e0f2;
-    --lndry-copy: #4f4a62;
-    --lndry-muted: #767086;
+    --lndry-ink: #0e0d0c;
+    --lndry-ink-soft: #26231f;
+    --lndry-brand: #3048ff;
+    --lndry-brand-strong: #2236d6;
+    --lndry-brand-wash: #ebeeff;
+    --lndry-brand-mist: #d9deff;
+    --lndry-canvas: #f7f5f1;
+    --lndry-paper: #fffefd;
+    --lndry-line: #e6e2da;
+    --lndry-copy: #4d4942;
+    --lndry-muted: #77726a;
     --lndry-success: #187b5c;
     --lndry-success-wash: #e9f7f1;
     --lndry-attention: #a96916;
     --lndry-attention-wash: #fff3d7;
+    --shotlin-orange: #ff6a1a;
+    --shotlin-orange-wash: #fff0e6;
 
-    /* Counter screens (billing, order page): white, ink and the LNDRY website violet. */
-    --pos-ink: #17151f; --pos-copy: #5a5668; --pos-line: #e5e3ee; --pos-field: #cfcbdd;
-    --pos-paper: #ffffff; --pos-soft: #f3f2f7; --pos-wash: #f1eefe; --pos-brand: #6246ea; --pos-link: #4f35d2;
+    /* Counter screens (billing, order page). */
+    --pos-ink: #0e0d0c; --pos-copy: #55514a; --pos-line: #e6e2da; --pos-field: #cfcac0;
+    --pos-paper: #ffffff; --pos-soft: #f4f2ee; --pos-wash: #eaeeff; --pos-brand: #3048ff; --pos-link: #2236d6;
     --pos-danger: #b3261e; --pos-good: #146b4f; --pos-goodwash: #e6f5ee; --pos-warn: #7a4b00; --pos-warnwash: #fff4d9;
 
     --sidebar-width: 250px;
@@ -71,27 +70,27 @@
   }
 
   .dark {
-    --background: 222 47% 8%;
-    --foreground: 213 30% 92%;
-    --card: 222 40% 11%;
-    --card-foreground: 213 30% 92%;
-    --popover: 222 40% 11%;
-    --popover-foreground: 213 30% 92%;
-    --primary: 251 84% 68%;
+    --background: 30 8% 7%;
+    --foreground: 36 20% 93%;
+    --card: 30 8% 10%;
+    --card-foreground: 36 20% 93%;
+    --popover: 30 8% 10%;
+    --popover-foreground: 36 20% 93%;
+    --primary: 233 100% 68%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 222 33% 16%;
-    --secondary-foreground: 213 30% 92%;
-    --muted: 222 33% 16%;
-    --muted-foreground: 215 20% 60%;
-    --accent: 255 26% 23%;
-    --accent-foreground: 252 94% 88%;
+    --secondary: 30 6% 16%;
+    --secondary-foreground: 36 20% 93%;
+    --muted: 30 6% 16%;
+    --muted-foreground: 33 8% 62%;
+    --accent: 232 40% 22%;
+    --accent-foreground: 230 100% 88%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 222 25% 20%;
-    --input: 222 25% 20%;
-    --ring: 251 84% 68%;
-    --chart-1: 251 84% 68%;
-    --chart-2: 276 76% 72%;
+    --border: 30 6% 20%;
+    --input: 30 6% 20%;
+    --ring: 233 100% 68%;
+    --chart-1: 233 100% 68%;
+    --chart-2: 22 100% 62%;
     --chart-3: 158 55% 58%;
     --chart-4: 37 90% 65%;
     --chart-5: 212 82% 70%;
@@ -99,24 +98,24 @@
     --warning: #F59E0B; --warning-bg: rgba(245,158,11,0.14);
     --danger: #F87171; --danger-bg: rgba(239,68,68,0.14);
     --info: #60A5FA; --info-bg: rgba(59,130,246,0.14);
-    --rail: 222 55% 6%;
-    --rail-foreground: 213 30% 88%;
-    --rail-muted: 217 20% 50%;
-    --rail-hover: 217 33% 16%;
-    --pos-ink: #f1edf9; --pos-copy: #b9b2c8; --pos-line: #35313f; --pos-field: #4a4458;
-    --pos-paper: #17151f; --pos-soft: #24212d; --pos-wash: #2c2545; --pos-brand: #6f55f2; --pos-link: #bdb0ff;
+    --rail: 30 8% 5%;
+    --rail-foreground: 36 20% 90%;
+    --rail-muted: 33 8% 52%;
+    --rail-hover: 30 6% 14%;
+    --pos-ink: #f4f2ee; --pos-copy: #bdb8ad; --pos-line: #34322e; --pos-field: #4a4741;
+    --pos-paper: #141310; --pos-soft: #1f1d1a; --pos-wash: #1c2459; --pos-brand: #5468ff; --pos-link: #a9b5ff;
     --pos-danger: #ff9d94; --pos-good: #a9dfc8; --pos-goodwash: #21382f; --pos-warn: #ffd48a; --pos-warnwash: #3d301c;
-    --lndry-dark-canvas: #14121c;
-    --lndry-dark-paper: #201e2a;
-    --lndry-dark-raised: #292634;
-    --lndry-dark-rail: #191722;
-    --lndry-dark-foreground: #f1edf9;
-    --lndry-dark-copy: #d2cbdc;
-    --lndry-dark-muted: #b1a9bf;
-    --lndry-dark-line: #3a3546;
-    --lndry-dark-brand: #b8aaff;
-    --lndry-dark-brand-wash: #322a4d;
-    --lndry-dark-brand-mist: #39334b;
+    --lndry-dark-canvas: #11100e;
+    --lndry-dark-paper: #1c1a17;
+    --lndry-dark-raised: #262320;
+    --lndry-dark-rail: #171512;
+    --lndry-dark-foreground: #f4f2ee;
+    --lndry-dark-copy: #d6d1c6;
+    --lndry-dark-muted: #b3ada1;
+    --lndry-dark-line: #3a3732;
+    --lndry-dark-brand: #aab5ff;
+    --lndry-dark-brand-wash: #1e2552;
+    --lndry-dark-brand-mist: #29305f;
     --lndry-dark-success: #a9dfc8;
     --lndry-dark-success-wash: #21382f;
     --lndry-dark-attention: #ffd48a;
@@ -135,8 +134,8 @@
   .pos-btn { @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-pos-line bg-pos-paper px-3 text-[13px] font-semibold text-pos-ink transition-colors hover:bg-pos-wash focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-50; }
   .pos-fill { @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-pos-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-50; }
   /* The one main action on a counter screen: the website's outlined button. */
-  .pos-main { @apply inline-flex h-[54px] items-center justify-center gap-2 rounded-[10px] border-2 border-[#17151f] bg-pos-brand px-4 text-base font-bold text-white transition-transform focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-300 active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:border-pos-line disabled:bg-pos-soft disabled:text-pos-copy; box-shadow: 3px 4px 0 #17151f; }
-  .dark .pos-main { border-color: #bdb0ff; box-shadow: 3px 4px 0 #bdb0ff; }
+  .pos-main { @apply inline-flex h-[54px] items-center justify-center gap-2 rounded-[10px] border-2 border-[#0e0d0c] bg-pos-brand px-4 text-base font-bold text-white transition-transform focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-300 active:translate-x-[2px] active:translate-y-[2px] disabled:cursor-not-allowed disabled:border-pos-line disabled:bg-pos-soft disabled:text-pos-copy; box-shadow: 3px 4px 0 #0e0d0c; }
+  .dark .pos-main { border-color: #a9b5ff; box-shadow: 3px 4px 0 #a9b5ff; }
   .pos-main:active, .pos-main:disabled { box-shadow: none !important; }
   .pos-field { @apply h-11 w-full min-w-0 rounded-lg border border-pos-field bg-pos-paper px-3 text-[15px] text-pos-ink outline-none placeholder:text-pos-copy focus:border-pos-brand focus:ring-2 focus:ring-brand-200; }
   .pos-label { @apply flex min-w-0 flex-col gap-1 text-[13px] font-semibold text-pos-ink; }
@@ -144,11 +143,11 @@
   .dark .font-pos input[class~="bg-transparent"] { background-color: transparent !important; }
   .pos-bare { scrollbar-width: none; }
   .pos-bare::-webkit-scrollbar { display: none; }
-  .grad-blue { background: linear-gradient(135deg, #664cf0 0%, #5138cf 55%, #37238d 100%); }
+  .grad-blue { background: linear-gradient(135deg, #3048ff 0%, #2236d6 55%, #23368d 100%); }
   .grad-mesh {
     background:
-      radial-gradient(1200px circle at 0% 0%, rgba(102,76,240,0.12), transparent 40%),
-      radial-gradient(900px circle at 100% 0%, rgba(175,152,255,0.16), transparent 45%);
+      radial-gradient(1200px circle at 0% 0%, rgba(48,72,255,0.12), transparent 40%),
+      radial-gradient(900px circle at 100% 0%, rgba(255,106,26,0.10), transparent 45%);
   }
   .ring-focus { @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1; }
   .card-hover { @apply transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5; }
@@ -254,7 +253,7 @@
     content: "Lndry";
     display: block;
     margin: 0 0 10px;
-    color: #664cf0;
+    color: #3048ff;
     font-size: 18px;
     font-weight: 800;
     letter-spacing: .08em;
@@ -287,38 +286,38 @@
   [class~="text-[#4d8982]"], [class~="text-[#315d57]"], [class~="text-[#52676c]"], [class~="text-[#617178]"] { color: var(--lndry-copy) !important; }
   [class~="text-[#718087]"], [class~="text-[#74848a]"], [class~="text-[#819095]"] { color: var(--lndry-muted) !important; }
   [class~="text-[#855815]"], [class~="text-[#9a6518]"] { color: var(--lndry-attention) !important; }
-  [class~="text-[#a8c4bc]"], [class~="text-[#b8d3c8]"], [class~="text-[#bfd0c9]"], [class~="text-[#e7f3ef]"], [class~="text-[#a8ddd5]"], [class~="text-[#b4ded8]"], [class~="text-[#c7dfdc]"], [class~="text-[#cbdedc]"] { color: #ddd7ff !important; }
+  [class~="text-[#a8c4bc]"], [class~="text-[#b8d3c8]"], [class~="text-[#bfd0c9]"], [class~="text-[#e7f3ef]"], [class~="text-[#a8ddd5]"], [class~="text-[#b4ded8]"], [class~="text-[#c7dfdc]"], [class~="text-[#cbdedc]"] { color: #d7deff !important; }
 
   [class~="border-[#263f44]/10"], [class~="border-[#263f44]/8"], [class~="border-[#263f44]/12"], [class~="border-[#263f44]/15"] { border-color: color-mix(in srgb, var(--lndry-line) 78%, transparent) !important; }
   [class~="border-[#39786f]"], [class~="border-[#57978d]"], [class~="border-[#39786f]/20"], [class~="border-[#39786f]/25"], [class~="border-[#39786f]/30"] { border-color: color-mix(in srgb, var(--lndry-brand) 55%, transparent) !important; }
   [class~="focus:border-[#438b82]"], [class~="focus:border-[#39786f]"] { border-color: var(--lndry-brand) !important; }
   [class~="focus:ring-[#3a7d78]"], [class~="focus:ring-[#b9ded6]"] { --tw-ring-color: color-mix(in srgb, var(--lndry-brand) 35%, transparent) !important; }
-  [class~="hover:bg-[#1b454e]"]:hover, [class~="hover:bg-[#1d4a53]"]:hover, [class~="hover:bg-[#142b3c]"]:hover { background-color: #3a2d78 !important; }
+  [class~="hover:bg-[#1b454e]"]:hover, [class~="hover:bg-[#1d4a53]"]:hover, [class~="hover:bg-[#142b3c]"]:hover { background-color: #2d3b78 !important; }
   [class~="hover:bg-[#e6e5df]"]:hover, [class~="hover:bg-[#eeece6]"]:hover, [class~="hover:bg-[#edf5f1]"]:hover, [class~="hover:bg-[#edf4ef]"]:hover { background-color: var(--lndry-brand-wash) !important; }
   [class~="hover:border-[#84b7af]"]:hover { border-color: color-mix(in srgb, var(--lndry-brand) 60%, transparent) !important; }
   [class~="hover:text-[#174945]"]:hover, [class~="hover:text-[#17353c]"]:hover { color: var(--lndry-brand-strong) !important; }
   [class~="accent-[#2a8e84]"] { accent-color: var(--lndry-brand) !important; }
 }
 
-/* Dark operator theme: retain Epic Laundry's violet, evergreen and gold
+/* Dark operator theme: retain the Shotlin blue, evergreen and gold
    accents while giving hard-coded legacy surfaces a coherent night palette. */
 @layer utilities {
   .dark body { background-color: var(--lndry-dark-canvas); color: var(--lndry-dark-foreground); }
-  .dark [class~="bg-[#f3f1ec]"], .dark [class~="bg-[#f8f7f3]"], .dark [class~="bg-[#f8f7f3]/90"], .dark [class~="bg-[#fafaf7]"], .dark [class~="bg-[#fbfbf9]"], .dark [class~="bg-[#f5f5f1]"], .dark [class~="bg-[#f8f7fc]"], .dark [class~="bg-background"] { background-color: var(--lndry-dark-canvas) !important; }
+  .dark [class~="bg-[#f3f1ec]"], .dark [class~="bg-[#f8f7f3]"], .dark [class~="bg-[#f8f7f3]/90"], .dark [class~="bg-[#fafaf7]"], .dark [class~="bg-[#fbfbf9]"], .dark [class~="bg-[#f5f5f1]"], .dark [class~="bg-[#f7f8fc]"], .dark [class~="bg-background"] { background-color: var(--lndry-dark-canvas) !important; }
   .dark [class~="bg-white"], .dark [class~="bg-[#fffdf8]"], .dark [class~="bg-[#fffdf9]"], .dark [class~="bg-[#fcfcfa]"], .dark [class~="bg-[#fafbf9]"], .dark [class~="bg-[#fafbf8]"], .dark [class~="bg-card"], .dark [class~="bg-popover"] { background-color: var(--lndry-dark-paper) !important; }
-  .dark [class~="bg-[#fafaf7]"], .dark [class~="bg-[#fbfbf9]"], .dark [class~="bg-[#fbfbf8]"], .dark [class~="bg-[#fcfcfa]"], .dark [class~="bg-[#fafbf9]"], .dark [class~="bg-[#fafbf8]"], .dark [class~="bg-[#fbfcfa]"], .dark [class~="bg-[#f7f8f5]"], .dark [class~="bg-[#f7f8f4]"], .dark [class~="bg-[#f8fbf8]"], .dark [class~="bg-[#f4fbf8]"], .dark [class~="bg-[#f1f7f3]"], .dark [class~="bg-[#f3faf6]"], .dark [class~="bg-[#f4faf5]"], .dark [class~="bg-[#faf9ff]"], .dark [class~="bg-muted"] { background-color: var(--lndry-dark-raised) !important; }
+  .dark [class~="bg-[#fafaf7]"], .dark [class~="bg-[#fbfbf9]"], .dark [class~="bg-[#fbfbf8]"], .dark [class~="bg-[#fcfcfa]"], .dark [class~="bg-[#fafbf9]"], .dark [class~="bg-[#fafbf8]"], .dark [class~="bg-[#fbfcfa]"], .dark [class~="bg-[#f7f8f5]"], .dark [class~="bg-[#f7f8f4]"], .dark [class~="bg-[#f8fbf8]"], .dark [class~="bg-[#f4fbf8]"], .dark [class~="bg-[#f1f7f3]"], .dark [class~="bg-[#f3faf6]"], .dark [class~="bg-[#f4faf5]"], .dark [class~="bg-[#f9faff]"], .dark [class~="bg-muted"] { background-color: var(--lndry-dark-raised) !important; }
   .dark [class~="bg-[#123039]"], .dark [class~="bg-[#17353c]"], .dark [class~="bg-[#17363e]"], .dark [class~="bg-[#1b454e]"], .dark [class~="bg-[#1d4a53]"], .dark [class~="bg-[#0e272e]"] { background-color: var(--lndry-dark-rail) !important; }
   .dark [class~="bg-[#eaf3ef]"], .dark [class~="bg-[#e7f3ef]"], .dark [class~="bg-[#f4f8f5]"], .dark [class~="bg-[#eff2ee]"], .dark [class~="bg-[#edf5f1]"], .dark [class~="bg-[#eef7f2]"], .dark [class~="bg-[#dcefe5]"], .dark [class~="bg-[#f1f8f4]"] { background-color: var(--lndry-dark-success-wash) !important; }
   .dark [class~="bg-[#e8bf68]"], .dark [class~="bg-[#e6bc65]"] { background-color: var(--lndry-brand) !important; }
-  .dark [class~="bg-[#eeeaff]"], .dark [class~="bg-[#f6f4ff]"], .dark [class~="bg-[#f4f1ff]"], .dark [class~="bg-[#f0edff]"], .dark [class~="bg-[#e3ddff]"], .dark [class~="bg-[#e4ebe5]"], .dark [class~="bg-[#edf2ef]"], .dark [class~="bg-[#e6e5df]"], .dark [class~="bg-[#f5f5f8]"] { background-color: var(--lndry-dark-brand-wash) !important; }
+  .dark [class~="bg-[#eaeeff]"], .dark [class~="bg-[#f4f6ff]"], .dark [class~="bg-[#f1f4ff]"], .dark [class~="bg-[#ebeeff]"], .dark [class~="bg-[#d9deff]"], .dark [class~="bg-[#e4ebe5]"], .dark [class~="bg-[#edf2ef]"], .dark [class~="bg-[#e6e5df]"], .dark [class~="bg-[#f5f5f8]"] { background-color: var(--lndry-dark-brand-wash) !important; }
   .dark [class~="bg-[#fff2ce]"], .dark [class~="bg-[#fff3d8]"], .dark [class~="bg-[#fff4dc]"], .dark [class~="bg-[#fff8e8]"] { background-color: var(--lndry-dark-attention-wash) !important; }
   .dark [class~="text-[#17353c]"], .dark [class~="text-[#17363e]"], .dark [class~="text-[#15333a]"], .dark [class~="text-[#18242b]"], .dark [class~="text-[#31484d]"], .dark [class~="text-[#223b40]"], .dark [class~="text-[#40565a]"], .dark [class~="text-[#24464a]"], .dark [class~="text-[#1d4e49]"], .dark [class~="text-foreground"], .dark [class~="text-card-foreground"] { color: var(--lndry-dark-foreground) !important; }
-  .dark [class~="text-[#39786f]"], .dark [class~="text-[#3a7d78]"], .dark [class~="text-[#2e6a60]"], .dark [class~="text-[#2e716d]"], .dark [class~="text-[#277267]"], .dark [class~="text-[#664cf0]"], .dark [class~="text-[#5138cf]"], .dark [class~="text-[#5d42e8]"], .dark [class~="text-[#3a2b8f]"], .dark [class~="text-[#6b5fb0]"], .dark [class~="text-[#3d316e]"], .dark [class~="text-[#205660]"], .dark [class~="text-[#225861]"], .dark [class~="text-[#241a45]"], .dark [class~="text-[#5843bd]"], .dark [class~="text-[#2d6b63]"], .dark [class~="text-[#52716c]"], .dark [class~="text-[#526e69]"], .dark [class~="text-[#205d55]"] { color: var(--lndry-dark-brand) !important; }
+  .dark [class~="text-[#39786f]"], .dark [class~="text-[#3a7d78]"], .dark [class~="text-[#2e6a60]"], .dark [class~="text-[#2e716d]"], .dark [class~="text-[#277267]"], .dark [class~="text-[#3048ff]"], .dark [class~="text-[#2236d6]"], .dark [class~="text-[#4260e8]"], .dark [class~="text-[#2b3d8f]"], .dark [class~="text-[#9d8d72]"], .dark [class~="text-[#313c6e]"], .dark [class~="text-[#205660]"], .dark [class~="text-[#225861]"], .dark [class~="text-[#1a1814]"], .dark [class~="text-[#4359bd]"], .dark [class~="text-[#2d6b63]"], .dark [class~="text-[#52716c]"], .dark [class~="text-[#526e69]"], .dark [class~="text-[#205d55]"] { color: var(--lndry-dark-brand) !important; }
   .dark [class~="text-[#4d8982]"], .dark [class~="text-[#315d57]"], .dark [class~="text-[#52676c]"], .dark [class~="text-[#526368]"], .dark [class~="text-[#415c5e]"], .dark [class~="text-[#617178]"], .dark [class~="text-[#617278]"], .dark [class~="text-[#52676b]"] { color: var(--lndry-dark-copy) !important; }
   .dark [class~="text-[#718087]"], .dark [class~="text-[#74848a]"], .dark [class~="text-[#819095]"], .dark [class~="text-[#7b8b8d]"], .dark [class~="text-[#77878a]"], .dark [class~="text-[#91a09f]"], .dark [class~="text-[#7e8d90]"], .dark [class~="text-[#829092]"], .dark [class~="text-[#648077]"], .dark [class~="text-[#8a959a]"], .dark [class~="text-muted-foreground"] { color: var(--lndry-dark-muted) !important; }
   .dark [class~="text-[#855815]"], .dark [class~="text-[#9a6518]"], .dark [class~="text-[#704f19]"], .dark [class~="text-[#8b7448]"] { color: var(--lndry-dark-attention) !important; }
   .dark [class~="text-[#32695f]"], .dark [class~="text-[#2e6a60]"], .dark [class~="text-[#29635b]"], .dark [class~="text-[#52716c]"], .dark [class~="text-[#2d6b63]"] { color: var(--lndry-dark-success) !important; }
-  .dark [class~="text-[#a8c4bc]"], .dark [class~="text-[#b8d3c8]"], .dark [class~="text-[#bfd0c9]"], .dark [class~="text-[#e7f3ef]"], .dark [class~="text-[#a8ddd5]"], .dark [class~="text-[#b4ded8]"], .dark [class~="text-[#c7dfdc]"], .dark [class~="text-[#cbdedc]"] { color: #d7d1e2 !important; }
+  .dark [class~="text-[#a8c4bc]"], .dark [class~="text-[#b8d3c8]"], .dark [class~="text-[#bfd0c9]"], .dark [class~="text-[#e7f3ef]"], .dark [class~="text-[#a8ddd5]"], .dark [class~="text-[#b4ded8]"], .dark [class~="text-[#c7dfdc]"], .dark [class~="text-[#cbdedc]"] { color: #e0dbd3 !important; }
   .dark [class~="border-[#263f44]/10"], .dark [class~="border-[#263f44]/8"], .dark [class~="border-[#263f44]/12"], .dark [class~="border-[#263f44]/15"], .dark [class~="border-border"] { border-color: var(--lndry-dark-line) !important; }
   .dark [class~="border-[#39786f]"], .dark [class~="border-[#57978d]"], .dark [class~="border-[#39786f]/20"], .dark [class~="border-[#39786f]/25"], .dark [class~="border-[#39786f]/30"] { border-color: color-mix(in srgb, var(--lndry-dark-brand) 50%, transparent) !important; }
   .dark input, .dark select, .dark textarea { color-scheme: dark; }
@@ -327,3 +326,15 @@
   .dark input::placeholder, .dark textarea::placeholder { color: var(--lndry-dark-muted); opacity: 1; }
   .dark [class~="hover:bg-[#e6e5df]"]:hover, .dark [class~="hover:bg-[#eeece6]"]:hover, .dark [class~="hover:bg-[#edf5f1]"]:hover, .dark [class~="hover:bg-[#edf4ef]"]:hover { background-color: var(--lndry-dark-brand-wash) !important; }
 }
+
+/* Shotlin loader character */
+@keyframes sl-bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-14px) rotate(2deg) } }
+@keyframes sl-spin { to { transform: rotate(360deg) } }
+@keyframes sl-blink { 0%,92%,100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+@keyframes sl-rise { 0% { transform: translateY(8px) scale(.6); opacity: 0 } 30% { opacity: .9 } 100% { transform: translateY(-26px) scale(1.1); opacity: 0 } }
+@keyframes sl-shadow { 0%,100% { transform: scaleX(1); opacity: .9 } 50% { transform: scaleX(.7); opacity: .5 } }
+.sl-bob { animation: sl-bob 1.4s ease-in-out infinite }
+.sl-spin { animation: sl-spin 2.4s linear infinite; transform-origin: 80px 96px }
+.sl-blink { animation: sl-blink 3.2s ease-in-out infinite }
+.sl-bubble { position: absolute; border-radius: 9999px; border: 2px solid #0E0D0C; background: #fff; animation: sl-rise 2s ease-out infinite }
+.sl-shadow { animation: sl-shadow 1.4s ease-in-out infinite }

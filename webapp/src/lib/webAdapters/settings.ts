@@ -275,7 +275,7 @@ route('PATCH', '/laundry/service-zone-master/:id', async ({ get, put, params, bo
 route('GET', '/ops/diagnostics', async ({ get }) => {
   const profile = await get('/vendor/profile').catch(() => ({}))
   return {
-    format: 'web', version: 1, generatedAt: new Date().toISOString(), application: { name: 'Epic Laundry (website)', version: 'web', server: 'api.lndry.in' },
+    format: 'web', version: 1, generatedAt: new Date().toISOString(), application: { name: 'Shotlin Laundry POS (website)', version: 'web', server: 'api.lndry.in' },
     runtime: { node: 'browser', platform: navigator.platform || 'web', arch: 'n/a' }, workspace: { tenant: profile.name || 'LNDRY Partner', storeId: profile.id || '', mode: 'production' },
     health: { status: 'READY' }, migrations: [], counts: { entityCounts: {}, recordCounts: {}, garmentUnits: 0, garmentUnitEvents: 0, tagReprints: 0, financialEntries: 0, identities: 0, activeSessions: 1, storeSettingsConfigured: true },
     hardware: [], redaction: {},

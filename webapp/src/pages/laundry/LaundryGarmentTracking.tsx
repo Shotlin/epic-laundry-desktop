@@ -701,7 +701,7 @@ function Detail({
   return (
     <section className="mt-5 grid gap-5 xl:grid-cols-[1.1fr_1fr]">
       {" "}
-      <article className="rounded-xl border border-pos-line bg-[#17151f] p-6 text-[#eaf0e9]">
+      <article className="rounded-xl border border-pos-line bg-[#0e0d0c] p-6 text-[#eaf0e9]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="mt-1 text-lg font-figure font-bold">{unit.tagCode}</h2>

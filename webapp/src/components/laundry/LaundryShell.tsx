@@ -5,7 +5,7 @@ import { Suspense } from 'react'
 import { cn } from '@/lib/utils'
 import { apiGet, apiPost } from '@/lib/api'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { lndryBrand } from '@/assets/generated/manifest'
+import { ShotlinLoader, ShotlinMark } from '@/components/brand/Shotlin'
 import { exportOfflineQueue, offlineQueueSnapshot, replayOfflineQueue, retryOfflineDeadLetters } from '@/lib/api'
 import { isWebOnly, sessionFromStoredCloud, clearStoredSession } from '@/lib/cloudAuth'
 import { useDialogFocus } from '@/components/laundry/useDialogFocus'
@@ -138,7 +138,7 @@ export function LaundryShell() {
   }, [navigate])
 
   const palette = <CommandPalette destinations={permittedNavigation.map((item) => ({ to: item.to, label: item.label, icon: item.icon, ws: 'Laundry' }))} recordSearchPath="/laundry/search" />
-  const loading = <div role="status" data-testid="route-transition-loading" aria-live="polite" className="grid min-h-[60dvh] place-items-center text-sm font-semibold text-pos-copy">Opening…</div>
+  const loading = <ShotlinLoader className="min-h-[60dvh]" label="Opening…" />
   if (isCounterScreen) return <div className="h-[100dvh] overflow-hidden bg-pos-paper font-pos text-pos-ink"><Suspense key={location.pathname} fallback={loading}><Outlet /></Suspense>{palette}</div>
 
   const isHere = (path: string) => location.pathname === `/laundry/${path}` || location.pathname.startsWith(`/laundry/${path}/`)
@@ -146,11 +146,11 @@ export function LaundryShell() {
   const tone = (on: boolean) => on ? 'bg-pos-wash text-pos-link' : 'text-pos-copy hover:bg-pos-soft hover:text-pos-ink'
   return <div className="min-h-[100dvh] bg-pos-paper font-pos text-sm leading-normal text-pos-ink selection:bg-brand-100">
     <aside className="pos-scroll pos-bare fixed inset-y-0 left-0 z-30 hidden w-[84px] flex-col gap-0.5 overflow-y-auto border-r border-pos-line bg-pos-paper px-1.5 pb-2 md:flex print:hidden" aria-label="Main menu">
-      <NavLink to="/laundry/dashboard" aria-label="LNDRY home" className="grid h-[58px] shrink-0 place-items-center"><img src={lndryBrand.markTight} alt="" className="h-9 w-9 object-contain" /></NavLink>
+      <NavLink to="/laundry/dashboard" aria-label="Shotlin Laundry POS home" className="grid h-[58px] shrink-0 place-items-center"><ShotlinMark className="h-10 w-10" /></NavLink>
       {canBook ? <NavLink to="/laundry/new-order" className="mb-1.5 flex h-[58px] shrink-0 flex-col items-center justify-center gap-1 rounded-[10px] bg-pos-brand text-[11.5px] font-semibold leading-none text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-brand-300"><Plus className="h-5 w-5" strokeWidth={2.6} />New order</NavLink> : null}
       {RAIL.map(([path, label]) => { const item = allowed(path); if (!item) return null; const Icon = item.icon; return <NavLink key={path} to={item.to} aria-current={isHere(path) ? 'page' : undefined} className={cn(railItem, tone(isHere(path)))}><Icon className="h-5 w-5" />{label}</NavLink> })}
       <button type="button" aria-expanded={moreOpen} aria-controls="laundry-more-menu" onClick={() => setMoreOpen(true)} className={cn(railItem, tone(moreOpen))}><LayoutGrid className="h-5 w-5" />More</button>
-      <button type="button" onClick={() => setNotificationsOpen(true)} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} className={cn(railItem, 'mt-auto', tone(false))}><Bell className="h-5 w-5" />Alerts{unread ? <span className="absolute right-4 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-pos-danger px-1 text-[11px] font-bold text-white dark:text-[#17151f]">{unread > 9 ? '9+' : unread}</span> : null}</button>
+      <button type="button" onClick={() => setNotificationsOpen(true)} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} className={cn(railItem, 'mt-auto', tone(false))}><Bell className="h-5 w-5" />Alerts{unread ? <span className="absolute right-4 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-pos-danger px-1 text-[11px] font-bold text-white dark:text-[#0e0d0c]">{unread > 9 ? '9+' : unread}</span> : null}</button>
     </aside>
 
     <nav aria-label="Main menu" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-pos-line bg-pos-paper px-1 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
@@ -167,7 +167,7 @@ export function LaundryShell() {
       </main>
     </div>
 
-    {notificationsOpen ? <><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)} className="fixed inset-0 z-40 cursor-default bg-[#17151f]/30" /><div className="fixed bottom-[70px] left-3 right-3 z-50 md:bottom-3 md:left-[92px] md:right-auto md:w-[380px]"><NotificationPopover rows={notifications.data || []} pending={markRead.isPending} onRead={(id) => markRead.mutate(id)} onClose={() => setNotificationsOpen(false)} /></div></> : null}
+    {notificationsOpen ? <><button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)} className="fixed inset-0 z-40 cursor-default bg-[#0e0d0c]/30" /><div className="fixed bottom-[70px] left-3 right-3 z-50 md:bottom-3 md:left-[92px] md:right-auto md:w-[380px]"><NotificationPopover rows={notifications.data || []} pending={markRead.isPending} onRead={(id) => markRead.mutate(id)} onClose={() => setNotificationsOpen(false)} /></div></> : null}
     {moreOpen ? <MoreMenu items={permittedNavigation} unread={unread} signedInAs={session.data?.user?.username || ''} dark={darkTheme} demo={workspace.data?.mode === 'demo'} resetting={resetDemo.isPending}
       onTheme={() => setDarkTheme((current) => !current)} onAlerts={() => { setMoreOpen(false); setNotificationsOpen(true) }} onReset={() => { if (window.confirm('Reset all sample customers, orders and settings in the writable sample workspace? Production data is not affected.')) resetDemo.mutate() }} onSignOut={() => signOut.mutate()} onClose={() => setMoreOpen(false)} /> : null}
     {palette}
@@ -193,7 +193,7 @@ function MoreMenu({ items, unread, signedInAs, dark, demo, resetting, onTheme, o
   const navigate = useNavigate()
   const wanted = search.trim().toLowerCase()
   const groups = navigationGroups.map((group) => ({ ...group, items: group.items.filter((item) => items.includes(item) && (!wanted || `${item.label} ${group.label}`.toLowerCase().includes(wanted))) })).filter((group) => group.items.length)
-  return <div className="fixed inset-0 z-50 bg-[#17151f]/40 print:hidden" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+  return <div className="fixed inset-0 z-50 bg-[#0e0d0c]/40 print:hidden" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <div ref={focus.dialogRef} onKeyDown={focus.onKeyDown} tabIndex={-1} id="laundry-more-menu" role="dialog" aria-modal="true" aria-label="All pages" className="flex h-full w-full flex-col bg-pos-paper outline-none md:ml-[84px] md:w-[min(880px,calc(100%-84px))]">
       <div className="flex shrink-0 items-center gap-2 p-3 md:p-4"><label className="flex h-12 flex-1 items-center gap-2.5 rounded-[10px] border border-pos-line px-3.5 focus-within:border-pos-brand"><Search className="h-[18px] w-[18px] text-pos-copy" /><input ref={focus.initialFocusRef} aria-label="Find a page" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && groups[0]) navigate(groups[0].items[0].to) }} placeholder="Find a page" className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-pos-copy" /></label><button type="button" onClick={onClose} aria-label="Close menu" className="pos-btn h-12 w-12 px-0"><X className="h-5 w-5" /></button></div>
       <nav className="pos-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-4 md:px-4"><div className="gap-x-6 sm:columns-2 md:columns-3">{groups.map((group) => <section key={group.id} className="mb-5 break-inside-avoid"><h2 className="px-2.5 pb-1 text-[13px] font-semibold text-pos-copy">{group.label}</h2>{group.items.map((item) => <NavLink key={item.to} to={item.to} end className={({ isActive }) => cn('flex min-h-11 items-center gap-3 rounded-[10px] px-2.5 text-[15px] font-medium', isActive ? 'bg-pos-wash text-pos-link' : 'hover:bg-pos-soft')}><item.icon className="h-[18px] w-[18px] shrink-0 text-pos-link" />{item.label}</NavLink>)}</section>)}</div>

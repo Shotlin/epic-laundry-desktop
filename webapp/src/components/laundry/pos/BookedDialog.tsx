@@ -22,7 +22,7 @@ export default function BookedDialog({ order, onPrint, onOpenOrder, onClose }: {
     setBusy(pdf ? 'pdf' : kind); setNotice('')
     try { setNotice(await onPrint(kind, pdf)) } finally { setBusy('') }
   }
-  return <div className="fixed inset-0 z-[60] grid place-items-center bg-[#17151f]/50 font-pos text-pos-ink sm:p-5">
+  return <div className="fixed inset-0 z-[60] grid place-items-center bg-[#0e0d0c]/50 font-pos text-pos-ink sm:p-5">
     <div ref={focus.dialogRef} onKeyDown={focus.onKeyDown} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Order booked" className="flex h-full w-full flex-col overflow-hidden bg-pos-paper outline-none sm:h-auto sm:max-h-[min(540px,100%)] sm:max-w-[860px] sm:rounded-2xl md:flex-row">
       <div className="flex shrink-0 flex-col gap-2.5 p-5 md:w-[360px] md:p-6">
         <div className="flex items-center justify-between"><p className="flex items-center gap-2 font-semibold text-pos-good"><Check className="h-5 w-5" strokeWidth={2.6} />Order booked</p>

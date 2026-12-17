@@ -104,7 +104,7 @@ function StorePackageDialog({ services, saving, error, onClose, onSave }: { serv
     onSave({ name: name.trim().replace(/\s+/g, ' '), amount: amountValue, serviceIds: selectedIds, limitsEnabled, serviceLimits })
   }
 
-  return <div className="fixed inset-0 z-50 grid place-items-center bg-[#17151f]/55 p-3 sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+  return <div className="fixed inset-0 z-50 grid place-items-center bg-[#0e0d0c]/55 p-3 sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <div ref={dialog.dialogRef} role="dialog" aria-modal="true" aria-labelledby="store-package-title" tabIndex={-1} onKeyDown={dialog.onKeyDown} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-pos-paper p-5 shadow-2xl sm:p-6">
       <div className="flex items-start justify-between gap-3"><div><h2 id="store-package-title" className="mt-1 text-lg text-pos-ink font-figure font-bold">Add Store Package</h2></div><button ref={dialog.initialFocusRef} type="button" aria-label="Close package form" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg text-pos-copy hover:bg-pos-wash"><X className="h-4 w-4" /></button></div>
       <form className="mt-5 space-y-4" onSubmit={submit}>
