@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/ui/app", "destination": "/index.html" },
+    { "source": "/ui/app/", "destination": "/index.html" },
     { "source": "/ui/app/:path*", "destination": "/:path*" }
   ]
 }

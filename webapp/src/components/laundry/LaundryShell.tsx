@@ -85,7 +85,7 @@ export function LaundryShell() {
   const workspace = useQuery({ queryKey: ['workspace-mode'], queryFn: () => window.epic?.workspaceStatus?.() || (isWebOnly ? Promise.resolve({ mode: 'production' as const }) : apiGet<{ mode: 'production' | 'demo' }>('/workspace/status')) })
   const notifications = useQuery({ queryKey: ['notifications'], queryFn: () => apiGet<NotificationItem[]>('/notifications') })
   const markRead = useMutation({ mutationFn: (id: string) => apiPost(`/notifications/${id}/read`, { read: true }), onSuccess: () => notifications.refetch() })
-  const signOut = useMutation({ mutationFn: () => isWebOnly ? Promise.resolve(clearStoredSession()) : apiPost('/auth/sign-out'), onSuccess: () => window.location.assign('/ui/app/') })
+  const signOut = useMutation({ mutationFn: () => isWebOnly ? Promise.resolve(clearStoredSession()) : apiPost('/auth/sign-out'), onSuccess: () => window.location.assign(import.meta.env.BASE_URL) })
   const resetDemo = useMutation({ mutationFn: () => window.epic?.resetDemoWorkspace?.() || Promise.reject(new Error('Demo reset is only available in the desktop application.')) })
   const permittedNavigation = navigation.filter((item) => canUseUi(session.data?.user?.roles, item.permission))
   const allowed = (path: string) => permittedNavigation.find((item) => item.to === `/laundry/${path}`)
@@ -274,7 +274,7 @@ function StoreSwitcher() {
   const isOwner = Boolean(session.data?.user?.roles.includes('owner'))
   const branches = useQuery({ queryKey: ['branch-memberships'], queryFn: () => apiGet<Branch[]>('/settings/stores'), enabled: isOwner })
   const active = branches.data?.find((branch) => branch.id === session.data?.user?.storeId)
-  const switchStore = useMutation({ mutationFn: (storeId: string) => apiPost('/auth/switch-store', { storeId }), onSuccess: () => window.location.assign('/ui/app/#/laundry/dashboard') })
+  const switchStore = useMutation({ mutationFn: (storeId: string) => apiPost('/auth/switch-store', { storeId }), onSuccess: () => window.location.assign(`${import.meta.env.BASE_URL}#/laundry/dashboard`) })
   if (!isOwner || !branches.data?.length) return <div className="flex items-center gap-2 text-sm text-pos-copy"><BookOpenCheck className="h-4 w-4 text-[#3a7d78]" /><span>Local desktop workspace</span></div>
   return <label className="flex items-center gap-2 text-sm text-pos-copy"><MapPinned className="h-4 w-4 text-[#3a7d78]" /><span className="sr-only">Active branch</span><div className="relative"><select aria-label="Active branch" value={session.data?.user?.storeId || ''} disabled={switchStore.isPending} onChange={(event) => switchStore.mutate(event.target.value)} className="appearance-none rounded-lg bg-transparent py-1 pr-6 font-semibold text-[#31484d] outline-none hover:bg-[#eeece6] disabled:opacity-60">{branches.data.filter((branch) => branch.enabled).map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select><ChevronDown className="pointer-events-none absolute right-0 top-1.5 h-4 w-4" /></div><span className="text-xs text-[#819095]">{active ? 'Local branch' : 'Switching…'}</span></label>
 }
